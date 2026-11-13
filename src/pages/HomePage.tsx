@@ -1,3 +1,30 @@
+import {
+  ArrowRight,
+  Bot,
+  Boxes,
+  CirclePause,
+  Cloud,
+  Cpu,
+  Database,
+  Factory,
+  FlaskConical,
+  Info,
+  Layers,
+  LayoutDashboard,
+  MonitorPlay,
+  Network,
+  Play,
+  Printer,
+  RadioTower,
+  Scale,
+  ShieldCheck,
+  Smartphone,
+  TrendingUp,
+  TriangleAlert,
+  Vote,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react";
 import { Link } from "react-router";
 import { HOME_TECHS } from "../../shared/scenarios";
 import { Logo } from "../components/ui";
@@ -5,7 +32,20 @@ import { Logo } from "../components/ui";
 const cta = "inline-flex min-h-[52px] items-center gap-2.5 rounded-xl px-[22px] text-base font-bold no-underline box-border";
 const c1 = `${cta} bg-info !text-white hover:bg-[#2563EB]`;
 const c2 = `${cta} border border-line-4 bg-panel !text-ink hover:border-info`;
-const c3 = "inline-flex min-h-11 items-center rounded-xl border border-transparent px-4 text-sm font-medium !text-ink-2 no-underline hover:border-line-3 hover:!text-white";
+/** Ícone de cada tecnologia (Lucide). */
+const TECH_ICONS: Record<string, LucideIcon> = {
+  "Internet das Coisas (IoT)": RadioTower,
+  "Computação em nuvem": Cloud,
+  "Big Data e análise de dados": Database,
+  "Integração vertical": Layers,
+  "Robótica avançada": Bot,
+  "Manufatura digital": Boxes,
+  "Manufatura aditiva": Printer,
+  "Segurança digital": ShieldCheck,
+  "Integração de sistemas": Network,
+};
+const ICON = { "aria-hidden": true, strokeWidth: 2 } as const;
+const c3 = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-transparent px-4 text-sm font-medium !text-ink-2 no-underline hover:border-line-3 hover:!text-white";
 
 export function HomePage() {
   return (
@@ -17,12 +57,15 @@ export function HomePage() {
           <div className="grow" />
           <nav className="flex flex-wrap gap-1" aria-label="Principal">
             <a className={c3} href="#como">
+              <Workflow size={16} {...ICON} />
               Como funciona
             </a>
             <a className={c3} href="#tecnologias">
+              <Cpu size={16} {...ICON} />
               Tecnologias
             </a>
             <Link className={c3} to="/ensaio">
+              <FlaskConical size={16} {...ICON} />
               Modo ensaio
             </Link>
           </nav>
@@ -40,28 +83,22 @@ export function HomePage() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Link className={c1} to="/sala">
-                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
-                  <path d="M5 3.5v11l9-5.5z" />
-                </svg>
+                <Play size={18} fill="currentColor" {...ICON} />
                 Iniciar apresentação
               </Link>
               <Link className={c2} to="/entrar">
-                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <rect x="5" y="1.5" width="8" height="15" rx="2" />
-                  <line x1="8" y1="13.5" x2="10" y2="13.5" />
-                </svg>
+                <Smartphone size={18} {...ICON} />
                 Entrar como equipe
               </Link>
               <a className={c2} href="#tecnologias">
-                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <circle cx="9" cy="9" r="7" />
-                  <path d="M9 8v5M9 5.2v.1" />
-                </svg>
+                <Cpu size={18} {...ICON} />
                 Conhecer as tecnologias
               </a>
             </div>
-            <Link to="/ensaio" className="self-start text-sm">
-              Abrir o modo ensaio — fábrica completa e equipes simuladas, sem celulares →
+            <Link to="/ensaio" className="inline-flex items-center gap-1.5 self-start text-sm">
+              <FlaskConical size={15} {...ICON} />
+              Abrir o modo ensaio — fábrica completa e equipes simuladas, sem celulares
+              <ArrowRight size={15} {...ICON} />
             </Link>
           </div>
 
@@ -104,7 +141,10 @@ export function HomePage() {
               </div>
             </div>
             <div className="flex gap-2 rounded-lg border border-line-2 bg-panel-2 px-3 py-2.5 text-xs">
-              <span className="font-bold text-[#FCD34D]">ATENÇÃO</span>
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#FCD34D]">
+                <TriangleAlert size={14} {...ICON} />
+                ATENÇÃO
+              </span>
               <span>Temperatura da CNC-01 acima da faixa ideal</span>
             </div>
           </div>
@@ -117,53 +157,42 @@ export function HomePage() {
               {
                 t: "Painel do apresentador",
                 d: "Central privada para controlar a simulação, abrir votações, revelar resultados e consultar o roteiro completo de cada cenário.",
-                icon: <path d="M9 19l5-5 4 3 6-6" />,
-                frame: (
-                  <>
-                    <rect x="3" y="6" width="30" height="19" rx="2" />
-                    <path d="M12 31h12M18 25v6" />
-                  </>
-                ),
+                Icon: LayoutDashboard,
               },
               {
                 t: "Telão",
                 d: "A fábrica ao vivo para a turma: indicadores, alertas, votações, consequências e placar. Nunca mostra anotações privadas.",
-                icon: <circle cx="18" cy="15" r="5" />,
-                frame: (
-                  <>
-                    <rect x="2" y="4" width="32" height="22" rx="2" />
-                    <path d="M8 32l4-6M28 32l-4-6" />
-                  </>
-                ),
+                Icon: MonitorPlay,
               },
               {
                 t: "Celular das equipes",
                 d: "Cada equipe entra pelo código ou QR Code, vota nas decisões e acompanha a própria pontuação.",
-                icon: <path d="M14 12h8M14 17h8M14 22h5" />,
-                frame: <rect x="10" y="2" width="16" height="32" rx="3" />,
+                Icon: Smartphone,
               },
-            ].map((c) => (
-              <article key={c.t} className="flex flex-col gap-2.5 rounded-[14px] border border-line bg-panel p-[22px]">
-                <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="#60A5FA" strokeWidth="1.8">
-                  {c.frame}
-                  {c.icon}
-                </svg>
-                <h3 className="m-0 text-[19px]">{c.t}</h3>
-                <p className="m-0 text-[15px] leading-[1.55] text-ink-2">{c.d}</p>
+            ].map(({ t, d, Icon }) => (
+              <article key={t} className="flex flex-col gap-2.5 rounded-[14px] border border-line bg-panel p-[22px]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#1E40AF] bg-[rgba(59,130,246,.12)] text-[#60A5FA]">
+                  <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <h3 className="m-0 text-[19px]">{t}</h3>
+                <p className="m-0 text-[15px] leading-[1.55] text-ink-2">{d}</p>
               </article>
             ))}
           </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-            {[
-              ["01", "#22C55E", "A fábrica opera", "Indicadores evoluem sozinhos"],
-              ["02", "#F59E0B", "Surge uma anomalia", "O problema cresce aos poucos"],
-              ["03", "#EF4444", "Pausa automática", "No limite crítico, tudo para"],
-              ["04", "#3B82F6", "Equipes votam", "Pelo celular, sem ver os outros"],
-              ["05", "#A78BFA", "Consequências", "Cada fábrica reage à decisão"],
-            ].map(([n, c, t, d]) => (
+            {(
+              [
+                ["01", "#22C55E", "A fábrica opera", "Indicadores evoluem sozinhos", Factory],
+                ["02", "#F59E0B", "Surge uma anomalia", "O problema cresce aos poucos", TrendingUp],
+                ["03", "#EF4444", "Pausa automática", "No limite crítico, tudo para", CirclePause],
+                ["04", "#3B82F6", "Equipes votam", "Pelo celular, sem ver os outros", Vote],
+                ["05", "#A78BFA", "Consequências", "Cada fábrica reage à decisão", Scale],
+              ] as const
+            ).map(([n, c, t, d, Icon]) => (
               <div key={n} className="rounded-xl border border-line-2 bg-panel-2 p-4">
-                <div className="mono text-[13px]" style={{ color: c }}>
-                  {n}
+                <div className="flex items-center justify-between" style={{ color: c }}>
+                  <span className="mono text-[13px]">{n}</span>
+                  <Icon size={20} {...ICON} />
                 </div>
                 <div className="mt-1 text-[15px] font-semibold">{t}</div>
                 <div className="mt-1 text-[13px] text-muted">{d}</div>
@@ -178,20 +207,30 @@ export function HomePage() {
             <span className="text-sm text-muted">8 temas fundamentais e 1 complementar, distribuídos pelas cinco simulações</span>
           </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3">
-            {HOME_TECHS.map((t) => (
-              <article key={t.name} className="flex flex-col gap-2 rounded-xl border border-line bg-panel p-[18px]">
-                <h3 className="m-0 text-[17px]">{t.name}</h3>
+            {HOME_TECHS.map((t) => {
+              const Icon = TECH_ICONS[t.name] ?? Cpu;
+              return (
+                <article key={t.name} className="flex flex-col gap-2 rounded-xl border border-line bg-panel p-[18px]">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#172554] text-[#93C5FD]">
+                      <Icon size={22} {...ICON} />
+                    </span>
+                    <h3 className="m-0 text-[17px]">{t.name}</h3>
+                  </div>
                 {!t.core && <span className="self-start rounded bg-[#1C2940] px-2 py-0.5 text-[11px] font-semibold text-ink-2">Tema complementar</span>}
                 <p className="m-0 text-sm leading-normal text-ink-2">{t.desc}</p>
-                <span className="text-xs text-[#93C5FD]">{t.where}</span>
-              </article>
-            ))}
+                  <span className="text-xs text-[#93C5FD]">{t.where}</span>
+                </article>
+              );
+            })}
           </div>
         </section>
 
         <footer className="flex flex-wrap justify-between gap-3 border-t border-line-2 pb-10 pt-6 text-[13px] text-muted">
           <span>Fábrica 4.0 · Simulador industrial interativo · Grupo 2</span>
-          <span className="text-[#FCD34D]">Todos os números, limites e resultados são fictícios, para fins educacionais.</span>
+          <span className="inline-flex items-center gap-1.5 text-[#FCD34D]">
+            <Info size={15} {...ICON} />
+            Todos os números, limites e resultados são fictícios, para fins educacionais.</span>
         </footer>
       </div>
     </div>

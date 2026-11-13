@@ -1,0 +1,329 @@
+@import "tailwindcss";
+
+/* Tokens do protótipo aprovado (Claude Design) */
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-disp: "Space Grotesk", "Inter", sans-serif;
+
+  --color-bg: #0b1120;
+  --color-bg-deep: #070c17;
+  --color-panel: #151f32;
+  --color-panel-2: #0f182b;
+  --color-line: #23314a;
+  --color-line-2: #1e2b44;
+  --color-line-3: #26354f;
+  --color-line-4: #33466a;
+  --color-ink: #f8fafc;
+  --color-ink-2: #cbd5e1;
+  --color-muted: #94a3b8;
+  --color-dim: #64748b;
+  --color-ok: #22c55e;
+  --color-warn: #f59e0b;
+  --color-crit: #ef4444;
+  --color-info: #3b82f6;
+  --color-violet: #a78bfa;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: #93c5fd;
+}
+a:hover {
+  color: #bfdbfe;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.disp {
+  font-family: var(--font-disp);
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+:where(button, a, input, textarea, select, [role="tab"]):focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+.scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: #26354f;
+  border-radius: 8px;
+}
+
+.enter {
+  animation: enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.enter-up {
+  animation: enterUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes enterUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop {
+  animation: pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade {
+  animation: fade 0.35s ease;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.blink {
+  animation: blink 1.4s steps(2) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.bar {
+  transition: width 0.5s ease;
+}
+.kpi {
+  transition:
+    border-color 0.5s,
+    box-shadow 0.5s;
+}
+.belt {
+  background-image: repeating-linear-gradient(90deg, #1b2840 0 14px, #2a3a56 14px 16px);
+  animation: belt 0.8s linear infinite;
+}
+@keyframes belt {
+  to {
+    background-position: 16px 0;
+  }
+}
+.prod {
+  animation: flow 6s linear infinite;
+}
+@keyframes flow {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(460px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .enter-up,
+  .pop,
+  .fade,
+  .blink,
+  .belt,
+  .prod {
+    animation: none !important;
+  }
+  .bar,
+  .kpi {
+    transition: none;
+  }
+}
+
+/* ───────── Revelações com suspense ───────── */
+.flip {
+  perspective: 1400px;
+}
+.flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.flip-inner.flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+.shimmer {
+  background-image: linear-gradient(110deg, #151f32 30%, #24345a 50%, #151f32 70%);
+  background-size: 250% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -250% 0;
+  }
+}
+.suspense-shake {
+  animation: shake 0.5s ease-in-out infinite;
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(-4px) rotate(-1deg);
+  }
+  75% {
+    transform: translateX(4px) rotate(1deg);
+  }
+}
+.count-pop {
+  animation: countPop 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes countPop {
+  0% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+.slam {
+  animation: slam 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.winner-glow {
+  animation: winnerGlow 1.6s ease-in-out infinite;
+}
+@keyframes winnerGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(252, 211, 77, 0.15);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(252, 211, 77, 0.25),
+      0 0 60px 10px rgba(252, 211, 77, 0.25);
+  }
+}
+.drumroll {
+  animation: drum 0.18s linear infinite alternate;
+}
+@keyframes drum {
+  from {
+    transform: translateY(-2px) scale(1);
+  }
+  to {
+    transform: translateY(2px) scale(1.03);
+  }
+}
+.rise {
+  transition: height 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.confetti {
+  position: absolute;
+  top: -24px;
+  animation-name: confetti;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  animation-fill-mode: both;
+}
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    opacity: 0.9;
+    transform: translate(var(--drift), 1150px) rotate(var(--rot));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner,
+  .rise {
+    transition: none;
+  }
+  .shimmer,
+  .suspense-shake,
+  .count-pop,
+  .slam,
+  .winner-glow,
+  .drumroll,
+  .confetti {
+    animation: none !important;
+  }
+  .confetti {
+    display: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

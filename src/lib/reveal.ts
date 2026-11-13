@@ -73,3 +73,24 @@ export function scoreboardPlan(groups: number) {
 export function finalPlan() {
   return { third: 1200, second: 2800, drum: 4200, first: 6600, rest: 7800, total: 10_500 };
 }
+
+/**
+ * Pódio do ranking final (BUG-004). A revelação é feita por POSIÇÃO (empates juntos)
+ * e cada equipe aparece já com o total final calculado pelo servidor — nunca com um
+ * valor intermediário que possa ser confundido com a pontuação definitiva.
+ */
+export function podiumRevealAt(pos: number, plan = finalPlan()): number {
+  return pos <= 1 ? plan.first : pos === 2 ? plan.second : plan.third;
+}
+
+export function podiumSlot(team: { pos: number; total: number }, elapsed: number, plan = finalPlan()): { shown: boolean; points: number | null } {
+  const shown = elapsed >= podiumRevealAt(team.pos, plan);
+  return { shown, points: shown ? team.total : null };
+}
+
+/** Placar entre rodadas: grupos de posição revelados do último ao primeiro, com o total já consolidado. */
+export function scoreboardSlot(team: { pos: number; total: number }, positionsDesc: number[], elapsed: number): { shown: boolean; points: number | null } {
+  const plan = scoreboardPlan(positionsDesc.length);
+  const shown = elapsed >= plan.groupAt(positionsDesc.indexOf(team.pos));
+  return { shown, points: shown ? team.total : null };
+}

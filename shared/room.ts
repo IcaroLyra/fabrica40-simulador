@@ -12,6 +12,8 @@ import { LETTERS, phaseIndex, SPEED_TICK_MS } from "./types";
 
 export const MAX_TEAMS = 12;
 export const RECONNECT_CODE_TTL_MS = 10 * 60 * 1000;
+/** Tentativas erradas toleradas por código de reconexão antes de invalidá-lo. */
+export const RECONNECT_MAX_FAILS = 5;
 export const ROOM_IDLE_TTL_MS = 48 * 60 * 60 * 1000;
 
 export const TEAM_COLORS = ["#60A5FA", "#A78BFA", "#34D399", "#F472B6", "#FBBF24", "#F87171", "#22D3EE", "#A3E635", "#FB923C", "#C084FC", "#2DD4BF", "#E879F9"];
@@ -25,7 +27,7 @@ export interface TeamRecord {
   tokenHash: string | null;
   joinedAt: number;
   fake: boolean;
-  reconnect: { code: string; expiresAt: number } | null;
+  reconnect: { code: string; expiresAt: number; fails?: number } | null;
 }
 
 export interface SimState {
@@ -518,6 +520,12 @@ export class RoomCore {
     const team = s.teams.find((t) => t.name.toLocaleLowerCase("pt-BR") === name);
     const now = this.deps.now();
     if (!team || team.fake || !team.reconnect || team.reconnect.expiresAt < now || team.reconnect.code !== code.trim()) {
+      // Limita tentativas: após RECONNECT_MAX_FAILS erros, o código deixa de valer (evita força bruta).
+      if (team?.reconnect && team.reconnect.expiresAt >= now) {
+        team.reconnect.fails = (team.reconnect.fails ?? 0) + 1;
+        if (team.reconnect.fails >= RECONNECT_MAX_FAILS) team.reconnect = null;
+        this.bump();
+      }
       fail("reclaim_failed", "Código de reconexão inválido ou expirado. Peça um novo código ao apresentador.");
     }
     team.tokenHash = newTokenHash;

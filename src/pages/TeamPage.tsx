@@ -1,7 +1,7 @@
 /**
- * Interface das equipes (celular). Mantém a identificação da equipe no
- * localStorage (token privado emitido pelo servidor) e recupera o contexto ao
- * recarregar a página.
+ * Interface das equipes (celular). A identificação da equipe (token privado emitido
+ * pelo servidor) fica salva no aparelho e vinculada à ABA (src/lib/teamIdentity.ts):
+ * recarregar a aba recupera a mesma equipe; uma aba nova pede confirmação explícita.
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
@@ -14,8 +14,9 @@ import { ConnectionBadge, Logo } from "../components/ui";
 import { metricLevel } from "../lib/aggregate";
 import { useLiveTeam } from "../lib/controller";
 import { fmt, METRIC_META, metricText, TONE } from "../lib/format";
+import { TEAM_STAGE_TEXT, teamStage } from "../lib/phases";
 import { decisionsPlan, useElapsed } from "../lib/reveal";
-import { LAST_TEAM_ROOM, load, save, teamKey } from "../lib/storage";
+import { LAST_TEAM_ROOM, load, save } from "../lib/storage";
 
 const BTN_MAIN = "h-[58px] rounded-[14px] border-none text-[17px] font-bold";
 const INPUT = "rounded-xl bg-panel px-4 text-ink";
@@ -178,6 +179,15 @@ function TeamRoom({ code }: { code: string }) {
   return (
     <Shell header={header}>
       <TeamState v={v} vote={room.vote} />
+      <button
+        type="button"
+        onClick={() => {
+          if (window.confirm(`Desvincular esta aba da ${v.me!.name}? A equipe continua na sala e pode ser retomada depois.`)) room.leaveTab();
+        }}
+        className="mt-auto self-center border-none bg-transparent px-2 py-2 text-[13px] text-muted underline"
+      >
+        Esta não é a sua equipe?
+      </button>
     </Shell>
   );
 }
@@ -198,7 +208,12 @@ function JoinForm({ code, room, className, header, closed }: { code: string; roo
   const [rcode, setRcode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(room.error?.code === "token_invalid" ? room.error.message : null);
-  const hadToken = !!load(teamKey(code));
+  const identity = room.identity;
+  const [skipChoice, setSkipChoice] = useState(false);
+  useEffect(() => {
+    if (room.error?.code === "token_invalid") setError(room.error.message);
+  }, [room.error]);
+  const choosing = identity.kind === "choose" && !skipChoice && mode === "join";
 
   async function submit() {
     setBusy(true);
@@ -220,9 +235,34 @@ function JoinForm({ code, room, className, header, closed }: { code: string; roo
         <h1 className="disp m-0 mt-1.5 text-[28px] font-bold leading-[1.1]">{mode === "join" ? "Identifique sua equipe" : "Trocar de celular"}</h1>
       </div>
       <span className="text-[13px] text-[#4ADE80]">Sala encontrada{className ? `: ${className}` : ""}</span>
-      {hadToken && (
-        <div className="rounded-lg border border-line-3 bg-panel px-3 py-2 text-[13px] text-muted">Verificando a identificação salva neste celular…</div>
+      {identity.kind === "tab" && (
+        <div role="status" className="rounded-lg border border-line-3 bg-panel px-3 py-2 text-[13px] text-muted">
+          Verificando a identificação da {identity.team.name || "equipe"} nesta aba…
+        </div>
       )}
+      {identity.kind === "choose" && choosing && (
+        <section aria-labelledby="salvas" className="flex flex-col gap-2.5 rounded-xl border border-line-3 bg-panel p-3.5">
+          <h2 id="salvas" className="m-0 text-[15px] font-bold">
+            Este aparelho já entrou nesta sala
+          </h2>
+          <p className="m-0 text-[13px] leading-normal text-muted">Confirme qual é a sua equipe. Escolha somente o nome da SUA equipe.</p>
+          {identity.candidates.map((t) => (
+            <button
+              key={t.teamId}
+              type="button"
+              disabled={room.status !== "open"}
+              onClick={() => room.continueAs(t)}
+              className="h-[52px] rounded-[12px] border-none bg-info px-4 text-left text-[16px] font-bold text-white"
+            >
+              Continuar como {t.name || "equipe salva"}
+            </button>
+          ))}
+          <button type="button" onClick={() => setSkipChoice(true)} className="h-11 rounded-[10px] border border-line-3 bg-transparent text-[13px] text-ink-2">
+            Minha equipe não está na lista
+          </button>
+        </section>
+      )}
+      {!choosing && (
       <form
         className="flex grow flex-col gap-4"
         onSubmit={(e) => {
@@ -264,6 +304,7 @@ function JoinForm({ code, room, className, header, closed }: { code: string; roo
           {busy ? "Entrando…" : mode === "join" ? "Entrar na sala" : "Recuperar equipe"}
         </button>
       </form>
+      )}
     </Shell>
   );
 }
@@ -297,9 +338,15 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
   const plan = decisionsPlan(v.decisions?.length ?? total);
   const revealEl = useElapsed(`${v.code}-${v.scenario}-${ph === "RESULTS" ? "results" : "idle"}`, plan.total);
 
+  const stage = teamStage(ph, { voted: !!me.vote, manualPause: v.sim.manualPause });
+  const stageText = stage ? TEAM_STAGE_TEXT[stage] : null;
+
   if (ph === "LOBBY" || ph === "READY" || ph === "RUNNING" || ph === "WARNING") {
     return (
       <div className="flex grow flex-col items-center justify-center gap-[18px] text-center">
+        <span role="status" className="text-xs font-bold tracking-[.1em]" style={{ color: ph === "WARNING" ? "#FBBF24" : "#93C5FD" }}>
+          {stageText?.tag}
+        </span>
         <div className="flex h-[120px] w-[120px] items-center justify-center rounded-full border-2 border-[#1E40AF]" style={{ background: "radial-gradient(circle, rgba(59,130,246,.18), transparent 70%)" }}>
           <svg width="56" height="56" viewBox="0 0 64 48" aria-hidden="true" fill="none" stroke="#60A5FA" strokeWidth="2">
             <rect x="4" y="6" width="56" height="38" rx="4" />
@@ -319,7 +366,7 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
           {ph === "WARNING" && <StatRow k="Fábrica" v="▲ Alerta preventivo" color="#FBBF24" />}
         </div>
         <p className="m-0 text-base leading-normal text-ink-2">
-          {ph === "LOBBY" ? "Aguarde o apresentador iniciar a apresentação." : "Acompanhe a fábrica no telão. Quando surgir um problema, a votação abre aqui automaticamente."}
+          {stageText?.text}
         </p>
       </div>
     );
@@ -345,13 +392,15 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
   if (ph === "CRITICAL_PAUSED") {
     return (
       <div className="flex flex-col gap-3.5">
-        <span className="text-xs font-bold tracking-[.1em] text-[#F87171]">■ ALERTA CRÍTICO · FÁBRICA PAUSADA</span>
+        <span role="status" className="text-xs font-bold tracking-[.1em] text-[#F87171]">
+          ■ {TEAM_STAGE_TEXT.paused.tag}
+        </span>
         <h1 className="disp m-0 text-2xl font-bold leading-[1.2]">{sc.screenCritTitle}</h1>
         <p className="m-0 text-sm leading-normal text-ink-2">{sc.phoneIntro}</p>
         {alertBox}
         <div className="flex items-center justify-center gap-2.5 rounded-xl border border-dashed border-line-3 p-3.5 text-sm text-muted">
-          <span className="blink h-2 w-2 rounded-full bg-info" />
-          Acompanhe a explicação. A votação vai abrir aqui.
+          <span className="blink h-2 w-2 rounded-full bg-info" aria-hidden="true" />
+          {TEAM_STAGE_TEXT.paused.text}
         </div>
       </div>
     );
@@ -360,7 +409,9 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
   if (ph === "VOTING_OPEN" && !me.vote) {
     return (
       <div className="flex flex-col gap-3.5">
-        <span className="text-xs font-bold tracking-[.1em] text-[#F87171]">■ ALERTA CRÍTICO · VOTAÇÃO ABERTA</span>
+        <span role="status" className="text-xs font-bold tracking-[.1em] text-[#60A5FA]">
+          ● {TEAM_STAGE_TEXT.votingOpen.tag}
+        </span>
         <h1 className="disp m-0 text-2xl font-bold leading-[1.2]">{sc.question}</h1>
         <p className="m-0 text-sm leading-normal text-ink-2">{sc.phoneIntro}</p>
         {alertBox}
@@ -402,7 +453,7 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
             setBusy(false);
           }}
           className={BTN_MAIN}
-          style={{ background: pick ? "#22C55E" : "#1C2940", color: pick ? "#052E16" : "#64748B" }}
+          style={{ background: pick ? "#22C55E" : "#1C2940", color: pick ? "#052E16" : "#A9B6C8" }}
         >
           {busy ? "Enviando…" : pick ? `Confirmar voto ${pick}` : "Escolha uma alternativa"}
         </button>
@@ -425,6 +476,7 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
           <div className="flex h-[104px] w-[104px] items-center justify-center rounded-full border-2 border-[#64748B] text-4xl text-muted">—</div>
         )}
         <div>
+          {ph === "VOTING_CLOSED" && <div className="text-xs font-bold tracking-[.1em] text-[#93C5FD]">{stageText?.tag}</div>}
           <div className="disp text-[28px] font-bold">{o ? "Voto registrado" : "Votação encerrada"}</div>
           <div className="mt-1 text-[15px] text-muted">{o ? "O servidor confirmou a decisão da sua equipe." : "Sua equipe não votou nesta rodada (0 ponto)."}</div>
         </div>
@@ -446,7 +498,7 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
           </div>
         </div>
         <p className="m-0 text-[15px] leading-normal text-ink-2">
-          {ph === "VOTING_OPEN" ? "Aguardando o apresentador encerrar a votação. Os votos das outras equipes ficam ocultos até a revelação." : "Votação encerrada. Aguarde a revelação no telão."}
+          {ph === "VOTING_OPEN" ? TEAM_STAGE_TEXT.voted.text : TEAM_STAGE_TEXT.votingClosed.text}
         </p>
       </div>
     );
@@ -589,6 +641,9 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
         <span className="h-2 w-2 rounded-full bg-info" />
         {ph === "CONSEQUENCES" ? "Acompanhe a explicação no telão" : "Aguarde a próxima rodada"}
       </div>
+      <p className="m-0 text-center text-xs leading-normal text-muted">
+        O telão mostra a decisão coletiva da turma (a mais votada). Os pontos acima seguem a escolha da sua equipe.
+      </p>
     </div>
   );
 }

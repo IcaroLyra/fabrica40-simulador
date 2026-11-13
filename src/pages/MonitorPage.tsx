@@ -23,6 +23,14 @@ export function LiveMonitorPage({ code }: { code: string }) {
 
 function PresenterMonitor({ code }: { code: string }) {
   const ctrl = useLivePresenter(code);
+  if (ctrl.status === "denied")
+    return (
+      <CenterMessage title="Credencial do apresentador recusada">
+        <p className="m-0 text-sm text-muted">Os controles não estão disponíveis neste navegador para a sala {code}.</p>
+        <a href={`/telao/${code}`}>Abrir o telão (somente leitura)</a>
+      </CenterMessage>
+    );
+  if (ctrl.status === "not_found") return <CenterMessage title="Sala não encontrada">A sala {code} não existe ou expirou.</CenterMessage>;
   if (!ctrl.view) return <CenterMessage title="Conectando ao monitor…">{<ConnectionBadge status={ctrl.status} />}</CenterMessage>;
   return <Monitor v={ctrl.view} offset={ctrl.offset} ctrl={ctrl} status={ctrl.status} />;
 }
@@ -146,7 +154,7 @@ function Monitor({ v, offset, ctrl, status }: { v: PublicView | PresenterView; o
   const consequence = (() => {
     if (!["CONSEQUENCES", "EXPLANATION", "RESUMING", "SCENARIO_COMPLETED"].includes(ph)) return null;
     const d = post ? v.sim.decision : (v.history.find((h) => h.scenario === v.scenario)?.majority ?? null);
-    if (!d) return { color: "#94A3B8", tag: "SEM DECISÃO MAJORITÁRIA", text: "Houve empate ou nenhum voto: cada fábrica segue a decisão da sua equipe.", wait: false };
+    if (!d) return { color: "#94A3B8", tag: "SEM DECISÃO MAJORITÁRIA", text: "Houve empate ou nenhum voto: a fábrica principal segue sem intervenção definida. Cada equipe pontua pela própria escolha.", wait: false };
     const o = sc.options.find((x) => x.letter === d)!;
     const tn = TONE[o.status.tone];
     return {

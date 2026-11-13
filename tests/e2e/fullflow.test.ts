@@ -6,92 +6,10 @@
  * verificando que nenhuma escolha é revelada antes da autorização.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { ServerMessage } from "../../shared/protocol";
 import type { Letter } from "../../shared/types";
-import type { AnyView, PresenterView, PublicView, TeamView } from "../../shared/views";
+import type { PresenterView, PublicView, TeamView } from "../../shared/views";
 
-const BASE = process.env.E2E_BASE_URL ?? "http://localhost:5173";
-const WS_BASE = BASE.replace(/^http/, "ws");
-
-class Client {
-  ws!: WebSocket;
-  view: AnyView | null = null;
-  msgs: ServerMessage[] = [];
-  private waiters: { pred: (m: ServerMessage) => boolean; resolve: (m: ServerMessage) => void }[] = [];
-  private seq = 0;
-
-  constructor(
-    readonly code: string,
-    readonly role: "presenter" | "screen" | "team",
-    public token?: string,
-  ) {}
-
-  async connect(): Promise<void> {
-    this.ws = new WebSocket(`${WS_BASE}/api/rooms/${this.code}/ws`);
-    await new Promise<void>((res, rej) => {
-      this.ws.onopen = () => res();
-      this.ws.onerror = () => rej(new Error("falha ao conectar"));
-    });
-    this.ws.onmessage = (ev) => {
-      const m = JSON.parse(String(ev.data)) as ServerMessage;
-      this.msgs.push(m);
-      if (m.type === "state") this.view = m.view;
-      this.waiters = this.waiters.filter((w) => {
-        if (w.pred(m)) {
-          w.resolve(m);
-          return false;
-        }
-        return true;
-      });
-    };
-    const welcome = this.next((m) => m.type === "welcome" || m.type === "error");
-    this.ws.send(JSON.stringify({ type: "hello", v: 1, role: this.role, ...(this.token ? { token: this.token } : {}) }));
-    await welcome;
-    await this.until(() => this.view !== null);
-  }
-
-  next(pred: (m: ServerMessage) => boolean, timeout = 10_000): Promise<ServerMessage> {
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("tempo esgotado aguardando mensagem")), timeout);
-      this.waiters.push({
-        pred,
-        resolve: (m) => {
-          clearTimeout(timer);
-          resolve(m);
-        },
-      });
-    });
-  }
-
-  async until(cond: () => boolean, timeout = 15_000): Promise<void> {
-    const start = Date.now();
-    while (!cond()) {
-      if (Date.now() - start > timeout) throw new Error("condição não atingida a tempo");
-      await new Promise((r) => setTimeout(r, 25));
-    }
-  }
-
-  async request(msg: Record<string, unknown>): Promise<Extract<ServerMessage, { type: "ack" }>> {
-    const msgId = `m${++this.seq}-${Math.random()}`;
-    const p = this.next((m) => m.type === "ack" && m.msgId === msgId);
-    this.ws.send(JSON.stringify({ ...msg, msgId }));
-    return (await p) as Extract<ServerMessage, { type: "ack" }>;
-  }
-
-  cmd(cmd: Record<string, unknown>, expectPhase?: string) {
-    return this.request({ type: "cmd", cmd, ...(expectPhase ? { expectPhase } : {}) });
-  }
-
-  close() {
-    this.ws?.close();
-  }
-}
-
-async function createRoom(): Promise<{ code: string; presenterToken: string }> {
-  const res = await fetch(`${BASE}/api/rooms`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ className: "Teste E2E" }) });
-  expect(res.status).toBe(201);
-  return (await res.json()) as { code: string; presenterToken: string };
-}
+import { BASE, Client, createRoom } from "./client";
 
 const PICKS: Letter[][] = [
   ["A", "B", "C"],

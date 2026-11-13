@@ -6,10 +6,11 @@ import { getScenario, optionScore, SCENARIOS } from "../../shared/scenarios";
 import type { Letter, MetricKey, Phase } from "../../shared/types";
 import type { PresenterView } from "../../shared/views";
 import { FactoryScene } from "../components/FactoryScene";
-import { CenterMessage, ConnectionBadge, Logo, QrCode, Toast } from "../components/ui";
+import { CenterMessage, ConnectionBadge, JoinQr, Logo, Toast } from "../components/ui";
 import { useLivePresenter, useRehearsalRoom, type PresenterController } from "../lib/controller";
 import { fmt, formatCost, hexA, LETTER_STYLE, METRIC_META, metricText, RISK_COLOR } from "../lib/format";
 import { nextHint, stageInfo } from "../lib/phases";
+import { displayHost, getPublicOrigin, joinUrl, type PublicOrigin } from "../lib/publicUrl";
 import { snapshot, useNow } from "../lib/sim";
 import { LAST_PRESENTER_ROOM, load, notesKey, presenterKey, save } from "../lib/storage";
 
@@ -53,18 +54,21 @@ function LiveShell({ code }: { code: string }) {
         <Link to="/sala">Criar nova sala</Link>
       </CenterMessage>
     );
-  return <PresenterShell ctrl={ctrl} links={{ screen: `/telao/${code}`, monitor: `/monitor/${code}`, join: `${location.origin}/entrar/${code}` }} />;
+  const pub = getPublicOrigin();
+  return <PresenterShell ctrl={ctrl} links={{ screen: `/telao/${code}`, monitor: `/monitor/${code}`, join: joinUrl(pub.origin, code), pub }} />;
 }
 
 export function RehearsalPresenterPage() {
   const ctrl = useRehearsalRoom();
-  return <PresenterShell ctrl={ctrl} links={{ screen: "/ensaio/telao", monitor: "/ensaio/monitor", join: "" }} />;
+  return <PresenterShell ctrl={ctrl} links={{ screen: "/ensaio/telao", monitor: "/ensaio/monitor", join: "", pub: null }} />;
 }
 
 interface Links {
   screen: string;
   monitor: string;
+  /** URL absoluta de entrada das equipes (mesmo valor no texto e no QR Code). */
   join: string;
+  pub: PublicOrigin | null;
 }
 
 function PresenterShell({ ctrl, links }: { ctrl: PresenterController; links: Links }) {
@@ -96,12 +100,41 @@ function openWindow(url: string) {
 
 // ───────────────────────────── Sala (lobby) ─────────────────────────────
 
+/** Aviso sobre o endereço anunciado às equipes (BUG-001). */
+function PublicOriginNotice({ pub, url }: { pub: PublicOrigin; url: string }) {
+  if (!pub.loopback && !pub.configError) {
+    return (
+      <div className="self-stretch rounded-[10px] border border-line-2 bg-panel-2 px-4 py-3 text-[13px] leading-normal text-muted">
+        Link das equipes: <span className="mono break-all text-ink">{url}</span>
+        <br />
+        Teste antes: leia o QR Code com um celular conectado ao Wi-Fi da sala.
+      </div>
+    );
+  }
+  return (
+    <div role="alert" className="self-stretch rounded-[10px] border border-[#B45309] bg-[#1A1405] px-4 py-3 text-[13px] leading-normal text-[#FCD34D]">
+      {pub.configError && <p className="m-0 mb-1.5 font-semibold">{pub.configError} Usando a origem atual.</p>}
+      {pub.loopback && (
+        <>
+          <p className="m-0 font-semibold">Endereço local: os celulares não vão conseguir entrar.</p>
+          <p className="m-0 mt-1">
+            O link <span className="mono break-all">{url}</span> só funciona neste computador. Abra o painel pelo endereço de rede (ex.:{" "}
+            <span className="mono">http://192.168.0.10:5173</span>, com <span className="mono">npm run dev -- --host</span>) ou configure{" "}
+            <span className="mono">PUBLIC_APP_URL</span>. Veja docs/APRESENTACAO-PRESENCIAL.md.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: PresenterView; run: Run; links: Links }) {
   const rehearsal = ctrl.kind === "rehearsal";
   const online = v.teams.filter((t) => t.online).length;
   const ready = v.teams.length >= 1;
   const step = (on: boolean, done: boolean) => ({ background: done ? "#14532D" : on ? "#1D4ED8" : "#0B1120", color: done ? "#86EFAC" : on ? "#fff" : "#64748B" });
-  const host = links.join.replace(/^https?:\/\//, "").replace(/\/entrar\/.*/, "/entrar");
+  const host = links.pub ? displayHost(links.pub.origin) : "";
+  const loopback = !!links.pub?.loopback;
   const checks = [
     { title: "Tela estendida ativada", text: "No Windows, tecle Win + P e escolha “Estender”. Painel no notebook, telão no projetor.", done: false },
     { title: "Telão em tela cheia", text: "Abra o telão, arraste a janela para o projetor e pressione F11.", done: false },
@@ -153,14 +186,17 @@ function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: Presente
             </p>
           ) : (
             <>
-              <div className="rounded-2xl bg-ink p-[18px]">
-                <QrCode value={links.join} size={280} label={`QR Code da sala ${v.code}`} />
+              <div className={loopback ? "" : "rounded-2xl bg-ink p-[18px]"}>
+                <JoinQr url={links.join} loopback={loopback} size={280} label={`QR Code da sala ${v.code}: ${links.join}`} />
               </div>
               <div className="text-center">
                 <div className="text-sm text-muted">Código da sala</div>
                 <div className="mono text-[56px] font-bold tracking-[.14em]">{v.code}</div>
-                <div className="mono text-base text-muted">{host}</div>
+                <div className="mono text-base text-muted" data-testid="join-host">
+                  {host}
+                </div>
               </div>
+              {links.pub && <PublicOriginNotice pub={links.pub} url={links.join} />}
               <div className="flex items-center gap-3.5 self-stretch rounded-[10px] border border-line-2 bg-panel-2 px-4 py-3.5">
                 <div className="grow">
                   <div className="text-[15px] font-semibold">Exibir QR Code no telão</div>
@@ -219,7 +255,7 @@ function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: Presente
               {v.showQr && !rehearsal ? (
                 <>
                   <div className="flex h-[84px] w-[84px] items-center justify-center rounded-md bg-ink">
-                    <QrCode value={links.join} size={70} label="Miniatura do QR Code" />
+                    <JoinQr url={links.join} loopback={loopback} size={70} label="Miniatura do QR Code" />
                   </div>
                   <div>
                     <div className="text-[11px] text-muted">Entre com o código</div>
@@ -565,7 +601,11 @@ function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v: Presen
       </div>
 
       {!isSessionDone && (
-        <section aria-label="Controles da apresentação" className="box-border flex shrink-0 flex-col gap-2.5 rounded-xl border border-line bg-panel px-4 py-3">
+        // sticky: em notebook/tablet (página com rolagem) a próxima ação continua sempre à vista
+        <section
+          aria-label="Controles da apresentação"
+          className="z-20 box-border flex shrink-0 sm:sticky sm:bottom-0 flex-col gap-2.5 rounded-xl border border-line bg-panel px-4 py-3 shadow-[0_-8px_24px_rgba(7,12,23,.85)]"
+        >
           <div className="flex flex-wrap items-center gap-3 text-[13px]">
             <span className="text-[11px] uppercase tracking-[.08em] text-muted">Próxima ação recomendada</span>
             <span className="rounded-md bg-[#172554] px-2 py-1 font-semibold text-ink" aria-live="polite">

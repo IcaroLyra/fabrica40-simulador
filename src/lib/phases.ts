@@ -89,3 +89,43 @@ export function statusChip(phase: Phase, manualPause: boolean, snap: SimSnapshot
       return { label: "Ranking final", tone: "info" };
   }
 }
+
+/**
+ * Estados exibidos no celular das equipes (BUG-003). A votação NUNCA abre sozinha:
+ * a fábrica pausa automaticamente no limite crítico, o apresentador explica e só
+ * então libera a votação.
+ */
+export type TeamStage = "lobby" | "ready" | "running" | "warning" | "paused" | "manualPause" | "votingOpen" | "voted" | "votingClosed";
+
+export const TEAM_STAGE_TEXT: Record<TeamStage, { tag: string; text: string }> = {
+  lobby: { tag: "AGUARDANDO INÍCIO", text: "Aguarde o apresentador iniciar a apresentação." },
+  ready: { tag: "AGUARDANDO O APRESENTADOR", text: "A fábrica está pronta. Acompanhe o telão: o apresentador vai iniciar a simulação. A votação aparecerá aqui quando o apresentador liberar." },
+  running: { tag: "SIMULAÇÃO EM ANDAMENTO", text: "Acompanhe a fábrica no telão. A votação aparecerá aqui quando o apresentador liberar." },
+  warning: { tag: "SIMULAÇÃO EM ANDAMENTO · ALERTA PREVENTIVO", text: "Um indicador saiu do normal. Acompanhe o telão. A votação aparecerá aqui quando o apresentador liberar." },
+  manualPause: { tag: "SIMULAÇÃO PAUSADA PELO APRESENTADOR", text: "Acompanhe a explicação no telão. A votação aparecerá aqui quando o apresentador liberar." },
+  paused: { tag: "PROBLEMA IDENTIFICADO · FÁBRICA PAUSADA", text: "Aguardando o apresentador. A votação aparecerá aqui quando o apresentador liberar." },
+  votingOpen: { tag: "VOTAÇÃO ABERTA", text: "Escolha uma alternativa e confirme. Depois de confirmado, o voto não pode ser alterado." },
+  voted: { tag: "VOTO REGISTRADO", text: "Aguardando o apresentador encerrar a votação. Os votos das outras equipes ficam ocultos até a revelação." },
+  votingClosed: { tag: "AGUARDANDO RESULTADOS", text: "Votação encerrada. Aguarde a revelação no telão." },
+};
+
+export function teamStage(phase: Phase, opts: { voted: boolean; manualPause: boolean }): TeamStage | null {
+  switch (phase) {
+    case "LOBBY":
+      return "lobby";
+    case "READY":
+      return "ready";
+    case "RUNNING":
+    case "WARNING":
+      if (opts.manualPause) return "manualPause";
+      return phase === "RUNNING" ? "running" : "warning";
+    case "CRITICAL_PAUSED":
+      return "paused";
+    case "VOTING_OPEN":
+      return opts.voted ? "voted" : "votingOpen";
+    case "VOTING_CLOSED":
+      return "votingClosed";
+    default:
+      return null;
+  }
+}

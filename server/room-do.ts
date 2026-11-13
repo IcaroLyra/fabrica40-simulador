@@ -14,6 +14,8 @@ import { randomCode, randomId, randomToken, sha256 } from "./crypto";
 
 export interface Env {
   ROOMS: DurableObjectNamespace<RoomDurableObject>;
+  /** Origem pública opcional (wrangler vars) aceita na criação de salas. */
+  PUBLIC_APP_URL?: string;
 }
 
 interface Attachment {
@@ -154,6 +156,8 @@ export class RoomDurableObject extends DurableObject<Env> {
     } catch (err) {
       if (err instanceof RoomError) {
         this.send(ws, { type: "ack", msgId: parsed.msgId, ok: false, code: err.code, message: err.message });
+        // Tentativas de reconexão erradas alteram o estado (contador/invalidação): persiste.
+        if (err.code === "reclaim_failed") await this.commit();
         return;
       }
       console.error("Erro inesperado na sala", err);

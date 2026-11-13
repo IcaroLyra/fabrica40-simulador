@@ -4,3 +4,6 @@ dist
 .dev.vars*
 *.tsbuildinfo
 test-results
+.env
+.env.local
+.env.*.local

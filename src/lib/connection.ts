@@ -6,6 +6,26 @@ import { PROTOCOL_VERSION } from "../../shared/codes";
 import type { ClientMessage, ServerMessage } from "../../shared/protocol";
 import type { AnyView } from "../../shared/views";
 
+/**
+ * Identificador de mensagem. `crypto.randomUUID()` só existe em contexto seguro
+ * (HTTPS ou localhost); celulares que acessam pelo IP da rede em HTTP
+ * (ex.: http://192.168.0.10:5173) não o têm. `getRandomValues` funciona em ambos.
+ */
+export function newMsgId(): string {
+  const c = globalThis.crypto as Crypto | undefined;
+  if (c && typeof c.randomUUID === "function") {
+    try {
+      return c.randomUUID();
+    } catch {
+      // contexto inseguro em alguns navegadores: usa a alternativa abaixo
+    }
+  }
+  const b = new Uint8Array(16);
+  if (c && typeof c.getRandomValues === "function") c.getRandomValues(b);
+  else for (let i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256);
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 export type ConnStatus = "connecting" | "open" | "reconnecting" | "offline" | "denied" | "not_found";
 
 export type Ack = Extract<ServerMessage, { type: "ack" }>;
@@ -149,7 +169,7 @@ export class RoomConnection {
 
   /** Envia uma mensagem que exige confirmação do servidor. */
   request(msg: Outgoing, timeoutMs = 8000): Promise<Ack> {
-    const msgId = crypto.randomUUID();
+    const msgId = newMsgId();
     return new Promise((resolve) => {
       const full = { ...msg, msgId } as ClientMessage;
       if (!this.sendRaw(full)) {

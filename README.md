@@ -28,6 +28,7 @@ decisão produz consequências visíveis e pontuação.
 13. [Limitações conhecidas](#limitações-conhecidas)
 
 Roteiro para conferir tudo antes da apresentação: [`docs/ROTEIRO-DEMONSTRACAO.md`](docs/ROTEIRO-DEMONSTRACAO.md).
+**Uso em sala (celulares, projetor, rede, recuperação):** [`docs/APRESENTACAO-PRESENCIAL.md`](docs/APRESENTACAO-PRESENCIAL.md).
 
 ---
 
@@ -108,8 +109,10 @@ Abre em `http://localhost:5173`. O mesmo comando roda o React **e** o Worker/Dur
 npm run dev -- --host
 ```
 
-e acesse pelo IP do computador (ex.: `http://192.168.0.10:5173`). O QR Code usa o endereço que estiver
-aberto no navegador do apresentador.
+e acesse pelo IP do computador (ex.: `http://192.168.0.10:5173`). O link e o QR Code usam a origem
+pública configurada (`PUBLIC_APP_URL`) ou, sem ela, o endereço em que o painel foi aberto. Se esse
+endereço for `localhost`/loopback, o painel e o telão avisam e **não exibem o QR Code** (celulares não
+o alcançam). Detalhes em [`docs/APRESENTACAO-PRESENCIAL.md`](docs/APRESENTACAO-PRESENCIAL.md).
 
 ## Testes
 
@@ -120,7 +123,11 @@ npm test
 Testes unitários (Vitest): evolução determinística, coerência dos indicadores, alerta preventivo,
 pausa automática, congelamento durante a pausa, pausa/retomada manual, consequências, reprodutibilidade,
 pontuação, ranking com empate, votos inválidos/duplicados/atrasados, sigilo dos votos nas projeções,
-reconexão controlada e uma apresentação completa de 5 rodadas.
+reconexão controlada e uma apresentação completa de 5 rodadas. Regressões da auditoria:
+origem pública e decodificação real do QR Code (`public-url`), identidade da equipe por aba
+(`team-identity`), mensagens de espera (`team-messages`), revelação do ranking sem valores intermediários
+(`ranking-reveal`), regra da fábrica principal e temas da atividade (`collective-rule`) e identificador de
+mensagens fora de contexto seguro (`insecure-context`).
 
 ```bash
 # em um terminal
@@ -132,7 +139,10 @@ npm run test:e2e
 Ponta a ponta (servidor real): cria uma sala, conecta **1 apresentador, 1 telão e 3 equipes** via
 WebSocket, executa as **5 rodadas** (com pausa automática decidida pelo alarme do servidor), verifica que
 nenhuma escolha aparece antes da revelação, rejeita comandos não autorizados, votos fora de hora e
-mensagens malformadas, testa reconexão com token e o reinício da experiência.
+mensagens malformadas, testa reconexão com token e o reinício da experiência. `identity-security`
+cobre recarregar cada equipe durante a votação, recuperação oficial por código, tokens inválidos ou de
+outra equipe, força bruta no código de reconexão, comandos vindos do telão/equipes/conexões sem
+identificação, credencial de outra sala, recarregar painel e telão e vazamento de segredos nas visões.
 Para rodar contra outro ambiente de teste: `E2E_BASE_URL=https://seu-ambiente-de-teste npm run test:e2e`.
 
 ```bash
@@ -179,7 +189,9 @@ Cobalto. Nada é enviado ao servidor, então não afeta salas reais.
 3. Acompanhe a fábrica no telão. Quando a votação abrir, escolha uma alternativa e **confirme**
    (o voto não pode ser alterado). O celular mostra a confirmação do servidor.
 4. Depois da revelação, o celular mostra a consequência da decisão, os pontos da rodada, o acumulado e a
-   posição. Se a página for recarregada, a equipe continua identificada (token salvo no navegador).
+   posição. Se a página for recarregada, a equipe continua identificada: o token fica salvo no aparelho
+   e vinculado à **aba** (várias equipes podem usar abas do mesmo navegador sem trocar de identidade).
+   Uma aba nova pede confirmação (“Continuar como …”) em vez de escolher sozinha.
 
 ## Implantação na Cloudflare
 
@@ -200,9 +212,15 @@ salas inativas por 48 h são apagadas automaticamente pelo alarme do Durable Obj
 
 ## Variáveis de ambiente
 
-Nenhuma é necessária. Não há chaves ou segredos no frontend: os tokens do apresentador e das equipes
+| Variável | Onde | Uso |
+| --- | --- | --- |
+| `PUBLIC_APP_URL` | `.env.local` (build do Vite) e, opcionalmente, `vars` do `wrangler.jsonc` | Origem pública anunciada às equipes (link e QR Code). Só a origem, ex.: `http://192.168.0.10:5173`. Ver `.env.example`. |
+| `E2E_BASE_URL` | terminal | Executar os testes de ponta a ponta contra outro ambiente de teste. |
+
+Nenhuma é obrigatória. Variáveis `PUBLIC_*` vão para o navegador: nunca coloque segredos nelas.
+Não há chaves ou segredos no frontend: os tokens do apresentador e das equipes
 são gerados no servidor por sala, guardados como hash SHA-256 no Durable Object e entregues apenas ao
-dispositivo correspondente. Opcional para testes: `E2E_BASE_URL`.
+dispositivo correspondente.
 
 ## Decisões de arquitetura
 
@@ -225,8 +243,11 @@ dispositivo correspondente. Opcional para testes: `E2E_BASE_URL`.
 - **Modo ensaio reutiliza a mesma máquina de estados** no navegador — mesmo comportamento, zero risco
   para salas reais.
 - **Uma fábrica por equipe:** consequências, pontos e histórico são individuais (calculados no servidor).
-  Na retomada, o telão anima a decisão **mais votada** (em empate, a fábrica segue sem intervenção e isso
-  é informado).
+  A fábrica principal do telão demonstra a **decisão coletiva da turma** (a mais votada); em empate ou sem
+  votos, segue sem intervenção definida e o telão informa qual caso ocorreu. Cada rodada começa da
+  operação normal; só a pontuação se acumula.
+- **Origem pública centralizada** (`src/lib/publicUrl.ts`): todo link absoluto enviado aos participantes
+  sai dali; API e WebSocket usam a mesma origem da página.
 - **Pontuação:** produtividade, custo, qualidade e segurança valem até 25 pontos cada; decisões
   perigosas zeram a segurança. Equipes sem voto recebem 0. Empates dividem a posição.
 
@@ -248,9 +269,11 @@ dispositivo correspondente. Opcional para testes: `E2E_BASE_URL`.
 
 ## Limitações conhecidas
 
-- Não há testes automatizados de interface com Playwright; as telas foram verificadas manualmente no
-  navegador (1920×1080, 1366×768 e 375×812) e o fluxo multiplayer completo é coberto pelo teste de ponta
-  a ponta via WebSocket.
+- Não há testes automatizados de interface com Playwright; as telas foram verificadas no navegador
+  (1920×1080, 768×1024 e 375×812) e o fluxo multiplayer completo é coberto pelos testes de ponta a ponta
+  via WebSocket.
+- O teste com Wi-Fi real, celulares físicos e projetor precisa ser feito no local (roteiro na seção 7 de
+  `docs/APRESENTACAO-PRESENCIAL.md`).
 - A credencial do apresentador fica no navegador que criou a sala; em outro computador, crie uma nova
   sala (ou use o mesmo navegador).
 - Não há limite de criação de salas por IP (apenas verificação de origem). Para uso público amplo,

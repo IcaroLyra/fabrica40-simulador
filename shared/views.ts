@@ -158,7 +158,7 @@ export function presenterView(state: RoomState, online: Set<string>, now: number
     ? Object.fromEntries(Object.entries(state.votes).map(([id, v]) => [id, v.letter]))
     : null;
   const reconnect: Record<string, { code: string; expiresAt: number }> = {};
-  for (const t of state.teams) if (t.reconnect && t.reconnect.expiresAt > now) reconnect[t.id] = { ...t.reconnect };
+  for (const t of state.teams) if (t.reconnect && t.reconnect.expiresAt > now) reconnect[t.id] = { code: t.reconnect.code, expiresAt: t.reconnect.expiresAt };
   return { ...base, role: "presenter", privateVotes, reconnect };
 }
 

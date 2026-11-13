@@ -1,8 +1,25 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 
-export default defineConfig({
-  plugins: [react(), cloudflare(), tailwindcss()],
+export default defineConfig(({ mode }) => {
+  // PUBLIC_APP_URL: origem pública anunciada às equipes (link e QR Code). Ver .env.example.
+  // Apenas valores PÚBLICOS podem usar o prefixo PUBLIC_ (vão para o navegador).
+  const env = loadEnv(mode, process.cwd(), ["VITE_", "PUBLIC_"]);
+  let publicHost: string | null = null;
+  if (env.PUBLIC_APP_URL) {
+    try {
+      publicHost = new URL(env.PUBLIC_APP_URL).hostname;
+    } catch {
+      // a interface informa a configuração inválida (src/lib/publicUrl.ts)
+    }
+  }
+  return {
+    envPrefix: ["VITE_", "PUBLIC_"],
+    plugins: [react(), cloudflare(), tailwindcss()],
+    // No servidor de desenvolvimento, aceita o host configurado (ex.: túnel de teste).
+    server: publicHost ? { allowedHosts: [publicHost] } : undefined,
+    preview: publicHost ? { allowedHosts: [publicHost] } : undefined,
+  };
 });

@@ -9,7 +9,8 @@ import { createRoomState, RoomCore, RoomError, type Command } from "../../shared
 import type { Letter, Phase } from "../../shared/types";
 import { presenterView, publicView, type AnyView, type PresenterView, type PublicView, type TeamView } from "../../shared/views";
 import { RoomConnection, type Ack, type ConnStatus } from "./connection";
-import { load, presenterKey, save, teamKey } from "./storage";
+import { load, presenterKey } from "./storage";
+import { teamIdentity, type StoredTeam, type TabIdentity } from "./teamIdentity";
 
 export interface CommandResult {
   ok: boolean;
@@ -42,17 +43,41 @@ export function useLiveRoom<V extends AnyView>(code: string, role: "presenter" |
   const connRef = useRef<RoomConnection | null>(null);
 
   useEffect(() => {
-    const getToken = () => (role === "presenter" ? load(presenterKey(code)) : role === "team" ? load(teamKey(code)) : null);
+    const ids = role === "team" ? teamIdentity(code) : null;
+    // Token efetivamente apresentado na última identificação (para descartar só ele se for recusado).
+    let sentToken: string | null = null;
+    const getToken = () => {
+      if (role === "presenter") return load(presenterKey(code));
+      if (ids) {
+        sentToken = ids.tabToken();
+        return sentToken;
+      }
+      return null;
+    };
     const conn = new RoomConnection(code, role, getToken, {
       onView: (v, off) => {
         setView(v as V);
         setOffset((prev) => (Math.abs(prev - off) > 250 ? off : prev));
       },
       onStatus: setStatus,
-      onWelcome: (id) => setTeamId(id),
+      onWelcome: (id) => {
+        if (ids) {
+          const expected = ids.tabTeamId();
+          // Defesa extra: o servidor reconheceu outra equipe que não a desta aba → não assume nenhuma.
+          if (id && expected && id !== expected) {
+            ids.release();
+            setTeamId(null);
+            conn.rehello();
+            return;
+          }
+        }
+        setTeamId(id);
+      },
       onError: (c, m) => {
-        if (c === "token_invalid" && role === "team") {
-          save(teamKey(code), null);
+        if (c === "token_invalid" && ids) {
+          if (sentToken) ids.forgetToken(sentToken);
+          ids.release();
+          sentToken = null;
           setTeamId(null);
         }
         setError({ code: c, message: m });
@@ -97,35 +122,72 @@ export function useLivePresenter(code: string): PresenterController {
 export function useLiveTeam(code: string) {
   const room = useLiveRoom<TeamView>(code, "team");
   const { request, rehello, setTeamId } = room;
+  const ids = useRef(teamIdentity(code));
+  useEffect(() => {
+    ids.current = teamIdentity(code);
+  }, [code]);
+  const [identity, setIdentity] = useState<TabIdentity>(() => ids.current.resolve());
+  const refresh = useCallback(() => setIdentity(ids.current.resolve()), []);
+
+  // Mantém o nome salvo igual ao do servidor e reavalia a identidade quando ela muda.
+  const meId = room.view && "me" in room.view ? room.view.me?.id : undefined;
+  const meName = room.view && "me" in room.view ? room.view.me?.name : undefined;
+  useEffect(() => {
+    if (meId && meName) ids.current.rename(meId, meName);
+  }, [meId, meName]);
+  useEffect(() => {
+    refresh();
+  }, [room.teamId, room.error, refresh]);
+
+  const adopt = useCallback(
+    (a: Ack, name: string) => {
+      if (a.ok && a.token && a.teamId) {
+        ids.current.remember({ teamId: a.teamId, name, token: a.token });
+        setTeamId(a.teamId);
+        refresh();
+        rehello();
+      }
+    },
+    [refresh, rehello, setTeamId],
+  );
   const join = useCallback(
     async (name: string): Promise<CommandResult> => {
       const a = await request({ type: "join", name });
-      if (a.ok && a.token) {
-        save(teamKey(code), a.token);
-        setTeamId(a.teamId ?? null);
-        rehello();
-      }
+      adopt(a, name.replace(/\s+/g, " ").trim());
       return ackResult(a);
     },
-    [code, request, rehello, setTeamId],
+    [request, adopt],
   );
   const reclaim = useCallback(
     async (name: string, reconnectCode: string): Promise<CommandResult> => {
       const a = await request({ type: "reclaim", name, code: reconnectCode });
-      if (a.ok && a.token) {
-        save(teamKey(code), a.token);
-        setTeamId(a.teamId ?? null);
-        rehello();
-      }
+      adopt(a, name.replace(/\s+/g, " ").trim());
       return ackResult(a);
     },
-    [code, request, rehello, setTeamId],
+    [request, adopt],
   );
+  /** Escolha explícita de uma equipe já salva neste aparelho (aba nova ou ambígua). */
+  const continueAs = useCallback(
+    (t: StoredTeam) => {
+      if (ids.current.select(t.teamId)) {
+        refresh();
+        rehello();
+      }
+    },
+    [refresh, rehello],
+  );
+  /** Esta aba deixa de representar a equipe (a identidade continua salva no aparelho). */
+  const leaveTab = useCallback(() => {
+    ids.current.release();
+    setTeamId(null);
+    refresh();
+    rehello();
+  }, [refresh, rehello, setTeamId]);
   const vote = useCallback(
     async (scenario: number, letter: Letter): Promise<CommandResult> => ackResult(await request({ type: "vote", scenario, letter })),
     [request],
   );
-  return { ...room, join, reclaim, vote };
+  return { ...room, identity, join, reclaim, continueAs, leaveTab, vote };
 }
 
 // ───────────────────────────── Modo ensaio ─────────────────────────────

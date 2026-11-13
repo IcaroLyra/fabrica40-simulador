@@ -17,7 +17,7 @@
   --color-ink: #f8fafc;
   --color-ink-2: #cbd5e1;
   --color-muted: #94a3b8;
-  --color-dim: #64748b;
+  --color-dim: #8492a8; /* antes #64748b (contraste 3,5:1); agora ≥ 4,5:1 sobre os fundos */
   --color-ok: #22c55e;
   --color-warn: #f59e0b;
   --color-crit: #ef4444;
@@ -55,11 +55,12 @@ button {
   cursor: pointer;
 }
 button:disabled {
-  opacity: 0.32;
+  /* legível, mas claramente indisponível (antes 0.32 deixava o rótulo ilegível) */
+  opacity: 0.45;
   cursor: not-allowed;
 }
-:where(button, a, input, textarea, select, [role="tab"]):focus-visible {
-  outline: 2px solid #3b82f6;
+:where(button, a, input, textarea, select, summary, [role="tab"], [tabindex]):focus-visible {
+  outline: 3px solid #60a5fa;
   outline-offset: 2px;
 }
 .scroll::-webkit-scrollbar {

@@ -4,6 +4,7 @@
  */
 import { normalizeRoomCode, ROOM_CODE_RE } from "../shared/protocol";
 import { randomRoomCode, randomToken, sha256 } from "./crypto";
+import { isAllowedOrigin } from "./origin";
 import type { Env } from "./room-do";
 
 export { RoomDurableObject } from "./room-do";
@@ -48,8 +49,9 @@ export default {
 
     if (parts[1] === "rooms" && parts.length === 2 && request.method === "POST") {
       // Proteção básica: só aceita chamadas da própria origem.
-      const origin = request.headers.get("Origin");
-      if (origin && origin !== url.origin) return json({ error: "Origem não permitida." }, 403);
+      if (!isAllowedOrigin(request.headers.get("Origin"), request.url, request.headers.get("Host"), env.PUBLIC_APP_URL)) {
+        return json({ error: "Origem não permitida." }, 403);
+      }
       return createRoom(request, env);
     }
 

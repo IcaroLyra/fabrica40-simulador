@@ -196,10 +196,10 @@ export const SCENARIOS: readonly ScenarioDef[] = [
         "Custo alto de reparo emergencial",
       ],
       charts:
-        "Temperatura e vibração sobem juntas: isso indica uma causa física, não um erro de leitura. A linha tracejada vermelha é o limite crítico. Quanto mais inclinada a curva, menos tempo há para agir.",
+        "Temperatura e vibração sobem juntas: dois sensores independentes concordam, o que reforça a hipótese de causa física. Isso não prova a causa sozinho — a manutenção ainda confere sensores, refrigeração e rolamento. A linha tracejada vermelha é o limite crítico. Quanto mais inclinada a curva, menos tempo há para agir.",
     },
     understand:
-      "Durante a operação, a temperatura da CNC-01 aumentou progressivamente. Os sensores TMP-01 e VIB-01 identificaram valores anormais vários minutos antes da ocorrência crítica. A vibração subiu junto, o que indica uma causa física (refrigeração e rolamento), e não um erro de leitura. A evolução mostra como o monitoramento industrial ajuda a detectar problemas antecipadamente.",
+      "Durante a operação, a temperatura da CNC-01 aumentou progressivamente. Os sensores TMP-01 e VIB-01 identificaram valores anormais vários minutos antes da ocorrência crítica. A vibração subiu junto, o que torna mais provável uma causa física (refrigeração e rolamento) do que um erro de leitura. Na fábrica real, a inspeção da máquina confirmaria a causa; neste cenário fictício, a premissa é falha de refrigeração. A evolução mostra como o monitoramento industrial ajuda a detectar problemas antecipadamente.",
     tech: [
       {
         name: "Internet das Coisas (IoT)",
@@ -224,7 +224,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       {
         name: "Big Data e análise de dados",
         role: "O RACIOCÍNIO",
-        screenText: "Temperatura e vibração subindo juntas indicaram falha de refrigeração.",
+        screenText: "Temperatura e vibração subindo juntas apontaram para falha de refrigeração, confirmada na inspeção (cenário).",
         what: "Análise de grandes volumes de dados para encontrar padrões e prever eventos.",
         how: "Algoritmos comparam muitas leituras e reconhecem comportamentos que costumam anteceder falhas.",
         industry: "Manutenção preditiva, controle de qualidade e previsão de demanda.",
@@ -284,7 +284,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
     ],
     recommended: "A",
     recJust:
-      "Os dados mostram tendência contínua de alta, acompanhada de vibração: a causa é física e não desaparece sozinha. Uma parada curta e planejada custa muito menos que uma quebra — esse é o princípio da manutenção preditiva.",
+      "Os dados mostram tendência contínua de alta, acompanhada de vibração: a hipótese mais provável é uma causa física, que não costuma desaparecer sozinha — e a parada planejada também serve para confirmá-la. Uma parada curta e planejada custa muito menos que uma quebra — esse é o princípio da manutenção preditiva.",
     script: {
       intro:
         "“Pessoal, olhem a CNC-01. Há poucos minutos ela estava a 58 graus. Agora passou de 95, o limite definido para esta simulação. Ninguém precisou encostar na máquina para perceber: os sensores avisaram.”",
@@ -548,7 +548,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
         "A taxa de defeitos cresce de forma gradual, não de repente — sinal típico de desgaste. O índice de qualidade espelha a curva. Defeito aleatório deixaria o gráfico irregular.",
     },
     understand:
-      "A câmera da INS-01 passou a reprovar cada vez mais peças, desviadas para o descarte. Cruzando os dados, as peças reprovadas vieram da CNC-01, depois de muitos ciclos da mesma ferramenta. O crescimento gradual da curva é típico de desgaste, não de falha aleatória.",
+      "A câmera da INS-01 passou a reprovar cada vez mais peças, desviadas para o descarte. Cruzando os dados, as peças reprovadas vieram da CNC-01, depois de muitos ciclos da mesma ferramenta. O crescimento gradual da curva é compatível com desgaste, mais do que com falha aleatória — hipótese confirmada na inspeção da ferramenta, dentro do cenário.",
     tech: [
       {
         name: "Robótica avançada",
@@ -592,7 +592,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
         parts: s(22, 23, 25, 24),
         sevEnd: 0.01,
         status: RECOVERED,
-        fx: "Causa encontrada (desgaste de ferramenta): qualidade restabelecida.",
+        fx: "Causa confirmada na inspeção (desgaste de ferramenta): qualidade restabelecida.",
         costK: 3,
         downtime: "20 min (ajuste)",
         effAfter: 93,
@@ -630,7 +630,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
     ],
     recommended: "A",
     recJust:
-      "Descartar trata o sintoma; corrigir o processo trata a causa. Os dados indicaram exatamente a máquina e o motivo do defeito.",
+      "Descartar trata o sintoma; corrigir o processo trata a causa. Os dados apontaram a máquina e a hipótese mais provável; a inspeção confirmou o motivo do defeito.",
     script: {
       intro:
         "“A fábrica continua no mesmo ritmo, mas reparem nas peças vermelhas na esteira. A câmera de inspeção está reprovando cada vez mais peças.”",
@@ -641,7 +641,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       ],
       highlights: [
         "Qualidade se controla no processo, não só no fim da linha",
-        "Dados apontam a causa raiz",
+        "Dados apontam onde investigar a causa raiz",
         "Robôs com visão inspecionam 100% das peças",
       ],
       techExplain:
@@ -651,7 +651,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
         "Com robótica, manufatura digital e análise de dados, a fábrica encontra a causa dos defeitos e corrige o processo.",
     },
     final: "Corrigir o processo eliminou o defeito na origem. Descartar escondeu o problema e manteve o desperdício.",
-    learnHeadline: "A inspeção automática encontrou o defeito; os dados apontaram a causa. Corrigir o processo vale mais que descartar peças.",
+    learnHeadline: "A inspeção automática encontrou o defeito; os dados apontaram onde investigar e a inspeção confirmou a causa. Corrigir o processo vale mais que descartar peças.",
     lesson: "Corrigir a causa no processo vale mais que descartar peças.",
     lessonTechs: ["Robótica", "Manufatura digital", "Big Data"],
     defaultNote: "",
@@ -733,7 +733,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       {
         name: "Manufatura digital",
         role: "O PROJETO E O TESTE VIRTUAL",
-        screenText: "Escaneamento, CAD e simulação garantem que a peça aguenta o esforço real.",
+        screenText: "Escaneamento, CAD e simulação preparam a peça; os testes de validação confirmam se ela atende aos requisitos.",
         what: "Uso de escaneamento 3D, CAD e simulação para criar e testar a peça antes de usá-la.",
         how: "A peça quebrada é escaneada, corrigida no CAD e testada em simulação de esforço.",
         industry: "Engenharia reversa, validação virtual e documentação técnica.",
@@ -834,7 +834,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
     critTitle: "Servidor SRV-01 — Serviço comprometido.",
     screenCritTitle: "Incidente digital: serviço comprometido",
     prev: "A central SEC-01 registra tentativas de acesso fora do padrão chegando ao servidor da fábrica.",
-    question: "A rede industrial está sob ataque. Qual é a resposta correta?",
+    question: "A rede industrial mostra sinais de ataque. Qual é a resposta correta?",
     phoneIntro: "O servidor que controla as ordens de produção recebe muitas tentativas de acesso suspeitas e ficou instável. O que sua equipe decide?",
     focus: { key: "acessos", label: "Acessos não autorizados (/min)", short: "Acessos suspeitos", unit: "/min", min: 0, max: 220, warn: 30, limit: 100, up: true, dec: 0 },
     sec: { key: "risco", label: "Índice de risco cibernético", unit: "pts", min: 0, max: 100, up: true, dec: 0 },
@@ -855,7 +855,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
     affected: ["Tentativas de acesso suspeitas", "Serviços disponíveis", "Alertas", "Integridade dos sistemas"],
     problem: {
       what: "Um invasor tenta descobrir senhas do servidor MES. O serviço ficou lento e algumas ordens de produção estão atrasando.",
-      how: "Um e-mail falso (phishing) levou um funcionário a digitar a senha em um site falso. O invasor tenta usar essa senha e outras combinações.",
+      how: "Premissa do cenário: um e-mail falso (phishing) levou um funcionário a digitar a senha em um site falso. O invasor tenta usar essa senha e outras combinações.",
       signals: [
         "Tentativas de acesso subiram de 2 para mais de 140 por minuto",
         "Índice de risco passou de 8 para mais de 90",
@@ -875,7 +875,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
         "Vazamento de projetos e dados de clientes",
       ],
       charts:
-        "As tentativas crescem de forma acelerada — comportamento típico de ataque automatizado. O índice de risco acompanha. Não é defeito de máquina: é um problema de rede.",
+        "As tentativas crescem de forma acelerada — padrão compatível com ataque automatizado. Confirmar exige correlacionar registros (logs), origens dos acessos e outros sinais. O índice de risco acompanha. O padrão aponta para a rede, não para um defeito de máquina.",
     },
     understand:
       "Uma credencial roubada por phishing passou a ser testada contra o servidor SRV-01. As tentativas cresceram de forma acelerada, a central SEC-01 elevou o risco e o serviço ficou lento. As linhas vermelhas no gêmeo digital mostram acessos externos chegando à rede da fábrica.",
@@ -883,7 +883,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       {
         name: "Segurança digital",
         role: "A PORTARIA E O ALARME",
-        screenText: "A central SEC-01 detectou o padrão de ataque e o plano orientou a contenção.",
+        screenText: "A central SEC-01 detectou o padrão suspeito, a equipe correlacionou os registros e o plano orientou a contenção.",
         what: "Práticas e ferramentas que protegem sistemas, redes e dados contra ataques.",
         how: "Firewalls, autenticação forte, segmentação de rede, monitoramento contínuo e plano de resposta a incidentes.",
         industry: "Proteção de máquinas conectadas, sistemas de produção e dados.",
@@ -1010,15 +1010,19 @@ export function optionScore(index: number, letter: Letter): number {
   return p.produtividade + p.custo + p.qualidade + p.seguranca;
 }
 
-/** Tecnologias da página inicial (agregadas a partir dos cenários). */
-export const HOME_TECHS: { name: string; desc: string; where: string }[] = [
-  { name: "Internet das Coisas (IoT)", desc: "Sensores conectados que medem e enviam dados das máquinas o tempo todo.", where: "Simulação 1" },
-  { name: "Computação em nuvem", desc: "Dados e sistemas acessíveis de qualquer lugar, com histórico e backups.", where: "Simulações 1, 2 e 5" },
-  { name: "Big Data e análise de dados", desc: "Encontrar padrões em grandes volumes de dados para prever problemas.", where: "Simulações 1, 2 e 3" },
-  { name: "Integração vertical", desc: "Estoque, compras, produção e gestão trabalhando com os mesmos dados.", where: "Simulação 2" },
-  { name: "Robótica avançada", desc: "Robôs com sensores e visão, precisos e adaptáveis.", where: "Simulação 3" },
-  { name: "Manufatura digital", desc: "Modelos digitais, simulação e gêmeo digital da produção.", where: "Simulações 3 e 4" },
-  { name: "Manufatura aditiva", desc: "Impressão 3D de peças a partir de modelos digitais.", where: "Simulação 4" },
-  { name: "Segurança digital", desc: "Proteção de redes, sistemas e dados industriais contra ataques.", where: "Simulação 5" },
-  { name: "Integração de sistemas", desc: "Sistemas que trocam dados com regras de acesso bem definidas.", where: "Simulação 5" },
+/**
+ * Tecnologias da página inicial (agregadas a partir dos cenários).
+ * Os 8 temas fundamentais da atividade do SENAI têm `core: true`. "Integração de sistemas"
+ * é um tema complementar (detalha a integração vertical na simulação 5), não um nono tema fundamental.
+ */
+export const HOME_TECHS: { name: string; desc: string; where: string; core?: boolean }[] = [
+  { core: true, name: "Internet das Coisas (IoT)", desc: "Sensores conectados que medem e enviam dados das máquinas o tempo todo.", where: "Simulação 1" },
+  { core: true, name: "Computação em nuvem", desc: "Dados e sistemas acessíveis de qualquer lugar, com histórico e backups.", where: "Simulações 1, 2 e 5" },
+  { core: true, name: "Big Data e análise de dados", desc: "Encontrar padrões em grandes volumes de dados para prever problemas.", where: "Simulações 1, 2 e 3" },
+  { core: true, name: "Integração vertical", desc: "Estoque, compras, produção e gestão trabalhando com os mesmos dados.", where: "Simulação 2" },
+  { core: true, name: "Robótica avançada", desc: "Robôs com sensores e visão, precisos e adaptáveis.", where: "Simulação 3" },
+  { core: true, name: "Manufatura digital", desc: "Modelos digitais, simulação e gêmeo digital da produção.", where: "Simulações 3 e 4" },
+  { core: true, name: "Manufatura aditiva", desc: "Impressão 3D de peças a partir de modelos digitais.", where: "Simulação 4" },
+  { core: true, name: "Segurança digital", desc: "Proteção de redes, sistemas e dados industriais contra ataques.", where: "Simulação 5" },
+  { name: "Integração de sistemas", desc: "Sistemas que trocam dados com regras de acesso bem definidas.", where: "Simulação 5 · complementa a integração vertical" },
 ];

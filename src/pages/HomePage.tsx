@@ -175,12 +175,13 @@ export function HomePage() {
         <section id="tecnologias" className="flex flex-col gap-6 pb-16 pt-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 className="disp m-0 text-[32px] font-bold">Tecnologias abordadas</h2>
-            <span className="text-sm text-muted">Distribuídas pelas cinco simulações</span>
+            <span className="text-sm text-muted">8 temas fundamentais e 1 complementar, distribuídos pelas cinco simulações</span>
           </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3">
             {HOME_TECHS.map((t) => (
               <article key={t.name} className="flex flex-col gap-2 rounded-xl border border-line bg-panel p-[18px]">
                 <h3 className="m-0 text-[17px]">{t.name}</h3>
+                {!t.core && <span className="self-start rounded bg-[#1C2940] px-2 py-0.5 text-[11px] font-semibold text-ink-2">Tema complementar</span>}
                 <p className="m-0 text-sm leading-normal text-ink-2">{t.desc}</p>
                 <span className="text-xs text-[#93C5FD]">{t.where}</span>
               </article>

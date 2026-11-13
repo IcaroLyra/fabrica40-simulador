@@ -544,7 +544,7 @@ function FactorySceneImpl(props: FactoryProps) {
       ax: a[0],
       ay: a[1],
       lc: s === "ok" ? "#33466A" : TONE[s],
-      sw: isT ? 2.4 : 1.2,
+      sw: isT ? 3.4 : 1.2,
       op: hl && !involved(d.id) ? 0.4 : 1,
     };
   });
@@ -729,7 +729,7 @@ function FactorySceneImpl(props: FactoryProps) {
             <polygon key={i} points={z} fill="#3B82F6" fillOpacity={0.045} stroke="#1E3358" strokeWidth={1} strokeDasharray="4 4" />
           ))}
           {scene.labels.map((l) => (
-            <text key={l.t} x={l.x} y={l.y} textAnchor="middle" fill="#7184A8" fontSize={10.5 * Math.min(k, 1.15)} fontWeight={700} letterSpacing={1.2} fontFamily="Inter, sans-serif">
+            <text key={l.t} x={l.x} y={l.y} textAnchor="middle" fill="#7184A8" fontSize={10.5 * Math.min(k, 1.35)} fontWeight={700} letterSpacing={1.2} fontFamily="Inter, sans-serif">
               {l.t}
             </text>
           ))}

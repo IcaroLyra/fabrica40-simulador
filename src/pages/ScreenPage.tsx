@@ -10,20 +10,22 @@ import type { Letter } from "../../shared/types";
 import type { PublicView } from "../../shared/views";
 import { Confetti } from "../components/Confetti";
 import { FactoryScene, targetSide } from "../components/FactoryScene";
-import { CenterMessage, ConnectionBadge, FullscreenButton, Logo, QrCode, ScaledStage, TrendChart } from "../components/ui";
+import { CenterMessage, ConnectionBadge, FullscreenButton, JoinQr, Logo, ScaledStage, TrendChart } from "../components/ui";
 import { aggregate, metricLevel } from "../lib/aggregate";
 import { useLiveRoom, useMirrorRoom } from "../lib/controller";
 import type { ConnStatus } from "../lib/connection";
 import { fmt, METRIC_META, metricText, RISK_COLOR, TONE } from "../lib/format";
 import { statusChip } from "../lib/phases";
-import { countUp, decisionsPlan, finalPlan, scoreboardPlan, useElapsed } from "../lib/reveal";
+import { decisionsPlan, finalPlan, podiumSlot, scoreboardPlan, scoreboardSlot, useElapsed } from "../lib/reveal";
+import { displayHost, getPublicOrigin, joinUrl as buildJoinUrl } from "../lib/publicUrl";
 import { snapshot, useNow, type SimSnapshot } from "../lib/sim";
 
 export function LiveScreenPage({ code }: { code: string }) {
   const room = useLiveRoom<PublicView>(code, "screen");
   if (room.status === "not_found") return <CenterMessage title="Sala não encontrada">A sala {code} não existe ou expirou.</CenterMessage>;
   if (!room.view) return <CenterMessage title="Conectando o telão…">{<ConnectionBadge status={room.status} />}</CenterMessage>;
-  return <Screen v={room.view} offset={room.offset} status={room.status} joinUrl={`${location.origin}/entrar/${code}`} />;
+  const pub = getPublicOrigin();
+  return <Screen v={room.view} offset={room.offset} status={room.status} join={{ url: buildJoinUrl(pub.origin, code), host: displayHost(pub.origin), loopback: pub.loopback }} />;
 }
 
 export function RehearsalScreenPage() {
@@ -35,12 +37,18 @@ export function RehearsalScreenPage() {
         <a href="/ensaio">Abrir modo ensaio</a>
       </CenterMessage>
     );
-  return <Screen v={view} offset={0} status="open" joinUrl="" />;
+  return <Screen v={view} offset={0} status="open" join={null} />;
 }
 
 const H = "text-[22px] font-bold tracking-[.12em]";
 
-function Screen({ v, offset, status, joinUrl }: { v: PublicView; offset: number; status: ConnStatus; joinUrl: string }) {
+interface JoinInfo {
+  url: string;
+  host: string;
+  loopback: boolean;
+}
+
+function Screen({ v, offset, status, join }: { v: PublicView; offset: number; status: ConnStatus; join: JoinInfo | null }) {
   const animated = v.sim.startedAt != null || v.phase === "VOTING_OPEN";
   const now = useNow(offset, animated, v.sim.startedAt != null ? 8 : 2);
   const snap = snapshot(v, now);
@@ -76,7 +84,7 @@ function Screen({ v, offset, status, joinUrl }: { v: PublicView; offset: number;
         </header>
 
         <main className="relative box-border min-h-0 grow px-10 py-7">
-          {ph === "LOBBY" && <LobbyScreen v={v} joinUrl={joinUrl} />}
+          {ph === "LOBBY" && <LobbyScreen v={v} join={join} />}
           {factoryPhases.includes(ph) && <FactoryScreen v={v} snap={snap} />}
           {ph === "CRITICAL_PAUSED" && <AlertScreen v={v} snap={snap} />}
           {(ph === "VOTING_OPEN" || ph === "VOTING_CLOSED") && <VotingScreen v={v} snap={snap} now={now} />}
@@ -94,9 +102,9 @@ function Screen({ v, offset, status, joinUrl }: { v: PublicView; offset: number;
   );
 }
 
-function LobbyScreen({ v, joinUrl }: { v: PublicView; joinUrl: string }) {
-  const host = joinUrl.replace(/^https?:\/\//, "").replace(/\/entrar\/.*/, "/entrar");
-  const showQr = v.showQr && v.mode === "live" && !!joinUrl;
+function LobbyScreen({ v, join }: { v: PublicView; join: JoinInfo | null }) {
+  const host = join?.host ?? "";
+  const showQr = v.showQr && v.mode === "live" && !!join;
   return (
     <div className="enter-up flex h-full items-center gap-[72px]">
       <div className="flex flex-[1.1] flex-col gap-7">
@@ -121,8 +129,8 @@ function LobbyScreen({ v, joinUrl }: { v: PublicView; joinUrl: string }) {
       </div>
       <div className="flex flex-col items-center gap-[22px]">
         {showQr && (
-          <div className="rounded-[20px] bg-ink p-[22px]">
-            <QrCode value={joinUrl} size={380} label={`QR Code de acesso à sala ${v.code}`} />
+          <div className={join.loopback ? "" : "rounded-[20px] bg-ink p-[22px]"}>
+            <JoinQr url={join.url} loopback={join.loopback} size={380} label={`QR Code de acesso à sala ${v.code}`} />
           </div>
         )}
         <div className="box-border flex w-[460px] flex-col gap-3 rounded-2xl border border-line-3 bg-panel px-[22px] py-[18px]">
@@ -174,9 +182,17 @@ function FactoryScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
   else if (post) {
     const d = v.sim.decision;
     const o = d ? sc.options.find((x) => x.letter === d) : null;
+    const round = v.history.find((h) => h.scenario === v.scenario);
+    const anyVote = !!round && Object.values(round.picks).some((x) => x != null);
     what = o
-      ? { text: `Aplicando a decisão mais votada (${d}): ${o.text}.`, color: TONE[o.status.tone].color, border: TONE[o.status.tone].color }
-      : { text: "Sem decisão majoritária (empate): a fábrica segue sem intervenção definida.", color: "#FBBF24", border: "#F59E0B" };
+      ? { text: `Fábrica principal: aplicando a decisão coletiva da turma, a mais votada (${d}): ${o.text}. Pontos e consequências seguem a escolha de cada equipe.`, color: TONE[o.status.tone].color, border: TONE[o.status.tone].color }
+      : {
+          text: anyVote
+            ? "Fábrica principal: houve empate entre as alternativas mais votadas, então ela segue sem intervenção definida. Cada equipe pontua pela própria escolha."
+            : "Fábrica principal: nenhuma equipe votou, então ela segue sem intervenção definida.",
+          color: "#FBBF24",
+          border: "#F59E0B",
+        };
   } else if (snap.focusLevel !== "ok") what = { text: sc.prev, color: "#FBBF24", border: "#F59E0B" };
   else if (snap.sev > 0.15) what = { text: `${focus.short} começou a mudar em ${sc.equip}.`, color: "#F8FAFC", border: "#3B82F6" };
 
@@ -202,7 +218,7 @@ function FactoryScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
             running={snap.running}
             ready={snap.ready}
             height="100%"
-            labelScale={1.15}
+            labelScale={1.35}
             showFrozen
           />
         </div>
@@ -296,7 +312,7 @@ function AlertScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
             ready={false}
             highlight
             height="100%"
-            labelScale={1.15}
+            labelScale={1.35}
             showFrozen
           />
         </section>
@@ -348,7 +364,7 @@ function AlertScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
           <div className="flex grow flex-col justify-center gap-1.5 rounded-[18px] border-2 border-[#1E40AF] bg-[rgba(59,130,246,.1)] px-6 py-[18px]">
             <div className="text-[17px] font-bold tracking-[.1em] text-[#93C5FD]">4 · DECISÃO QUE A TURMA PRECISA TOMAR</div>
             <div className="text-[28px] font-semibold leading-[1.3]">{sc.question}</div>
-            <div className="text-[20px] text-muted">A votação vai abrir no celular da sua equipe.</div>
+            <div className="text-[20px] text-muted">O apresentador vai explicar e liberar a votação nos celulares.</div>
           </div>
         </aside>
       </div>
@@ -406,7 +422,7 @@ function VotingScreen({ v, snap, now }: { v: PublicView; snap: SimSnapshot; now:
       <aside className={`flex w-[520px] shrink-0 flex-col gap-3 ${side === "left" ? "order-first" : ""}`}>
         <div className="overflow-hidden rounded-[18px] border-2 border-crit bg-panel">
           <div className="px-5 py-3 text-[18px] font-bold tracking-[.08em] text-[#FCA5A5]">■ {sc.equip} · FÁBRICA CONGELADA</div>
-          <FactoryScene scenario={v.scenario} sev={snap.sev} t={snap.t} ctx={snap.ctx} states={snap.states} m={snap.m} running={false} ready={false} highlight height={360} labelScale={1.2} />
+          <FactoryScene scenario={v.scenario} sev={snap.sev} t={snap.t} ctx={snap.ctx} states={snap.states} m={snap.m} running={false} ready={false} highlight height={360} labelScale={1.3} />
         </div>
         {sc.alertMetrics.map((k) => {
           const lvl = metricLevel(v.scenario, k, snap.m[k]);
@@ -509,6 +525,14 @@ function DecisionsScreen({ v }: { v: PublicView }) {
   );
 }
 
+/** Regra da fábrica principal (telão) × fábricas individuais — ver shared/room.ts (majorityOf). */
+export const COLLECTIVE_RULE =
+  "A fábrica principal demonstra a decisão coletiva da turma (a alternativa mais votada). Cada equipe recebe consequências e pontos conforme sua própria escolha.";
+
+function CollectiveRuleNote() {
+  return <p className="m-0 max-w-[860px] text-[20px] leading-[1.4] text-ink-2">{COLLECTIVE_RULE}</p>;
+}
+
 function ConsequencesScreen({ v }: { v: PublicView }) {
   const sc = getScenario(v.scenario);
   const pause = metricsAtPause(v.scenario);
@@ -518,8 +542,15 @@ function ConsequencesScreen({ v }: { v: PublicView }) {
   const cols = n <= 3 ? 3 : n <= 4 ? 4 : n <= 6 ? 3 : 4;
   return (
     <div className="enter-up flex h-full flex-col gap-[22px]">
-      <div className={`${H} text-[#FCD34D]`}>CONSEQUÊNCIAS · CADA FÁBRICA REAGE À DECISÃO DA EQUIPE</div>
-      <div className="grid min-h-0 grow gap-6" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+        <div className={`${H} text-[#FCD34D]`}>CONSEQUÊNCIAS · CADA FÁBRICA REAGE À DECISÃO DA EQUIPE</div>
+        <CollectiveRuleNote />
+      </div>
+      <div
+        className="grid min-h-0 grow gap-6"
+        // Com 1 ou 2 equipes, os cartões ocupam a largura de forma equilibrada (antes: 3 colunas fixas, sobrando espaço vazio).
+        style={n > 0 && n < 3 ? { gridTemplateColumns: `repeat(${n}, minmax(0, 760px))`, justifyContent: "center" } : { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+      >
         {rs.map((r) => {
           const o = r.letter ? sc.options.find((x) => x.letter === r.letter)! : null;
           const color = o ? TONE[o.status.tone].color : "#64748B";
@@ -667,7 +698,7 @@ function Scoreboard({ v }: { v: PublicView }) {
             { label: "Segurança", pct: (a.parts.seguranca / max) * 100, color: "#F59E0B" },
           ];
           const at = revealAt(t.pos);
-          const shown = el >= at;
+          const { shown, points } = scoreboardSlot(t, positions, el);
           const leader = t.pos === leaderPos;
           if (!shown) {
             return (
@@ -683,9 +714,9 @@ function Scoreboard({ v }: { v: PublicView }) {
               </div>
             );
           }
-          const prev = t.total - (lastRound?.points[t.id] ?? 0);
-          const pts = countUp(prev, t.total, el, at + 250, 1100);
-          const gained = t.total - prev;
+          // Total já consolidado pelo servidor (sem contagem intermediária); o ganho da rodada aparece no selo "+N".
+          const pts = points ?? t.total;
+          const gained = lastRound?.points[t.id] ?? 0;
           return (
             <div
               key={t.id}
@@ -752,8 +783,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
   };
   const plan = finalPlan();
   const el = useElapsed(`${v.code}-final-${v.history.length}`, plan.total);
-  // slot 0 = 1º lugar, 1 = 2º, 2 = 3º; revelados de baixo para cima
-  const slotAt = [plan.first, plan.second, plan.third];
+  // Revelação por posição (3º, 2º, 1º); empatados aparecem juntos e já com o total final.
   const drumming = el >= plan.drum && el < plan.first;
   const champions = top.filter((t) => t.pos === 1);
   const restStyle = { opacity: el >= plan.rest ? 1 : 0, transition: "opacity .9s ease" };
@@ -778,12 +808,9 @@ export function FinalRanking({ v }: { v: PublicView }) {
         <section aria-label="Pódio" className="flex w-[760px] shrink-0 items-end gap-4">
           {podiumOrder.map((t) => {
             const m = medal(t.pos);
-            const slot = top.indexOf(t);
-            const at = slotAt[slot] ?? 0;
-            const shown = el >= at;
-            const isFirstSlot = slot === 0;
+            const { shown, points } = podiumSlot(t, el, plan);
+            const isFirstSlot = t.pos === 1;
             const h = shown ? (t.pos === 1 ? 160 : t.pos === 2 ? 120 : 90) : 26;
-            const pts = countUp(0, t.total, el, at, 1200);
             return (
               <div key={t.id} className={`flex flex-1 flex-col items-center gap-3 ${isFirstSlot && drumming ? "drumroll" : ""}`}>
                 {shown ? (
@@ -796,7 +823,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
                 <div className="text-center">
                   <div className="text-[25px] font-bold">{shown ? t.name : "???"}</div>
                   <div className="mono text-[34px] font-bold" style={{ color: shown ? m.c : "#475569" }}>
-                    {shown ? pts : "—"} pts
+                    {shown ? `${points} pts` : "— pts"}
                   </div>
                 </div>
                 <div

@@ -41,6 +41,34 @@ export function QrCode({ value, size, label }: { value: string; size: number; la
   );
 }
 
+/**
+ * QR Code de entrada das equipes. Se o endereço for de loopback (localhost etc.),
+ * NÃO mostra um QR utilizável: celulares não alcançam esse endereço.
+ */
+export function JoinQr({ url, loopback, size, label }: { url: string; loopback: boolean; size: number; label: string }) {
+  if (loopback) {
+    const small = size < 120;
+    return (
+      <div
+        role="img"
+        aria-label="QR Code indisponível: endereço local, inacessível pelos celulares"
+        className="box-border flex flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-[#B45309] bg-[#1A1405] p-2 text-center text-[#FCD34D]"
+        style={{ width: size, height: size }}
+      >
+        <span className="font-bold" style={{ fontSize: small ? 11 : Math.max(16, size / 14) }}>
+          {small ? "QR local" : "QR Code indisponível"}
+        </span>
+        {!small && (
+          <span style={{ fontSize: Math.max(13, size / 20), lineHeight: 1.35 }}>
+            Este endereço é local (localhost) e não funciona em outros celulares. Configure o endereço de rede da apresentação.
+          </span>
+        )}
+      </div>
+    );
+  }
+  return <QrCode value={url} size={size} label={label} />;
+}
+
 export function ConnectionBadge({ status, latency }: { status: ConnStatus; latency?: number | null }) {
   const map: Record<ConnStatus, { c: string; t: string }> = {
     open: { c: "#4ADE80", t: latency != null ? `Conectado · ${latency} ms` : "Conectado" },

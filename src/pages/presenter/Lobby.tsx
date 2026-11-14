@@ -4,7 +4,7 @@ import type { PresenterView } from "../../../shared/views";
 import { ConnectionBadge, JoinQr, Logo } from "../../components/ui";
 import type { PresenterController } from "../../lib/controller";
 import { displayHost, type PublicOrigin } from "../../lib/publicUrl";
-import { type Links, type Run, openWindow, PrivateBadge } from "./common";
+import { type Links, type Run, openWindow, PrivateBadge, RemotePairing } from "./common";
 
 // ───────────────────────────── Sala (lobby) ─────────────────────────────
 
@@ -178,6 +178,7 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
             <button onClick={() => openWindow(links.screen)} className="self-start border-none bg-transparent p-0 text-[13px] text-[#93C5FD] underline">
               Abrir o telão em outra janela ↗
             </button>
+            <RemotePairing links={links} code={v.code} className="self-start" />
           </section>
           <section className="flex grow flex-col gap-3 rounded-[14px] border border-line bg-panel p-5">
             <span className="text-xs uppercase tracking-[.08em] text-muted">Antes de começar</span>

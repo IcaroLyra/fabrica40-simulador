@@ -7,7 +7,7 @@ import type { PresenterController } from "../../lib/controller";
 import { hexA } from "../../lib/format";
 import { stageInfo } from "../../lib/phases";
 import { snapshot, useNow } from "../../lib/sim";
-import { type Links, type Run, openWindow, PrivateBadge } from "./common";
+import { type Links, type Run, openWindow, PrivateBadge, RemotePairing } from "./common";
 import { ControlBar } from "./ControlBar";
 import { TeamsPanel, MiniMonitor, Notes } from "./SidePanels";
 import { TabOverview, TabProblem, TabTech, TabOptions, TabScript, TabResults, SessionSummary } from "./Tabs";
@@ -83,6 +83,7 @@ export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v:
           <button className="rounded-lg border border-line-3 bg-transparent px-3 py-2 text-[13px] font-medium text-ink-2 hover:border-info" onClick={() => openWindow(links.screen)}>
             Abrir telão ↗
           </button>
+          <RemotePairing links={links} code={v.code} />
         </nav>
       </header>
 

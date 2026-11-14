@@ -1,5 +1,7 @@
 /** Tipos e peças pequenas compartilhadas pelas telas da Central do apresentador. */
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { JoinQr } from "../../components/ui";
+import { load, presenterKey } from "../../lib/storage";
 import type { Command } from "../../../shared/room";
 import type { Phase } from "../../../shared/types";
 import type { PublicOrigin } from "../../lib/publicUrl";
@@ -8,6 +10,8 @@ export interface Links {
   screen: string;
   /** URL absoluta de entrada das equipes (mesmo valor no texto e no QR Code). */
   join: string;
+  /** Endereço do controle remoto no celular (vazio no modo ensaio, que só funciona neste navegador). */
+  remote: string;
   pub: PublicOrigin | null;
 }
 
@@ -39,5 +43,49 @@ export function Card({ title, color = "#93C5FD", children, className = "" }: { t
       </div>
       {children}
     </div>
+  );
+}
+
+/**
+ * Botão "Controlar pelo celular": mostra um QR Code que leva a credencial do apresentador
+ * no fragmento da URL (#t=...), que nunca é enviado ao servidor.
+ */
+export function RemotePairing({ links, code, className = "" }: { links: Links; code: string; className?: string }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  if (!links.remote) return null;
+  const token = load(presenterKey(code)) ?? "";
+  const url = `${links.remote}#t=${encodeURIComponent(token)}`;
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className={`rounded-lg border border-line-3 bg-transparent px-3 py-2 text-[13px] font-medium text-ink-2 hover:border-info ${className}`}
+      >
+        📱 Controlar pelo celular
+      </button>
+      {open && (
+        <div role="dialog" aria-modal="true" aria-label="Controlar pelo celular" className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(7,12,23,.82)] p-4" onClick={() => setOpen(false)}>
+          <div className="flex w-[min(420px,100%)] flex-col items-center gap-4 rounded-2xl border border-line bg-panel p-6 text-center" onClick={(e) => e.stopPropagation()}>
+            <h2 className="disp m-0 text-xl font-bold">Controlar pelo celular</h2>
+            <p className="m-0 text-sm leading-relaxed text-ink-2">
+              Leia o QR Code com o seu celular para abrir o controle remoto: iniciar, abrir e encerrar votação, revelar e avançar, sem precisar do computador.
+            </p>
+            <JoinQr url={url} loopback={!!links.pub?.loopback} size={240} label="QR Code do controle remoto da apresentação" />
+            <p className="m-0 rounded-lg border border-[#92400E] bg-[rgba(245,158,11,.1)] px-3 py-2 text-xs leading-normal text-[#FCD34D]">
+              Este QR Code dá controle total da sala. Não projete nem compartilhe; feche esta janela depois de ler.
+            </p>
+            <button onClick={() => setOpen(false)} className="min-h-[44px] rounded-lg border border-line-3 bg-transparent px-5 text-sm font-semibold text-ink">
+              Fechar
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

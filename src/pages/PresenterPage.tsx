@@ -480,9 +480,6 @@ function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v: Presen
           <button className="rounded-lg border border-line-3 bg-transparent px-3 py-2 text-[13px] font-medium text-ink-2 hover:border-info" onClick={() => openWindow(links.screen)}>
             Abrir telão ↗
           </button>
-          <button className="rounded-lg border border-line-3 bg-transparent px-3 py-2 text-[13px] font-medium text-ink-2 hover:border-info" onClick={() => openWindow(links.monitor)}>
-            Fábrica ↗
-          </button>
         </nav>
       </header>
 
@@ -578,7 +575,7 @@ function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v: Presen
 
         {/* ── coluna direita ── */}
         <aside className="flex shrink-0 flex-col gap-3 xl:w-[380px]">
-          <MiniMonitor v={v} snap={snap} run={run} links={links} />
+          <MiniMonitor v={v} snap={snap} run={run} />
           <section aria-label="O que o telão exibe agora" className="flex flex-col gap-2.5 rounded-xl border border-line bg-panel px-4 py-3.5">
             <span className="text-[11px] uppercase tracking-[.08em] text-muted">Telão agora</span>
             <div className="box-border flex aspect-[16/6] flex-col items-center justify-center gap-1.5 rounded-lg border border-line-3 bg-bg p-3 text-center">
@@ -611,11 +608,9 @@ function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v: Presen
             <span className="rounded-md bg-[#172554] px-2 py-1 font-semibold text-ink" aria-live="polite">
               ➜ {nextHint(ph, manual, last)}
             </span>
-            <div className="grow" />
-            <span className="text-dim">Botões desabilitados não se aplicam à etapa atual</span>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-11">
-            {controls.map((c) => {
+          <div className="flex flex-wrap gap-2">
+            {controls.filter((c) => !c.off).map((c) => {
               const isRec = c.key === recKey && !c.off;
               const prim = c.tone === "primary" && !c.off;
               const go = c.tone === "go" && !c.off;
@@ -624,7 +619,7 @@ function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v: Presen
                   key={c.key}
                   onClick={() => exec(c)}
                   disabled={c.off}
-                  className="relative flex min-h-[54px] flex-col items-start justify-center gap-[3px] rounded-[10px] border-[1.5px] px-2.5 py-1.5 text-left 2xl:min-h-[64px] 2xl:px-3 2xl:py-2"
+                  className="relative flex min-h-[54px] min-w-[190px] flex-col items-start justify-center gap-[3px] rounded-[10px] border-[1.5px] px-3 py-1.5 text-left 2xl:min-h-[64px] 2xl:py-2"
                   style={{
                     background: go ? "#22C55E" : prim ? "#1D4ED8" : "#1C2940",
                     borderColor: isRec ? "#FDE68A" : go ? "#22C55E" : prim ? "#3B82F6" : "#33466A",
@@ -726,7 +721,7 @@ function TeamsPanel({ ctrl, v, run }: { ctrl: PresenterController; v: PresenterV
   );
 }
 
-function MiniMonitor({ v, snap, run, links }: { v: PresenterView; snap: ReturnType<typeof snapshot>; run: Run; links: Links }) {
+function MiniMonitor({ v, snap, run }: { v: PresenterView; snap: ReturnType<typeof snapshot>; run: Run }) {
   const sc = getScenario(v.scenario);
   const keys: MetricKey[] = [...sc.alertMetrics.slice(0, 3), "eff"].filter((k, i, a) => a.indexOf(k) === i).slice(0, 4) as MetricKey[];
   if (keys.length < 4) keys.push("rate");
@@ -738,9 +733,6 @@ function MiniMonitor({ v, snap, run, links }: { v: PresenterView; snap: ReturnTy
     <section aria-label="Monitor da fábrica" className="flex flex-col gap-2.5 rounded-xl border border-line bg-panel px-4 py-3.5">
       <div className="flex items-center justify-between">
         <span className="text-[11px] uppercase tracking-[.08em] text-muted">Monitor da fábrica · {clockLabel(snap.t)}</span>
-        <button onClick={() => openWindow(links.monitor)} className="border-none bg-transparent p-0 text-xs text-[#93C5FD] underline">
-          abrir dashboard
-        </button>
       </div>
       <div className="overflow-hidden rounded-lg border border-line-2">
         <FactoryScene

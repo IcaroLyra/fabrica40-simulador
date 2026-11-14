@@ -235,7 +235,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
     options: [
       {
         letter: "A",
-        text: "Parar a máquina e realizar manutenção",
+        text: "Parar a máquina para uma manutenção planejada",
         consequence:
           "Parada planejada de cerca de 40 min: filtro limpo, fluido reposto e rolamento verificado. A temperatura volta à faixa normal.",
         pros: ["Elimina a causa do problema", "Evita uma quebra grave", "Protege o operador"],
@@ -251,7 +251,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       },
       {
         letter: "B",
-        text: "Reduzir temporariamente a velocidade",
+        text: "Reduzir a velocidade e manter a produção ligada",
         consequence:
           "A temperatura estabiliza abaixo do limite crítico, mas ainda acima do ideal. A causa continua, a produção cai e o problema pode voltar.",
         pros: ["Mantém a linha funcionando", "Ganha tempo para planejar"],
@@ -267,7 +267,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       },
       {
         letter: "C",
-        text: "Continuar operando normalmente",
+        text: "Seguir operando normalmente até o fim do turno",
         consequence:
           "A temperatura passa de 115 °C, o eixo-árvore trava e a máquina para sem aviso. Reparo de vários dias.",
         pros: ["Nenhuma perda imediata de produção"],
@@ -412,7 +412,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
     options: [
       {
         letter: "A",
-        text: "Integrar estoque, compras e produção para replanejar",
+        text: "Integrar estoque, compras e produção e replanejar",
         consequence:
           "Produção resequenciada priorizando pedidos urgentes, compra programada com fornecedor parceiro e estoque estabilizado perto da metade da capacidade.",
         pros: ["Resolve a causa", "Custo controlado", "Prioriza clientes críticos"],
@@ -428,7 +428,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       },
       {
         letter: "B",
-        text: "Fazer uma compra urgente sem analisar as condições",
+        text: "Comprar com urgência do primeiro fornecedor livre",
         consequence:
           "O material chega rápido, mas cerca de 40% mais caro e em excesso: o estoque passa da capacidade ideal e ocupa espaço. A falha de comunicação continua.",
         pros: ["Resolve a falta imediata"],
@@ -444,7 +444,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       },
       {
         letter: "C",
-        text: "Ignorar o alerta e continuar a programação",
+        text: "Manter a programação e esperar a entrega chegar",
         consequence: "As CNCs param por falta de material. Os pedidos atrasam ainda mais e o cliente aplica multa.",
         pros: ["Nenhum esforço imediato"],
         cons: ["Linha parada", "Multas e atrasos", "Clientes insatisfeitos"],
@@ -584,7 +584,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
     options: [
       {
         letter: "A",
-        text: "Inspecionar e corrigir o processo",
+        text: "Inspecionar a ferramenta e corrigir o processo",
         consequence: "Ferramenta trocada e parâmetros ajustados. Os defeitos voltam para menos de 1% em cerca de 20 minutos.",
         pros: ["Ataca a causa raiz", "Reduz desperdício", "Protege o cliente"],
         cons: ["Parada rápida para ajuste"],
@@ -599,7 +599,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       },
       {
         letter: "B",
-        text: "Descartar as peças sem investigar a causa",
+        text: "Descartar as peças ruins e manter o processo",
         consequence: "Peças ruins não chegam ao cliente, mas continuam sendo produzidas: o desperdício de material continua.",
         pros: ["Cliente não recebe defeito"],
         cons: ["Desperdício contínuo", "Causa permanece", "Custo crescente"],
@@ -614,18 +614,18 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       },
       {
         letter: "C",
-        text: "Continuar a produção sem ajustes",
-        consequence: "Lotes com defeito chegam ao cliente: devoluções, retrabalho e multa.",
-        pros: ["Ritmo mantido no curto prazo"],
-        cons: ["Defeitos no cliente", "Retrabalho", "Dano à reputação"],
+        text: "Reforçar a inspeção final e manter o processo",
+        consequence: "A inspeção final barra a maioria das peças ruins, mas a causa continua e o desperdício cresce. Alguns lotes ainda chegam ao cliente com defeito.",
+        pros: ["Menos defeitos chegam ao cliente"],
+        cons: ["Causa permanece", "Retrabalho crescente", "Alguns defeitos ainda passam"],
         risk: "alto",
-        parts: s(10, 2, 0, 3),
-        sevEnd: 1.25,
+        parts: s(12, 5, 8, 12),
+        sevEnd: 1.1,
         status: WORSE,
-        fx: "Lotes defeituosos chegam ao cliente: retrabalho e devoluções.",
-        costK: 60,
-        downtime: "sem parada, mas com devoluções",
-        effAfter: 76,
+        fx: "A inspeção barra parte das peças, mas a causa continua e alguns lotes ainda chegam ao cliente.",
+        costK: 35,
+        downtime: "sem parada, mas com retrabalho",
+        effAfter: 78,
       },
     ],
     recommended: "A",
@@ -646,7 +646,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       ],
       techExplain:
         "Mostre a área de inspeção no gêmeo digital e explique que a câmera mede cada peça e a compara com o modelo digital.",
-      resultHow: "Compare a taxa de defeitos e o desperdício. Enfatize que B parece resolver, mas o desperdício continua.",
+      resultHow: "Compare a taxa de defeitos e o desperdício. Enfatize que B e C parecem resolver, mas a causa e o desperdício continuam.",
       summary:
         "Com robótica, manufatura digital e análise de dados, a fábrica encontra a causa dos defeitos e corrige o processo.",
     },
@@ -744,7 +744,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
     options: [
       {
         letter: "A",
-        text: "Avaliar uma peça feita por impressão 3D e validar tecnicamente",
+        text: "Imprimir a peça em 3D e validar com testes técnicos",
         consequence:
           "Peça escaneada, impressa em polímero técnico, testada em bancada e instalada. A máquina volta a operar em algumas horas.",
         pros: ["Rápido e barato", "Validado com segurança", "Modelo digital fica guardado"],
@@ -760,7 +760,22 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       },
       {
         letter: "B",
-        text: "Instalar uma peça improvisada sem testes",
+        text: "Importar a peça original e aguardar a entrega",
+        consequence: "Resolve com uma peça certificada, mas ela leva semanas para chegar e a CNC-02 fica parada todo esse tempo, com custo alto.",
+        pros: ["Peça original e certificada"],
+        cons: ["Semanas de parada", "Custo alto"],
+        risk: "médio",
+        parts: s(4, 0, 24, 24),
+        sevEnd: 0.75,
+        status: { label: "Resolvido com custo alto", tone: "warn", icon: "◆" },
+        fx: "Problema resolvido, mas com custo alto e semanas de espera pela peça.",
+        costK: 180,
+        downtime: "3 semanas",
+        effAfter: 70,
+      },
+      {
+        letter: "C",
+        text: "Imprimir a peça em 3D e instalar sem testes",
         consequence:
           "A máquina volta rápido, mas a peça quebra em pouco tempo e danifica o trocador. A parada fica ainda maior.",
         pros: ["Retorno imediato"],
@@ -774,32 +789,17 @@ export const SCENARIOS: readonly ScenarioDef[] = [
         downtime: "2 dias",
         effAfter: 60,
       },
-      {
-        letter: "C",
-        text: "Abandonar o reparo e substituir todo o equipamento",
-        consequence: "Resolve, mas custa muito caro e leva semanas para a nova máquina chegar e ser instalada.",
-        pros: ["Equipamento novo e moderno"],
-        cons: ["Custo muito alto", "Semanas de parada"],
-        risk: "médio",
-        parts: s(4, 0, 24, 24),
-        sevEnd: 0.75,
-        status: { label: "Resolvido com custo alto", tone: "warn", icon: "◆" },
-        fx: "Problema resolvido a um custo muito alto e com semanas de espera.",
-        costK: 450,
-        downtime: "3 semanas",
-        effAfter: 70,
-      },
     ],
     recommended: "A",
     recJust:
-      "A impressão 3D resolve rápido e com custo baixo, mas só é segura com validação técnica — é isso que diferencia a opção A da B.",
+      "A impressão 3D resolve rápido e com custo baixo, mas só é segura com validação técnica — é isso que diferencia a opção A da C.",
     script: {
       intro:
         "“A CNC-02 parou. Não por erro de operação, mas porque uma peça pequena quebrou e não existe mais para vender. E agora?”",
       questions: [
         "É possível fabricar uma peça que ninguém mais vende?",
         "Por que testar a peça antes de instalar é tão importante?",
-        "Trocar a máquina inteira é sempre a melhor saída?",
+        "Esperar a peça original é sempre a melhor saída?",
       ],
       highlights: [
         "Manufatura aditiva reduz o tempo de parada",
@@ -807,12 +807,12 @@ export const SCENARIOS: readonly ScenarioDef[] = [
         "Modelos digitais preservam o conhecimento da peça",
       ],
       techExplain: "Mostre o caminho: peça quebrada → escaneamento → modelo CAD → simulação → impressão → teste → instalação.",
-      resultHow: "Compare tempo de parada e custo das três opções.",
+      resultHow: "Compare tempo de parada e custo das três opções. Destaque que C parece rápida, mas sem teste a peça falha.",
       summary:
         "A impressão 3D, com manufatura digital e validação técnica, permite repor peças raras com rapidez e segurança.",
     },
     final:
-      "A peça impressa e validada devolveu a máquina em horas, por uma fração do custo. Sem testes, o improviso virou um problema maior.",
+      "A peça impressa e validada devolveu a máquina em horas, por uma fração do custo. Sem testes, a peça falhou e o problema cresceu.",
     learnHeadline: "A impressão 3D repôs uma peça que não existe mais no mercado — com validação técnica antes de instalar.",
     lesson: "Impressão 3D repõe peças raras, desde que haja validação técnica.",
     lessonTechs: ["Manufatura aditiva", "Manufatura digital"],
@@ -914,7 +914,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
     options: [
       {
         letter: "A",
-        text: "Aplicar o plano de resposta a incidentes com contenção segura",
+        text: "Aplicar o plano de resposta e isolar o segmento",
         consequence:
           "Segmento isolado, credenciais trocadas e MES restaurado do backup. Produção normalizada em cerca de 1 hora, sem perda de dados.",
         pros: ["Contém o ataque", "Preserva os dados", "Ações coordenadas"],
@@ -930,33 +930,33 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       },
       {
         letter: "B",
-        text: "Compartilhar credenciais para acelerar o acesso",
-        consequence: "Mais pessoas com a mesma senha: o invasor ganha acesso a outros sistemas e fica impossível rastrear quem fez o quê.",
-        pros: ["Nenhuma real"],
-        cons: ["Amplia o ataque", "Viola políticas de segurança", "Impossível rastrear quem fez o quê"],
-        risk: "alto",
-        parts: s(5, 0, 0, 0),
-        sevEnd: 1.4,
-        status: WORSE,
-        fx: "Credenciais vazam: o invasor ganha acesso a mais sistemas.",
-        costK: 120,
-        downtime: "2 dias",
-        effAfter: 40,
+        text: "Trocar as senhas e manter a rede em operação",
+        consequence: "As senhas novas ajudam, mas o invasor já está dentro da rede e mantém acesso por outros caminhos. O ataque continua e o MES segue exposto.",
+        pros: ["Ação rápida e simples"],
+        cons: ["Invasor continua na rede", "Sem isolamento nem investigação", "Dados seguem em risco"],
+        risk: "médio",
+        parts: s(10, 8, 6, 4),
+        sevEnd: 0.9,
+        status: PARTIAL,
+        fx: "As senhas mudaram, mas o invasor continua na rede e o ataque segue.",
+        costK: 60,
+        downtime: "1 dia",
+        effAfter: 62,
       },
       {
         letter: "C",
-        text: "Desativar as proteções de segurança",
-        consequence: "O ataque se espalha, as máquinas ficam expostas e a produção para.",
-        pros: ["Nenhuma real"],
-        cons: ["Fábrica totalmente exposta", "Parada longa", "Possível sequestro de dados"],
+        text: "Desligar a rede inteira e parar toda a produção",
+        consequence: "O ataque é contido, mas a fábrica para por vários dias, sem investigação nem restauração organizada. O prejuízo é muito maior que o necessário.",
+        pros: ["Interrompe o ataque na hora"],
+        cons: ["Parada longa", "Perda de produção", "Sem plano de recuperação"],
         risk: "alto",
-        parts: s(0, 0, 0, 0),
-        sevEnd: 1.6,
-        status: WORSE,
-        fx: "Proteções desligadas: o ataque se espalha pela rede da fábrica.",
-        costK: 300,
-        downtime: "5 dias",
-        effAfter: 20,
+        parts: s(10, 6, 8, 6),
+        sevEnd: 0.7,
+        status: { label: "Contido com alto prejuízo", tone: "warn", icon: "◆" },
+        fx: "O ataque parou, mas a fábrica ficou parada por dias e sem recuperação organizada.",
+        costK: 200,
+        downtime: "3 dias",
+        effAfter: 45,
       },
     ],
     recommended: "A",
@@ -967,7 +967,7 @@ export const SCENARIOS: readonly ScenarioDef[] = [
         "“Desta vez nenhuma máquina esquentou. O problema está na rede. Vejam a central de segurança: as tentativas de acesso explodiram nos últimos minutos.”",
       questions: [
         "Como uma senha vazada pode parar uma fábrica?",
-        "Por que compartilhar senhas é perigoso mesmo dentro da empresa?",
+        "Por que trocar só as senhas não basta para parar um ataque?",
         "O que vem primeiro: produzir ou conter o ataque?",
       ],
       highlights: [
@@ -977,12 +977,12 @@ export const SCENARIOS: readonly ScenarioDef[] = [
       ],
       techExplain:
         "Compare com a segurança de um prédio: portaria (firewall), crachá (autenticação), câmeras (monitoramento) e plano de evacuação (resposta a incidentes).",
-      resultHow: "Mostre que B e C pioram o cenário rapidamente. Destaque que segurança e produtividade caminham juntas.",
+      resultHow: "Mostre que B e C só tratam parte do problema: sem plano, o invasor continua ou a fábrica para sem necessidade. Destaque que segurança e produtividade caminham juntas.",
       summary:
         "Segurança digital é condição para a Indústria 4.0 funcionar: conectar sem proteger coloca toda a produção em risco.",
     },
     final:
-      "O plano de resposta conteve o ataque com uma parada curta. Compartilhar senhas ou desligar proteções transformaria um incidente em um desastre.",
+      "O plano de resposta conteve o ataque com uma parada curta. Trocar só as senhas ou desligar tudo sem método deixaria o incidente maior do que precisava ser.",
     learnHeadline: "Conectar exige proteger. O plano de resposta conteve o ataque com uma parada curta e sem perda de dados.",
     lesson: "Conectar exige proteger. Incidentes pedem um plano, nunca improviso.",
     lessonTechs: ["Segurança digital", "Nuvem", "Integração"],

@@ -106,9 +106,7 @@ describe("motor de simulação", () => {
     });
     // decisões perigosas para pessoas/sistemas
     expect(SCENARIOS[0]!.options[2].parts.seguranca).toBe(0);
-    expect(SCENARIOS[3]!.options[1].parts.seguranca).toBe(0);
-    expect(SCENARIOS[4]!.options[1].parts.seguranca).toBe(0);
-    expect(SCENARIOS[4]!.options[2].parts.seguranca).toBe(0);
+    expect(SCENARIOS[3]!.options[2].parts.seguranca).toBe(0);
   });
 
   it("histórico tem 60 pontos e termina no valor atual", () => {

@@ -633,7 +633,8 @@ function ExplanationScreen({ v }: { v: PublicView }) {
             const after = metricsAfter(v.scenario, o.letter);
             const c = TONE[o.status.tone].color;
             return (
-              <div key={o.letter} className="flex items-center gap-4 rounded-[14px] border-2 bg-panel px-5 py-3.5" style={{ borderColor: c }}>
+              <div key={o.letter} className="flex flex-col gap-3 rounded-[14px] border-2 bg-panel px-5 py-3.5" style={{ borderColor: c }}>
+                <div className="flex items-center gap-4">
                 <span className="disp flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bg text-[26px] font-bold">{o.letter}</span>
                 <div className="min-w-0 grow">
                   <div className="text-[19px] font-bold" style={{ color: c }}>
@@ -646,6 +647,10 @@ function ExplanationScreen({ v }: { v: PublicView }) {
                 <div className="text-right">
                   <div className="mono text-[22px] font-bold">{o.costK >= 1000 ? `R$ ${fmt(o.costK / 1000, 1)} mi` : `R$ ${fmt(o.costK)} mil`}</div>
                   <div className="text-[16px] text-muted">{o.downtime}</div>
+                </div>
+                </div>
+                <div className="text-[20px] leading-[1.35] text-ink-2">
+                  <b className="text-ink">Se escolhesse {o.letter}:</b> {o.fx}
                 </div>
               </div>
             );

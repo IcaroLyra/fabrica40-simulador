@@ -167,7 +167,7 @@ Cobalto. Nada é enviado ao servidor, então não afeta salas reais.
 
 - Botões de voto A/B/C por equipe simulada e “Gerar votos simulados”.
 - “⏩ Avançar ao crítico” e velocidade (lenta, normal, rápida, acelerada ×3).
-- “Abrir telão ↗” e “Fábrica ↗” abrem `/ensaio/telao` e `/ensaio/monitor`, espelhados em tempo real
+- “Abrir telão ↗” abre `/ensaio/telao`, espelhado em tempo real
   (BroadcastChannel) — use em outra janela/monitor para ensaiar com o projetor.
 - Reiniciar cenário, trocar de cenário e reiniciar a experiência a qualquer momento.
 

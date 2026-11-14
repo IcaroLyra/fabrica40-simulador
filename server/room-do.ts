@@ -19,7 +19,7 @@ export interface Env {
 }
 
 interface Attachment {
-  role: "presenter" | "screen" | "team" | null;
+  role: "presenter" | "screen" | "team" | "follow" | null;
   teamId: string | null;
 }
 
@@ -42,6 +42,11 @@ export class RoomDurableObject extends DurableObject<Env> {
     super(ctx, env);
     ctx.blockConcurrencyWhile(async () => {
       this.room = (await ctx.storage.get<RoomState>(STORAGE_KEY)) ?? null;
+      // salas criadas antes do modo acompanhar ganham a chave na primeira carga
+      if (this.room && !this.room.followKey) {
+        this.room.followKey = randomToken();
+        await ctx.storage.put(STORAGE_KEY, this.room);
+      }
     });
   }
 
@@ -54,6 +59,7 @@ export class RoomDurableObject extends DurableObject<Env> {
   async init(args: { code: string; mode: RoomMode; className: string; presenterHash: string }): Promise<boolean> {
     if (this.room) return false;
     this.room = createRoomState({ ...args, now: Date.now() });
+    this.room.followKey = randomToken();
     await this.persist();
     return true;
   }
@@ -88,6 +94,9 @@ export class RoomDurableObject extends DurableObject<Env> {
       const res = clientMessageSchema.safeParse(JSON.parse(raw));
       if (!res.success) {
         this.send(ws, { type: "error", code: "invalid", message: "Mensagem com formato inválido." });
+        // conexão ainda não identificada com identificação malformada (ex.: link adulterado): encerra
+        // em vez de deixar a página esperando um estado que nunca virá
+        if (!(ws.deserializeAttachment() as Attachment | null)?.role) ws.close(4003, "Identificação inválida");
         return;
       }
       parsed = res.data;
@@ -183,6 +192,14 @@ export class RoomDurableObject extends DurableObject<Env> {
         return;
       }
       att = { role: "presenter", teamId: null };
+    } else if (msg.role === "follow") {
+      // modo acompanhar: vê só a visão pública; qualquer comando é recusado (não é "presenter")
+      if (!msg.token || !room.followKey || msg.token !== room.followKey) {
+        this.send(ws, { type: "error", code: "forbidden", message: "Link de acompanhamento inválido para esta sala." });
+        ws.close(4003, "Não autorizado");
+        return;
+      }
+      att = { role: "follow", teamId: null };
     } else if (msg.role === "team") {
       let teamId: string | null = null;
       if (msg.token) {

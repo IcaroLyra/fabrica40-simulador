@@ -171,10 +171,13 @@ describe("autorização e sigilo (revisão defensiva)", () => {
     expect((await presenter.cmd({ type: "openVoting" }, "CRITICAL_PAUSED")).ok).toBe(true);
     await grupo.until(() => grupo.view!.phase === "VOTING_OPEN");
 
-    // chave errada ou ausente: conexão recusada
-    const falso = new Client(code, "follow", "chave-errada");
+    // chave errada (no formato certo), malformada ou ausente: conexão recusada
+    const falso = new Client(code, "follow", "x".repeat(key!.length));
     clients.push(falso);
-    await expect(falso.connect()).rejects.toThrow();
+    await expect(falso.connect()).rejects.toThrow(/inválido/);
+    const malformado = new Client(code, "follow", "curta");
+    clients.push(malformado);
+    await expect(malformado.connect()).rejects.toThrow(/inválid/);
     const semChave = new Client(code, "follow");
     clients.push(semChave);
     await expect(semChave.connect()).rejects.toThrow();

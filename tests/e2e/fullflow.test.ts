@@ -6,6 +6,7 @@
  * verificando que nenhuma escolha é revelada antes da autorização.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { optionScore } from "../../shared/scenarios";
 import type { Letter } from "../../shared/types";
 import type { PresenterView, PublicView, TeamView } from "../../shared/views";
 
@@ -120,9 +121,10 @@ describe("apresentação completa (servidor real)", () => {
       expect(screen.view!.results).toBeNull();
       expect((await presenter.cmd({ type: "showConsequences" }, "RESULTS")).ok).toBe(true);
       await screen.until(() => screen.view!.results != null);
+      // fluxo atual: a explicação já recupera a fábrica; "Mostrar placar" fecha a rodada
       expect((await presenter.cmd({ type: "showExplanation" }, "CONSEQUENCES")).ok).toBe(true);
-      expect((await presenter.cmd({ type: "resumeFactory" }, "EXPLANATION")).ok).toBe(true);
-      await screen.until(() => screen.view!.phase === "SCENARIO_COMPLETED", 20_000);
+      expect((await presenter.cmd({ type: "completeScenario" }, "EXPLANATION")).ok).toBe(true);
+      await screen.until(() => screen.view!.phase === "SCENARIO_COMPLETED");
       expect((await presenter.cmd({ type: "next" }, "SCENARIO_COMPLETED")).ok).toBe(true);
     }
 
@@ -130,10 +132,12 @@ describe("apresentação completa (servidor real)", () => {
     const finalView = screen.view as PublicView;
     expect(finalView.history).toHaveLength(5);
     const totals = Object.fromEntries(finalView.teams.map((t) => [t.name, t.total]));
-    // pontuação calculada pelo servidor = soma das alternativas escolhidas
-    // Atlas: A,A,C,A,A = 90+92+15+88+96 · Byte: B,A,A,C,A = 64+92+94+52+96 · Cobalto: C,B,A,B,A = 18+55+94+30+96
-    expect(totals).toEqual({ "Equipe Atlas": 381, "Equipe Byte": 398, "Equipe Cobalto": 293 });
-    expect(finalView.teams[0]!.name).toBe("Equipe Byte");
+    // pontuação calculada pelo servidor = soma das alternativas escolhidas (lidas do conteúdo, não fixas)
+    const expected = (i: number) => PICKS.reduce((sum, picks, round) => sum + optionScore(round, picks[i]!), 0);
+    const want = { "Equipe Atlas": expected(0), "Equipe Byte": expected(1), "Equipe Cobalto": expected(2) };
+    expect(totals).toEqual(want);
+    const leader = Object.entries(want).sort((a, b) => b[1] - a[1])[0]![0];
+    expect(finalView.teams[0]!.name).toBe(leader);
     expect(finalView.teams[0]!.pos).toBe(1);
 
     // reconexão: a equipe recarrega a página e continua identificada

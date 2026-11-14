@@ -3,6 +3,7 @@
  * servidor real (Worker + Durable Object). Pré-requisito: `npm run dev`.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { optionScore } from "../../shared/scenarios";
 import type { Letter } from "../../shared/types";
 import type { PresenterView, PublicView, TeamView } from "../../shared/views";
 import { BASE, Client, createRoom, serverReachable, WS_BASE } from "./client";
@@ -90,7 +91,7 @@ describe("identidade das equipes (BUG-002)", () => {
     expect((await presenter.cmd({ type: "showConsequences" }, "RESULTS")).ok).toBe(true);
     await screen.until(() => screen.view!.results != null);
     const totals = Object.fromEntries(screen.view!.teams.map((t) => [t.name, t.total]));
-    expect(totals).toEqual({ Alfa: 90, Beta: 64, Gama: 0 });
+    expect(totals).toEqual({ Alfa: optionScore(0, "A"), Beta: optionScore(0, "B"), Gama: 0 });
 
     const alfaId = (alfa.view as TeamView).me!.id;
     expect((await presenter.cmd({ type: "issueReconnect", teamId: alfaId })).ok).toBe(true);
@@ -105,7 +106,7 @@ describe("identidade das equipes (BUG-002)", () => {
     expect(ack.ok).toBe(true);
     if (ack.ok) novo.token = ack.token;
     await novo.until(() => (novo.view as TeamView).me?.id === alfaId);
-    expect(novo.view!.teams.find((t) => t.id === alfaId)?.total).toBe(90);
+    expect(novo.view!.teams.find((t) => t.id === alfaId)?.total).toBe(optionScore(0, "A"));
     // celular antigo perdeu o acesso
     await alfa.until(() => alfa.msgs.some((m) => m.type === "error" && m.code === "token_invalid"));
     const velho = await connect(code, "team", alfa.token);

@@ -68,9 +68,12 @@ export class Client {
 
   async request(msg: Record<string, unknown>): Promise<Extract<ServerMessage, { type: "ack" }>> {
     const msgId = `m${++this.seq}-${Math.random()}`;
-    const p = this.next((m) => m.type === "ack" && m.msgId === msgId);
+    // limite de mensagens ou mensagem inválida (sem msgId) também encerram a espera, para o teste mostrar o motivo real
+    const p = this.next((m) => (m.type === "ack" && m.msgId === msgId) || (m.type === "error" && (m.code === "rate_limited" || m.code === "invalid")));
     this.ws.send(JSON.stringify({ ...msg, msgId }));
-    return (await p) as Extract<ServerMessage, { type: "ack" }>;
+    const m = await p;
+    if (m.type === "error") throw new Error(`servidor recusou ${String(msg.type)}${msg.type === "cmd" ? `:${String((msg.cmd as { type?: string })?.type)}` : ""}: ${m.code} — ${m.message}`);
+    return m as Extract<ServerMessage, { type: "ack" }>;
   }
 
   cmd(cmd: Record<string, unknown>, expectPhase?: string) {

@@ -41,6 +41,7 @@ Roteiro para conferir tudo antes da apresentação: [`docs/ROTEIRO-DEMONSTRACAO.
 | `/apresentador/:código` | Sala (QR Code, equipes) e **Central do apresentador** (privada) | apresentador |
 | `/telao/:código` | **Telão** 1920×1080, somente leitura | projetor |
 | `/monitor/:código` | Monitoramento da fábrica (dashboard), somente leitura | apresentador / projetor |
+| `/controle/:código` | **Controle remoto** no celular: iniciar, votação, revelar e avançar, sem a fábrica. Pareado pelo QR Code de "Controlar pelo celular" na Central (só no modo apresentação) | apresentador |
 | `/entrar` e `/entrar/:código` | **Celular das equipes** | alunos |
 | `/ensaio`, `/ensaio/telao`, `/ensaio/monitor` | Modo ensaio (motor local, equipes simuladas) | apresentador |
 

@@ -1,0 +1,164 @@
+/**
+ * Controle remoto do apresentador no celular: só os comandos da apresentação
+ * (iniciar, abrir/encerrar votação, revelar, avançar...), sem a fábrica.
+ *
+ * O celular é pareado pelo QR Code da Central, que leva a credencial do apresentador
+ * no fragmento da URL (`#t=...`). O fragmento nunca é enviado ao servidor; ao abrir,
+ * a credencial é guardada neste navegador e removida da barra de endereço.
+ */
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router";
+import type { Command } from "../../shared/room";
+import { getScenario, SCENARIOS } from "../../shared/scenarios";
+import type { Phase } from "../../shared/types";
+import { CenterMessage, ConnectionBadge, Logo, Toast } from "../components/ui";
+import { useLivePresenter } from "../lib/controller";
+import { nextHint, stageInfo } from "../lib/phases";
+import { snapshot, useNow } from "../lib/sim";
+import { load, presenterKey, save } from "../lib/storage";
+import { controlStyle, execControl, presenterControls } from "./presenter/ControlBar";
+
+/** Lê a credencial vinda do QR Code (uma única vez) e limpa a URL. */
+function useTokenFromFragment(code: string): boolean {
+  const [has, setHas] = useState(() => {
+    const m = /(?:^#|&)t=([^&]+)/.exec(window.location.hash);
+    if (m) {
+      // não sobrescreve uma credencial já guardada (ex.: a do próprio computador do apresentador)
+      if (!load(presenterKey(code))) save(presenterKey(code), decodeURIComponent(m[1]!));
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    return !!load(presenterKey(code));
+  });
+  useEffect(() => {
+    setHas(!!load(presenterKey(code)));
+  }, [code]);
+  return has;
+}
+
+export function RemotePage({ code }: { code: string }) {
+  const paired = useTokenFromFragment(code);
+  if (!paired) {
+    return (
+      <CenterMessage title="Celular não pareado">
+        <p className="m-0 text-sm leading-relaxed text-muted">
+          Para controlar a sala <b className="mono text-ink">{code}</b> pelo celular, abra a Central no computador, toque em <b className="text-ink">Controlar pelo celular</b> e leia o QR Code.
+        </p>
+      </CenterMessage>
+    );
+  }
+  return <Remote code={code} />;
+}
+
+function Remote({ code }: { code: string }) {
+  const ctrl = useLivePresenter(code);
+  const [toast, setToast] = useState<string | null>(null);
+  const run = useCallback(
+    async (cmd: Command, expect?: Phase) => {
+      const r = await ctrl.command(cmd, expect);
+      if (!r.ok && r.message) setToast(r.message);
+      return r.ok;
+    },
+    [ctrl],
+  );
+  const v = ctrl.view;
+  const now = useNow(ctrl.offset, !!v && v.sim.startedAt != null, 2);
+
+  if (ctrl.status === "denied")
+    return (
+      <CenterMessage title="Pareamento inválido">
+        <p className="m-0 text-sm text-muted">A credencial deste celular não vale para a sala {code}. Leia de novo o QR Code na Central.</p>
+      </CenterMessage>
+    );
+  if (ctrl.status === "not_found") return <CenterMessage title="Sala não encontrada">A sala {code} não existe ou expirou.</CenterMessage>;
+  if (!v) return <CenterMessage title="Conectando ao controle…">{<ConnectionBadge status={ctrl.status} />}</CenterMessage>;
+
+  const snap = snapshot(v, now);
+  const remaining = SCENARIOS.map((_, i) => i).filter((i) => !v.completed.includes(i) && i !== v.scenario);
+  const last = remaining.length === 0;
+  const ph = v.phase;
+  const stg = stageInfo(ph, v.sim.manualPause, last);
+  const { controls, recKey } = presenterControls(v, snap, last, remaining);
+  // a próxima ação recomendada vem primeiro, maior
+  const ordered = [...controls].sort((a, b) => (b.key === recKey ? 1 : 0) - (a.key === recKey ? 1 : 0));
+  const online = v.teams.filter((t) => t.online).length;
+
+  return (
+    <div className="mx-auto flex min-h-[100dvh] max-w-[480px] flex-col bg-bg text-ink">
+      <header className="flex h-[56px] shrink-0 items-center gap-2.5 border-b border-line-2 px-[18px]">
+        <Logo size={26} />
+        <span className="disp text-base font-bold">Controle remoto</span>
+        <div className="grow" />
+        <ConnectionBadge status={ctrl.status} latency={ctrl.latency} />
+      </header>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line-2 bg-panel px-[18px] py-2.5 text-[13px]">
+        <span className="min-w-0 truncate font-semibold">
+          {ph === "LOBBY" ? "Sala de espera" : ph === "SESSION_COMPLETED" ? "Encerramento" : `${v.scenario + 1}/5 · ${getScenario(v.scenario).short}`}
+        </span>
+        <span className="shrink-0 whitespace-nowrap text-muted">
+          <span className="mono text-ink">{code}</span> · {online} {online === 1 ? "equipe" : "equipes"}
+        </span>
+      </div>
+
+      <main className="box-border flex grow flex-col gap-3.5 px-[18px] pt-4 pb-[max(18px,env(safe-area-inset-bottom))]">
+        <div className="flex flex-col gap-1.5 rounded-xl border border-line bg-panel px-4 py-3">
+          <span className="text-[11px] font-bold uppercase tracking-[.08em]" style={{ color: stg.color }}>
+            ● {stg.label}
+          </span>
+          <span className="text-[15px] leading-snug text-ink-2" aria-live="polite">
+            {ph === "LOBBY" ? "Quando as equipes tiverem entrado, inicie a apresentação." : `➜ ${nextHint(ph, v.sim.manualPause, last)}`}
+          </span>
+          <span className="text-xs text-muted">Telão: {stg.screenTitle}</span>
+        </div>
+
+        {ph === "VOTING_OPEN" && (
+          <div className="flex items-center justify-between rounded-xl border border-info bg-[#172554] px-4 py-3">
+            <span className="text-sm text-[#BFDBFE]">Equipes que já votaram</span>
+            <span className="mono text-2xl font-bold">
+              {v.votedCount}/{v.teams.length}
+            </span>
+          </div>
+        )}
+
+        {ph === "LOBBY" && (
+          <button
+            onClick={() => void run({ type: "startSession" }, "LOBBY")}
+            disabled={v.teams.length === 0}
+            className="min-h-[64px] rounded-xl border-none bg-info px-4 text-lg font-bold text-white disabled:opacity-40"
+          >
+            Iniciar apresentação
+          </button>
+        )}
+
+        <div className="flex flex-col gap-2.5">
+          {ordered.map((c) => {
+            const isRec = c.key === recKey;
+            const st = controlStyle(c, isRec);
+            return (
+              <button
+                key={c.key}
+                onClick={() => void execControl(c, run)}
+                className={`relative flex flex-col items-start justify-center gap-1 rounded-xl border-[1.5px] px-4 text-left ${isRec ? "min-h-[84px] py-3" : "min-h-[60px] py-2"}`}
+                style={st.button}
+              >
+                {isRec && <span className="absolute -top-2.5 right-3 rounded bg-[#FDE68A] px-1.5 text-[10px] font-bold tracking-[.08em] text-[#1A1405]">PRÓXIMO</span>}
+                <span className={`font-bold leading-tight ${isRec ? "text-xl" : "text-base"}`}>{c.label}</span>
+                <span className="text-[13px] leading-snug" style={st.desc}>
+                  {c.desc}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {ph === "SESSION_COMPLETED" && <p className="m-0 text-center text-sm text-muted">O telão mostra o ranking final. Reinicie a experiência pela Central.</p>}
+
+        <div className="mt-auto pt-2 text-center">
+          <Link to={`/apresentador/${code}`} className="inline-block min-h-[44px] px-3 py-3 text-[13px] text-muted underline">
+            Abrir a Central completa neste celular
+          </Link>
+        </div>
+      </main>
+      <Toast message={toast ?? ctrl.error} onClose={() => setToast(null)} />
+    </div>
+  );
+}

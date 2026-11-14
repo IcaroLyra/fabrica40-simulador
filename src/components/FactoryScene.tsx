@@ -8,7 +8,7 @@
  */
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { baseSev, metrics as computeMetrics, sevAt, type DecisionCtx } from "../../shared/engine";
-import { getScenario } from "../../shared/scenarios";
+import { getScenario, isRecommended, optionKey } from "../../shared/scenarios";
 import type { MachineId, MachineStatus, Metrics } from "../../shared/types";
 import { fmt } from "../lib/format";
 
@@ -193,6 +193,8 @@ function FactorySceneImpl(props: FactoryProps) {
   const { scenario: scn, sev, t, ctx, states: Sx, m, running: run, ready: pronta } = props;
   const hl = !!props.highlight;
   const dec = ctx.decision ?? "";
+  const decKey = optionKey(scn, ctx.decision);
+  const rec = isRecommended(scn, ctx.decision);
   const rt = ctx.rt;
   const labelScale = props.labelScale ?? 1;
   const [sel, setSel] = useState<MachineId | null>(null);
@@ -212,7 +214,7 @@ function FactorySceneImpl(props: FactoryProps) {
     if (s === "ok") return "NORMAL";
     if (s === "warn") return scn === 1 && (id === "cnc1" || id === "cnc2") ? "OCIOSA" : scn === 3 && id === "man" ? "PEÇA INDISPONÍVEL" : "ATENÇÃO";
     if (s === "crit") return scn === 3 && id === "cnc2" ? "PARADA" : scn === 4 ? "COMPROMETIDO" : "CRÍTICO";
-    if (s === "off") return dec === "C" && scn === 0 ? "FALHA · PARADA" : dec === "C" && scn === 3 ? "SUBSTITUIÇÃO" : "MANUTENÇÃO";
+    if (s === "off") return decKey === "continuar" ? "FALHA · PARADA" : decKey === "importar" ? "AGUARDANDO PEÇA" : "MANUTENÇÃO";
     return "IMPRIMINDO PEÇA";
   };
 
@@ -273,7 +275,7 @@ function FactorySceneImpl(props: FactoryProps) {
   // ---------- rede (cabos no piso) ----------
   const net = mk("rede", false);
   const s5 = scn === 4 ? sev : 0;
-  const netC = scn === 4 && !pronta ? (dec === "A" ? "#3B82F6" : s5 > 0.85 ? "#EF4444" : s5 > 0.3 ? "#F59E0B" : "#3B82F6") : "#3B82F6";
+  const netC = scn === 4 && !pronta ? (rec ? "#3B82F6" : s5 > 0.85 ? "#EF4444" : s5 > 0.3 ? "#F59E0B" : "#3B82F6") : "#3B82F6";
   const off = (-(ph * 26) % 24).toFixed(1);
   const cab = (a: Pt, b: Pt) => net.lines.push(L(P(a[0], a[1], 0.01), P(b[0], b[1], 0.01), netC, 1.6, { dash: "6 6", off, op: 0.6 }));
   cab([1.5, 7.2], [1.5, 7.9]);
@@ -441,7 +443,7 @@ function FactorySceneImpl(props: FactoryProps) {
   man.faces.push(...box(ix, iy, 1.4, 1.3, 0.2, 0, DARK));
   let prog = 0,
     ghost = false;
-  if (scn === 3 && dec === "A") prog = Math.min(1, rt / 14);
+  if (scn === 3 && rec) prog = Math.min(1, rt / 14);
   else if (scn === 3 && !pronta && sev > 0.6 && !dec) ghost = true;
   if (prog > 0) {
     const hp = 0.9 * prog;
@@ -485,9 +487,9 @@ function FactorySceneImpl(props: FactoryProps) {
   // ---------- ameaças externas (cenário 5) ----------
   if (scn === 4 && !pronta) {
     const th = mk("ameacas", false);
-    const nThreat = dec === "A" ? 2 : (sev > 0.12 ? 1 : 0) + (sev > 0.5 ? 1 : 0) + (sev > 0.85 ? 1 : 0) + (dec && rt > 15 ? 1 : 0);
+    const nThreat = rec ? 2 : (sev > 0.12 ? 1 : 0) + (sev > 0.5 ? 1 : 0) + (sev > 0.85 ? 1 : 0) + (dec && rt > 15 ? 1 : 0);
     ([[20.4, 9.0], [20.4, 10.4], [19.6, 11.3], [18.4, 11.4]] as Pt[]).slice(0, nThreat).forEach((q) => {
-      const blocked = dec === "A";
+      const blocked = rec;
       th.lines.push(L(P(q[0], q[1], 0.02), P(12.0, 9.25, 0.02), blocked ? "#64748B" : "#EF4444", 1.6, { dash: "4 5", off: blocked ? 0 : off, op: 0.85 }));
       const c0 = P(q[0], q[1], 0.25);
       th.dots.push(D(c0, 9, "#1A1420", { s: blocked ? "#64748B" : "#EF4444", sw: 2 }));
@@ -655,7 +657,7 @@ function FactorySceneImpl(props: FactoryProps) {
       kl: "inatividade da CNC-02 (min)",
       rows: [
         ["Ordens abertas", scn === 3 && sev > 0.3 ? "1" : "0"],
-        ["Peça crítica", scn === 3 && sev > 0.5 && dec !== "A" ? "Sem estoque" : "Disponível"],
+        ["Peça crítica", scn === 3 && sev > 0.5 && !rec ? "Sem estoque" : "Disponível"],
         ["IMP-01", prog > 0 && prog < 1 ? "Imprimindo" : "Livre"],
         ["Validação", "Obrigatória"],
       ],
@@ -682,7 +684,7 @@ function FactorySceneImpl(props: FactoryProps) {
       rows: [
         ["Risco", `${fmt(m.risco)} pts`],
         ["Bloqueios", `${fmt(m.acessos * 0.6)}/min`],
-        ["Segmentos isolados", dec === "A" && scn === 4 ? "1" : "0"],
+        ["Segmentos isolados", rec && scn === 4 ? "1" : "0"],
         ["Regras ativas", "128"],
       ],
     },

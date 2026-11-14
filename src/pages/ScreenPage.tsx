@@ -63,12 +63,12 @@ export function Screen({ v, offset, status, join }: { v: PublicView; offset: num
 
   return (
     <ScaledStage width={1920} height={1080}>
-      <div className="flex h-[1080px] w-[1920px] flex-col overflow-hidden bg-bg text-ink">
+      <div className="telao flex h-[1080px] w-[1920px] flex-col overflow-hidden bg-bg text-ink">
         <header className="flex h-[92px] shrink-0 items-center gap-6 border-b border-line-2 px-12">
           <Logo size={48} />
           <div>
             <div className="disp text-[28px] font-bold">Fábrica 4.0</div>
-            <div className="text-[17px] text-muted">{headSub}</div>
+            <div className="text-[19px] text-muted">{headSub}</div>
           </div>
           <div className="grow" />
           <span className="flex items-center gap-2.5 rounded-full border-2 px-[18px] py-2.5 text-[20px] font-bold uppercase tracking-[.06em] transition-all" style={{ borderColor: tone.color, color: tone.color }}>
@@ -79,8 +79,8 @@ export function Screen({ v, offset, status, join }: { v: PublicView; offset: num
               Sala <span className="mono font-bold tracking-[.12em] text-ink">{v.code}</span>
             </span>
           )}
-          {v.mode === "rehearsal" && <span className="rounded-lg bg-warn px-3 py-2 text-[16px] font-bold text-[#1A1405]">MODO ENSAIO</span>}
-          <span className="rounded-lg border border-dashed border-[#92400E] px-3 py-2 text-[15px] text-[#FCD34D]">Dados fictícios · fins educacionais</span>
+          {v.mode === "rehearsal" && <span className="rounded-lg bg-warn px-3 py-2 text-[18px] font-bold text-[#1A1405]">MODO ENSAIO</span>}
+          <span className="rounded-lg border border-dashed border-[#92400E] px-3 py-2 text-[18px] text-[#FCD34D]">Dados fictícios · fins educacionais</span>
           {status !== "open" && <ConnectionBadge status={status} />}
         </header>
 
@@ -226,7 +226,7 @@ function FactoryScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
       </section>
       <aside className="flex w-[500px] shrink-0 flex-col gap-[18px]">
         <div className="kpi rounded-[18px] border-2 bg-panel px-6 py-5" style={{ borderColor: what.border }}>
-          <div className="text-[17px] font-bold tracking-[.08em] text-muted">O QUE ESTÁ ACONTECENDO?</div>
+          <div className="text-[19px] font-bold tracking-[.08em] text-muted">O QUE ESTÁ ACONTECENDO?</div>
           <div className="mt-2 text-[28px] font-bold leading-[1.25]" style={{ color: what.color }} aria-live="polite">
             {what.text}
           </div>
@@ -237,7 +237,7 @@ function FactoryScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
               <span className="text-[20px] text-muted">
                 {k.label} · {sc.equip}
               </span>
-              <span className="text-[16px] font-bold tracking-[.06em]" style={{ color: k.col }}>
+              <span className="text-[18px] font-bold tracking-[.06em]" style={{ color: k.col }}>
                 {TONE[k.lvl].glyph} {TONE[k.lvl].label.toUpperCase()}
               </span>
             </div>
@@ -260,7 +260,7 @@ function FactoryScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
             min={focus.min}
             max={focus.max}
             width={460}
-            height={150}
+            height={130}
             color={chColor}
             strokeWidth={4}
             fontSize={15}
@@ -317,16 +317,16 @@ function AlertScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
             showFrozen
           />
         </section>
-        <aside className="flex w-[580px] shrink-0 flex-col gap-4">
+        <aside className="flex w-[580px] shrink-0 flex-col gap-3">
           <div className="rounded-[18px] border-2 border-crit bg-panel px-6 py-[18px]">
-            <div className="text-[17px] font-bold tracking-[.1em] text-[#FCA5A5]">2 · ONDE ACONTECEU</div>
+            <div className="text-[19px] font-bold tracking-[.1em] text-[#FCA5A5]">2 · ONDE ACONTECEU</div>
             <div className="mt-1.5 flex items-baseline gap-3.5">
               <span className="mono text-[46px] font-bold">{sc.equip}</span>
               <span className="text-[24px] text-ink-2">{sc.equipName}</span>
             </div>
           </div>
           <div className="flex flex-col gap-3 rounded-[18px] border border-line bg-panel px-6 py-[18px]">
-            <div className="text-[17px] font-bold tracking-[.1em] text-muted">3 · INDICADORES QUE MUDARAM</div>
+            <div className="text-[19px] font-bold tracking-[.1em] text-muted">3 · INDICADORES QUE MUDARAM</div>
             <div className="grid grid-cols-2 gap-3">
               {[k1, k2].map((k) => {
                 const lvl = metricLevel(v.scenario, k, pause[k]);
@@ -336,7 +336,7 @@ function AlertScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
                     <div className="mono text-[44px] font-bold" style={{ color: lvl === "crit" ? "#F87171" : lvl === "warn" ? "#FBBF24" : "#F8FAFC" }}>
                       {fmt(pause[k], METRIC_META[k].dec)}
                     </div>
-                    <div className="text-[16px] text-muted">{limitText(k)}</div>
+                    <div className="text-[18px] text-muted">{limitText(k)}</div>
                   </div>
                 );
               })}
@@ -346,14 +346,14 @@ function AlertScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
               min={f.min}
               max={f.max}
               width={530}
-              height={120}
+              height={90}
               color="#EF4444"
               strokeWidth={4}
               markIndex={59}
               label="Curva do indicador até o ponto da pausa"
               bands={{ warn: f.warn, limit: f.limit, up: f.up }}
             />
-            <div className="mono flex justify-between text-[16px] text-dim">
+            <div className="mono flex justify-between text-[18px] text-dim">
               <span>
                 {metricText(f.key, hist[0]!)} · {clockLabel(CRIT_T - 59, false)}
               </span>
@@ -362,8 +362,8 @@ function AlertScreen({ v, snap }: { v: PublicView; snap: SimSnapshot }) {
               </span>
             </div>
           </div>
-          <div className="flex grow flex-col justify-center gap-1.5 rounded-[18px] border-2 border-[#1E40AF] bg-[rgba(59,130,246,.1)] px-6 py-[18px]">
-            <div className="text-[17px] font-bold tracking-[.1em] text-[#93C5FD]">4 · DECISÃO QUE A TURMA PRECISA TOMAR</div>
+          <div className="flex grow flex-col justify-center gap-1.5 rounded-[18px] border-2 border-[#1E40AF] bg-[rgba(59,130,246,.1)] px-6 py-3.5">
+            <div className="text-[19px] font-bold tracking-[.1em] text-[#93C5FD]">4 · DECISÃO QUE A TURMA PRECISA TOMAR</div>
             <div className="text-[28px] font-semibold leading-[1.3]">{sc.question}</div>
             <div className="text-[20px] text-muted">O apresentador vai explicar e liberar a votação nos celulares.</div>
           </div>
@@ -589,7 +589,7 @@ function ConsequencesScreen({ v }: { v: PublicView }) {
                   ))}
                 </div>
               )}
-              <div className={`${compact ? "text-[17px]" : "text-[21px]"} leading-[1.4] text-ink-2`}>{o ? o.fx : "A equipe não votou nesta rodada."}</div>
+              <div className={`${compact ? "text-[19px]" : "text-[21px]"} leading-[1.4] text-ink-2`}>{o ? o.fx : "A equipe não votou nesta rodada."}</div>
               {o && !compact && (
                 <div className="text-[18px] text-muted">
                   Parada: {o.downtime} · Custo: {o.costK >= 1000 ? `R$ ${fmt(o.costK / 1000, 1)} mi` : `R$ ${fmt(o.costK)} mil`}
@@ -614,20 +614,20 @@ function ExplanationScreen({ v }: { v: PublicView }) {
   const rec = sc.options.find((o) => o.letter === sc.recommended)!;
   const cols = sc.tech.length;
   return (
-    <div className="enter-up flex h-full flex-col gap-[26px]">
+    <div className="enter-up flex h-full flex-col gap-5">
       <div className={`${H} text-[#4ADE80]`}>O QUE APRENDEMOS NESTA RODADA</div>
       <h1 className="disp m-0 max-w-[1680px] text-[54px] font-bold leading-[1.12]">{sc.learnHeadline}</h1>
       <div className="grid gap-6" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {sc.tech.map((t) => (
           <div key={t.name} className="flex flex-col gap-3 rounded-[18px] border border-line-3 bg-panel px-7 py-[26px]">
-            <div className="text-[17px] font-bold tracking-[.1em] text-[#93C5FD]">{t.role}</div>
+            <div className="text-[19px] font-bold tracking-[.1em] text-[#93C5FD]">{t.role}</div>
             <div className="disp text-[34px] font-bold">{t.name}</div>
             <div className="text-[24px] leading-[1.45] text-ink-2">{t.screenText}</div>
           </div>
         ))}
       </div>
       <div>
-        <div className="mb-3 text-[17px] font-bold tracking-[.1em] text-muted">COMPARAÇÃO DAS ALTERNATIVAS · {sc.focus.short.toUpperCase()} E CUSTO SIMULADO</div>
+        <div className="mb-3 text-[19px] font-bold tracking-[.1em] text-muted">COMPARAÇÃO DAS ALTERNATIVAS · {sc.focus.short.toUpperCase()} E CUSTO SIMULADO</div>
         <div className="grid grid-cols-3 gap-6">
           {sc.options.map((o) => {
             const after = metricsAfter(v.scenario, o.letter);
@@ -646,7 +646,7 @@ function ExplanationScreen({ v }: { v: PublicView }) {
                 </div>
                 <div className="text-right">
                   <div className="mono text-[22px] font-bold">{o.costK >= 1000 ? `R$ ${fmt(o.costK / 1000, 1)} mi` : `R$ ${fmt(o.costK)} mil`}</div>
-                  <div className="text-[16px] text-muted">{o.downtime}</div>
+                  <div className="text-[18px] text-muted">{o.downtime}</div>
                 </div>
                 </div>
                 <div className="text-[20px] leading-[1.35] text-ink-2">
@@ -739,12 +739,12 @@ function Scoreboard({ v }: { v: PublicView }) {
               </span>
               <span className="text-[36px] font-bold">
                 {t.name}
-                {t.tied && <span className="ml-3 rounded-md bg-[#172554] px-2 py-1 align-middle text-[16px] text-[#BFDBFE]">empate</span>}
+                {t.tied && <span className="ml-3 rounded-md bg-[#172554] px-2 py-1 align-middle text-[18px] text-[#BFDBFE]">empate</span>}
               </span>
               <div className="grid grid-cols-4 gap-3.5">
                 {parts.map((p) => (
                   <div key={p.label}>
-                    <div className="text-[16px] text-muted">{p.label}</div>
+                    <div className="text-[18px] text-muted">{p.label}</div>
                     <div className="mt-1.5 h-2.5 overflow-hidden rounded-md bg-bg">
                       <div className="bar h-2.5" style={{ width: `${p.pct}%`, background: p.color }} />
                     </div>
@@ -851,7 +851,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
         <section aria-label="Evolução da pontuação" className="flex min-w-0 grow flex-col gap-2.5 rounded-2xl border border-line bg-panel px-[26px] py-[22px]" style={restStyle}>
           <div className="flex items-center justify-between">
             <span className="text-[21px] font-semibold">Pontuação acumulada por rodada</span>
-            <div className="flex flex-wrap gap-[18px] text-[16px]">
+            <div className="flex flex-wrap gap-[18px] text-[18px]">
               {series.map((s) => (
                 <span key={s.t.id} className="flex items-center gap-2">
                   <span className="h-1 w-[18px] rounded-sm" style={{ background: s.color }} />
@@ -864,7 +864,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
             {[0, 1 / 3, 2 / 3].map((f) => (
               <g key={f}>
                 <line x1={40} y1={20 + f * 270} x2={W} y2={20 + f * 270} stroke="#1E2B44" />
-                <text x={0} y={25 + f * 270} fill="#64748B" fontSize={14} fontFamily="JetBrains Mono">
+                <text x={0} y={25 + f * 270} fill="#A6B3C6" fontSize={16} fontFamily="JetBrains Mono">
                   {Math.round(maxPts * (1 - f))}
                 </text>
               </g>
@@ -879,7 +879,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
               </g>
             ))}
           </svg>
-          <div className="grid pl-10 text-[15px] text-muted" style={{ gridTemplateColumns: `repeat(${Math.max(1, rounds.length)}, minmax(0, 1fr))` }}>
+          <div className="grid pl-10 text-[18px] text-muted" style={{ gridTemplateColumns: `repeat(${Math.max(1, rounds.length)}, minmax(0, 1fr))` }}>
             {rounds.map((r) => (
               <span key={r}>S{r + 1} · {SCENARIOS[r]!.short}</span>
             ))}
@@ -889,7 +889,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
       <div className="flex min-h-0 grow gap-6" style={restStyle}>
         <section aria-label="Decisões e indicadores por equipe" className="flex w-[760px] shrink-0 flex-col gap-3 rounded-2xl border border-line bg-panel px-[26px] py-[22px]">
           <span className="text-[21px] font-semibold">Decisões e resultado de cada fábrica</span>
-          <div className="grid items-end gap-2.5 text-[14px] text-muted" style={{ gridTemplateColumns: "150px repeat(5, 40px) repeat(3, minmax(0, 1fr))" }}>
+          <div className="grid items-end gap-2.5 text-[17px] text-muted" style={{ gridTemplateColumns: "150px repeat(5, 40px) repeat(3, minmax(0, 1fr))" }}>
             <span>Equipe</span>
             {[1, 2, 3, 4, 5].map((n) => (
               <span key={n}>S{n}</span>
@@ -907,7 +907,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
                   const l = a.picks[s] ?? null;
                   const st = cellStyle(s, l);
                   return (
-                    <span key={s} className="disp flex h-9 w-9 items-center justify-center rounded-[9px] text-[17px] font-bold" style={{ background: st.bg, color: st.ink }}>
+                    <span key={s} className="disp flex h-9 w-9 items-center justify-center rounded-[9px] text-[19px] font-bold" style={{ background: st.bg, color: st.ink }}>
                       {s in a.picks ? (l ?? "—") : "·"}
                     </span>
                   );
@@ -922,7 +922,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
               </div>
             );
           })}
-          <div className="mt-auto flex gap-4 text-[14px] text-muted">
+          <div className="mt-auto flex gap-4 text-[17px] text-muted">
             <span>
               <span style={{ color: RISK_COLOR.baixo }}>■</span> decisão recomendada
             </span>
@@ -939,12 +939,12 @@ export function FinalRanking({ v }: { v: PublicView }) {
           <div className="grid grow grid-cols-5 gap-3.5">
             {SCENARIOS.map((s) => (
               <article key={s.id} className="flex flex-col gap-2 rounded-[14px] border border-line bg-panel p-4">
-                <span className="mono text-[13px] text-[#93C5FD]">SIMULAÇÃO {s.n}</span>
+                <span className="mono text-[16px] text-[#93C5FD]">SIMULAÇÃO {s.n}</span>
                 <h3 className="m-0 text-[19px] leading-tight">{s.short}</h3>
-                <p className="m-0 text-[15px] leading-normal text-ink-2">{s.lesson}</p>
+                <p className="m-0 text-[18px] leading-normal text-ink-2">{s.lesson}</p>
                 <div className="mt-auto flex flex-wrap gap-1.5">
                   {s.lessonTechs.map((t) => (
-                    <span key={t} className="rounded-md bg-[#172554] px-2 py-1 text-[11px] text-[#BFDBFE]">
+                    <span key={t} className="rounded-md bg-[#172554] px-2 py-1 text-[15px] text-[#BFDBFE]">
                       {t}
                     </span>
                   ))}

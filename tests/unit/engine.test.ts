@@ -76,7 +76,7 @@ describe("motor de simulação", () => {
   it("consequências: decisão recomendada recupera, decisão de risco agrava", () => {
     SCENARIOS.forEach((sc, scn) => {
       const pause = metricsAtPause(scn)[sc.focus.key];
-      const a = metricsAfter(scn, "A")[sc.focus.key];
+      const a = metricsAfter(scn, sc.recommended)[sc.focus.key];
       expect(focusLevel(sc.focus, a)).toBe("ok");
       const worst = sc.options.find((o) => o.status.tone === "crit");
       if (worst) {
@@ -105,8 +105,8 @@ describe("motor de simulação", () => {
       }
     });
     // decisões perigosas para pessoas/sistemas
-    expect(SCENARIOS[0]!.options[2].parts.seguranca).toBe(0);
-    expect(SCENARIOS[3]!.options[2].parts.seguranca).toBe(0);
+    expect(SCENARIOS[0]!.options[0].parts.seguranca).toBe(0);
+    expect(SCENARIOS[3]!.options[1].parts.seguranca).toBe(0);
   });
 
   it("histórico tem 60 pontos e termina no valor atual", () => {

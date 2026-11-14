@@ -25,6 +25,17 @@
   --color-violet: #a78bfa;
 }
 
+/*
+ * Telão (projetor): projetores "lavam" as cores, então os textos secundários
+ * ficam mais claros que no restante do app. Contraste sobre o painel (#151f32):
+ * muted 9,1:1 · dim 7,8:1 · ink-2 12,7:1 (antes 6,4:1 · 5,2:1 · 11,1:1).
+ */
+.telao {
+  --color-muted: #b6c2d3;
+  --color-dim: #a6b3c6;
+  --color-ink-2: #dbe3ee;
+}
+
 html,
 body,
 #root {

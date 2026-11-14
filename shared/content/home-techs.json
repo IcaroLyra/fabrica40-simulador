@@ -1,0 +1,55 @@
+[
+  {
+    "core": true,
+    "name": "Internet das Coisas (IoT)",
+    "desc": "Sensores conectados que medem e enviam dados das máquinas o tempo todo.",
+    "where": "Simulação 1"
+  },
+  {
+    "core": true,
+    "name": "Computação em nuvem",
+    "desc": "Dados e sistemas acessíveis de qualquer lugar, com histórico e backups.",
+    "where": "Simulações 1, 2 e 5"
+  },
+  {
+    "core": true,
+    "name": "Big Data e análise de dados",
+    "desc": "Encontrar padrões em grandes volumes de dados para prever problemas.",
+    "where": "Simulações 1, 2 e 3"
+  },
+  {
+    "core": true,
+    "name": "Integração vertical",
+    "desc": "Estoque, compras, produção e gestão trabalhando com os mesmos dados.",
+    "where": "Simulação 2"
+  },
+  {
+    "core": true,
+    "name": "Robótica avançada",
+    "desc": "Robôs com sensores e visão, precisos e adaptáveis.",
+    "where": "Simulação 3"
+  },
+  {
+    "core": true,
+    "name": "Manufatura digital",
+    "desc": "Modelos digitais, simulação e gêmeo digital da produção.",
+    "where": "Simulações 3 e 4"
+  },
+  {
+    "core": true,
+    "name": "Manufatura aditiva",
+    "desc": "Impressão 3D de peças a partir de modelos digitais.",
+    "where": "Simulação 4"
+  },
+  {
+    "core": true,
+    "name": "Segurança digital",
+    "desc": "Proteção de redes, sistemas e dados industriais contra ataques.",
+    "where": "Simulação 5"
+  },
+  {
+    "name": "Integração de sistemas",
+    "desc": "Sistemas que trocam dados com regras de acesso bem definidas.",
+    "where": "Simulação 5 · complementa a integração vertical"
+  }
+]

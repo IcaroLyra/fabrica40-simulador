@@ -185,6 +185,32 @@ describe("máquina de estados da sala", () => {
     expect(core.state.votes).toEqual({});
   });
 
+  it("a explicação já recupera a fábrica com a decisão mais votada e o placar vem em seguida", () => {
+    const { core, clock } = setup();
+    const a = core.join("Equipe Atlas", "ha");
+    cmd(core, { type: "startSession" });
+    runToCritical(core, clock);
+    cmd(core, { type: "openVoting" });
+    core.vote(a.id, 0, "B");
+    cmd(core, { type: "closeVoting" });
+    cmd(core, { type: "reveal" });
+    cmd(core, { type: "showConsequences" });
+    cmd(core, { type: "showExplanation" });
+    expect(core.state.phase).toBe("EXPLANATION");
+    expect(core.state.sim.stage).toBe("post");
+    expect(core.state.sim.decision).toBe("B");
+    expect(core.state.sim.startedAt).not.toBeNull();
+    expect(core.nextDeadline()).not.toBeNull();
+    clock.advance(RESUME_TICKS * core.state.sim.tickMs + 10);
+    core.advance();
+    // a recuperação termina, mas a explicação continua no telão até o apresentador avançar
+    expect(core.state.phase).toBe("EXPLANATION");
+    expect(core.state.sim.startedAt).toBeNull();
+    expect(simClock(core.state.sim, clock.get()).rt).toBe(RESUME_TICKS);
+    cmd(core, { type: "completeScenario" });
+    expect(core.state.phase).toBe("SCENARIO_COMPLETED");
+  });
+
   it("ranking trata empates de forma justa", () => {
     const { core, clock } = setup();
     const a = core.join("Equipe Atlas", "ha");
@@ -193,9 +219,10 @@ describe("máquina de estados da sala", () => {
     cmd(core, { type: "startSession" });
     runToCritical(core, clock);
     cmd(core, { type: "openVoting" });
-    core.vote(a.id, 0, "A");
-    core.vote(b.id, 0, "B");
-    core.vote(c.id, 0, "A");
+    // cenário 1: B é a recomendada (maior pontuação) e C rende menos
+    core.vote(a.id, 0, "B");
+    core.vote(b.id, 0, "C");
+    core.vote(c.id, 0, "B");
     cmd(core, { type: "closeVoting" });
     cmd(core, { type: "reveal" });
     cmd(core, { type: "showConsequences" });
@@ -245,7 +272,6 @@ describe("máquina de estados da sala", () => {
       cmd(core, { type: "reveal" });
       cmd(core, { type: "showConsequences" });
       cmd(core, { type: "showExplanation" });
-      cmd(core, { type: "resumeFactory" });
       cmd(core, { type: "completeScenario" });
       cmd(core, { type: "next" });
     }

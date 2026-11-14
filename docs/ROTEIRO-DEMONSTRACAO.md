@@ -25,7 +25,7 @@ Tempo estimado: 15 minutos (modo ensaio) + 15 minutos (sala real com celulares).
 7. **Encerrar votação** → a aba **Resultados** mostra as escolhas no painel; o telão ainda não.
 8. **Revelar decisões** → **Mostrar consequências** → **Exibir explicação**.
    - [ ] Valores antes/depois iguais no telão, no painel e no monitor.
-9. **Retomar simulação** → a fábrica aplica a decisão mais votada → **placar** aparece no telão.
+9. Na explicação, a fábrica já aplica a decisão mais votada → **Mostrar placar** → o placar aparece no telão.
 10. Para as simulações 2–5 use **⏩ Avançar ao crítico** para ganhar tempo e repita os passos 6–9.
 11. Após a 5ª: **Finalizar e ranking** → confira o ranking final no telão.
 12. **Reiniciar experiência** volta à sala com pontuação zerada.
@@ -44,7 +44,7 @@ Tempo estimado: 15 minutos (modo ensaio) + 15 minutos (sala real com celulares).
    - [ ] Tentar votar de novo não altera o voto.
 7. **Encerrar votação** → **Revelar decisões** → **Mostrar consequências**.
    - [ ] Cada celular mostra a própria consequência, os pontos, o acumulado e a posição.
-8. **Exibir explicação** → **Retomar simulação** → **Próxima simulação**. Repita até a 5ª rodada.
+8. **Exibir explicação** → **Mostrar placar** → **Próxima simulação**. Repita até a 5ª rodada.
 9. **Finalizar e ranking** → celulares mostram o resultado final.
 10. Teste a troca de celular: em **Gerenciar equipes → Trocar celular**, use o código de 6 dígitos em
     outro aparelho (“Minha equipe já entrou em outro celular”).

@@ -40,7 +40,7 @@ Roteiro para conferir tudo antes da apresentação: [`docs/ROTEIRO-DEMONSTRACAO.
 | `/sala` | Criar sala (modo apresentação ou ensaio) | apresentador |
 | `/apresentador/:código` | Sala (QR Code, equipes) e **Central do apresentador** (privada) | apresentador |
 | `/telao/:código` | **Telão** 1920×1080, somente leitura | projetor |
-| `/monitor/:código` | Monitoramento da fábrica (dashboard). Com controles se aberto no navegador do apresentador | apresentador / projetor |
+| `/monitor/:código` | Monitoramento da fábrica (dashboard), somente leitura | apresentador / projetor |
 | `/entrar` e `/entrar/:código` | **Celular das equipes** | alunos |
 | `/ensaio`, `/ensaio/telao`, `/ensaio/monitor` | Modo ensaio (motor local, equipes simuladas) | apresentador |
 
@@ -180,7 +180,7 @@ Cobalto. Nada é enviado ao servidor, então não afeta salas reais.
 3. Quando as equipes aparecerem, clique em **Iniciar apresentação**.
 4. Em cada simulação, siga o botão destacado como **PRÓXIMO** na barra inferior:
    Iniciar → (pausa automática) → Abrir votação → Encerrar votação → Revelar decisões →
-   Mostrar consequências → Exibir explicação → Retomar simulação → Próxima simulação.
+   Mostrar consequências → Exibir explicação (a fábrica se recupera) → Mostrar placar → Próxima simulação.
 5. As abas **Visão geral, Explicação do problema, Tecnologias, Análise das alternativas, Roteiro e
    Resultados** trazem todo o conteúdo para explicar sem abrir arquivos externos. As escolhas das
    equipes ficam ocultas até você encerrar a votação; o telão só mostra depois de **Revelar decisões**.

@@ -195,6 +195,24 @@ function List({ items }: { items: string[] }) {
   );
 }
 
+/** Perguntas para a turma, cada uma com a resposta esperada logo abaixo, para comparar. */
+function QuestionList({ questions, answers }: { questions: string[]; answers: string[] }) {
+  return (
+    <ol className="m-0 flex flex-col gap-3 pl-5 text-[15px] leading-snug">
+      {questions.map((q, i) => (
+        <li key={q}>
+          <span className="font-semibold">{q}</span>
+          {answers[i] && (
+            <p className="m-0 mt-1 border-l-2 border-[#166534] pl-2.5 text-[14px] leading-snug text-ink-2">
+              <b className="text-[#4ADE80]">Resposta esperada:</b> {answers[i]}
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /**
  * Frases de apoio para quem apresenta, conforme a etapa: o que falar, o que perguntar
  * à turma e o que destacar. Vêm do roteiro de cada simulação (privado: nunca vai ao telão).
@@ -224,8 +242,8 @@ function SpeakerNotes({ v }: { v: PresenterView }) {
         <Note title="Fala sugerida">
           <p className="m-0 text-[15px] italic leading-snug">{sc.script.intro}</p>
         </Note>
-        <Note title="Perguntas para a turma" color="#FCD34D">
-          <List items={sc.script.questions} />
+        <Note title="Perguntas para a turma · com resposta esperada" color="#FCD34D">
+          <QuestionList questions={sc.script.questions} answers={sc.script.answers} />
         </Note>
         {ph === "VOTING_OPEN" && (
           <Note title="Enquanto votam" color="#C4B5FD">

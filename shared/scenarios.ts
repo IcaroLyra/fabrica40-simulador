@@ -122,6 +122,8 @@ export interface ScenarioDef {
   script: {
     intro: string;
     questions: string[];
+    /** Resposta esperada para cada pergunta (mesma ordem), para o apresentador comparar. */
+    answers: string[];
     highlights: string[];
     techExplain: string;
     resultHow: string;

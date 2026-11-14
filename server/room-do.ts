@@ -27,10 +27,16 @@ const STORAGE_KEY = "room";
 const MAX_MESSAGE_BYTES = 4096;
 const BUCKET_CAPACITY = 30;
 const BUCKET_REFILL_PER_SEC = 3;
+/**
+ * O apresentador autenticado avança várias etapas em sequência (pela Central ou pelo
+ * celular); o limite apertado vale para equipes, telão e conexões ainda não identificadas.
+ */
+const PRESENTER_BUCKET_CAPACITY = 120;
+const PRESENTER_REFILL_PER_SEC = 10;
 
 export class RoomDurableObject extends DurableObject<Env> {
   private room: RoomState | null = null;
-  private buckets = new WeakMap<WebSocket, { tokens: number; last: number }>();
+  private buckets = new WeakMap<WebSocket, { tokens: number; last: number; presenter?: boolean }>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -302,8 +308,16 @@ export class RoomDurableObject extends DurableObject<Env> {
   /** Limite simples de mensagens por conexão (token bucket). */
   private allow(ws: WebSocket): boolean {
     const now = Date.now();
-    const b = this.buckets.get(ws) ?? { tokens: BUCKET_CAPACITY, last: now };
-    b.tokens = Math.min(BUCKET_CAPACITY, b.tokens + ((now - b.last) / 1000) * BUCKET_REFILL_PER_SEC);
+    const presenter = (ws.deserializeAttachment() as Attachment | null)?.role === "presenter";
+    const capacity = presenter ? PRESENTER_BUCKET_CAPACITY : BUCKET_CAPACITY;
+    const refill = presenter ? PRESENTER_REFILL_PER_SEC : BUCKET_REFILL_PER_SEC;
+    const b = this.buckets.get(ws) ?? { tokens: capacity, last: now, presenter };
+    // ao se autenticar como apresentador, a conexão passa a usar a capacidade maior
+    if (presenter && !b.presenter) {
+      b.tokens = capacity;
+      b.presenter = true;
+    }
+    b.tokens = Math.min(capacity, b.tokens + ((now - b.last) / 1000) * refill);
     b.last = now;
     if (b.tokens < 1) {
       this.buckets.set(ws, b);

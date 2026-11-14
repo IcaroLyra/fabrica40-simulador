@@ -217,11 +217,11 @@ export function validateTeamName(raw: string): string {
 const FAKE_TEAMS = ["Equipe Atlas", "Equipe Byte", "Equipe Cobalto"];
 /** Padrões de votos do ensaio (determinísticos, vindos do protótipo). */
 const FAKE_PATTERNS: Letter[][] = [
-  ["A", "B", "A"],
-  ["A", "B", "B"],
+  ["B", "C", "B"],
+  ["C", "A", "A"],
   ["A", "A", "C"],
-  ["A", "C", "A"],
-  ["A", "A", "A"],
+  ["C", "B", "C"],
+  ["B", "B", "B"],
 ];
 
 export class RoomCore {
@@ -257,6 +257,11 @@ export class RoomCore {
         changed = true;
         continue;
       }
+      if (s.phase === "EXPLANATION" && s.sim.stage === "post" && s.sim.startedAt != null && rt >= RESUME_TICKS) {
+        s.sim = { ...s.sim, rt0: RESUME_TICKS, startedAt: null, manualPause: false };
+        changed = true;
+        continue;
+      }
       if (s.phase === "RESUMING" && rt >= RESUME_TICKS) {
         s.sim = { ...s.sim, rt0: RESUME_TICKS, startedAt: null, manualPause: false };
         s.phase = "SCENARIO_COMPLETED";
@@ -279,7 +284,7 @@ export class RoomCore {
       const target = s.phase === "RUNNING" ? Math.min(warnTick(s.scenario), CRIT_T) : CRIT_T;
       return sim.startedAt + Math.max(0, target - sim.t0) * sim.tickMs;
     }
-    if (s.phase === "RESUMING") return sim.startedAt + Math.max(0, RESUME_TICKS - sim.rt0) * sim.tickMs;
+    if (s.phase === "RESUMING" || (s.phase === "EXPLANATION" && sim.stage === "post")) return sim.startedAt + Math.max(0, RESUME_TICKS - sim.rt0) * sim.tickMs;
     return null;
   }
 
@@ -381,19 +386,25 @@ export class RoomCore {
         s.phase = "CONSEQUENCES";
         break;
       }
-      case "showExplanation":
+      case "showExplanation": {
         this.requirePhase("CONSEQUENCES");
-        s.phase = "EXPLANATION";
-        break;
-      case "resumeFactory": {
-        this.requirePhase("EXPLANATION");
+        // A fábrica começa a se recuperar com a decisão mais votada enquanto o telão mostra a explicação.
         const round = s.rounds[String(s.scenario)];
         s.sim = { ...s.sim, stage: "post", t0: CRIT_T, rt0: 0, startedAt: now, manualPause: false, decision: round?.majority ?? null };
+        s.phase = "EXPLANATION";
+        break;
+      }
+      case "resumeFactory": {
+        // Compatibilidade: leva a recuperação (já iniciada na explicação) para a tela da fábrica.
+        this.requirePhase("EXPLANATION");
+        const round = s.rounds[String(s.scenario)];
+        const rt = s.sim.stage === "post" ? this.clock().rt : 0;
+        s.sim = { ...s.sim, stage: "post", t0: CRIT_T, rt0: rt, startedAt: now, manualPause: false, decision: round?.majority ?? null };
         s.phase = "RESUMING";
         break;
       }
       case "completeScenario":
-        this.requirePhase("RESUMING");
+        this.requirePhase("EXPLANATION", "RESUMING");
         s.sim = { ...s.sim, rt0: RESUME_TICKS, startedAt: null, manualPause: false };
         s.phase = "SCENARIO_COMPLETED";
         if (!s.completed.includes(s.scenario)) s.completed.push(s.scenario);

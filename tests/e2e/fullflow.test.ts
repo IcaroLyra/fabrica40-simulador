@@ -12,11 +12,11 @@ import type { PresenterView, PublicView, TeamView } from "../../shared/views";
 import { BASE, Client, createRoom } from "./client";
 
 const PICKS: Letter[][] = [
-  ["A", "B", "C"],
-  ["A", "A", "B"],
+  ["B", "C", "A"],
+  ["C", "C", "A"],
   ["C", "A", "A"],
-  ["A", "C", "B"],
-  ["A", "A", "A"],
+  ["C", "B", "A"],
+  ["B", "B", "B"],
 ];
 
 describe("apresentação completa (servidor real)", () => {

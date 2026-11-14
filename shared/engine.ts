@@ -6,7 +6,7 @@
  * os mesmos: o servidor e todos os clientes calculam exatamente os mesmos valores.
  * Pequenas oscilações vêm de senoides fixas, não de números aleatórios.
  */
-import { getOption, getScenario, type FocusDef } from "./scenarios";
+import { getOption, getScenario, isRecommended, optionKey, type FocusDef } from "./scenarios";
 import type { Letter, MachineId, MachineStatus, Metrics } from "./types";
 import { MACHINE_IDS } from "./types";
 
@@ -80,7 +80,7 @@ export function metrics(scn: number, sev: number, t: number, ctx: DecisionCtx = 
     m.pedidos = Math.round(4 + 34 * sev);
     m.eff -= 20 * sev;
     // Compra urgente sem análise: o estoque passa do ideal (excesso de material).
-    if (ctx.decision === "B") {
+    if (optionKey(scn, ctx.decision) === "compra-urgente") {
       const e = resumeProgress(ctx.rt);
       const atPause = Math.max(2, 86 + w * 0.3 - 79);
       m.stock = atPause + (122 - atPause) * e;
@@ -102,7 +102,7 @@ export function metrics(scn: number, sev: number, t: number, ctx: DecisionCtx = 
     m.eff -= 10 * sev;
   }
   // Durante a manutenção planejada a célula fica parada por um tempo.
-  if (ctx.decision === "A" && ctx.rt < 14 && (scn === 0 || scn === 3)) m.eff -= 9;
+  if (isRecommended(scn, ctx.decision) && ctx.rt < 14 && (scn === 0 || scn === 3)) m.eff -= 9;
   m.eff = Math.max(0, m.eff);
   m.qual = 100 - m.defPct * 1.2;
   m.rate = (1240 * m.eff) / 94;
@@ -118,15 +118,17 @@ export interface MachineCtx extends DecisionCtx {
 export function machineStates(scn: number, sev: number, ctx: MachineCtx): Record<MachineId, MachineStatus> {
   const sc = getScenario(scn);
   const out = {} as Record<MachineId, MachineStatus>;
+  const key = optionKey(scn, ctx.decision);
+  const rec = isRecommended(scn, ctx.decision);
   for (const id of MACHINE_IDS) {
     let r: MachineStatus = "ok";
     if (!ctx.ready) {
       if (id === sc.target) r = sev > 0.85 ? "crit" : sev > 0.3 ? "warn" : "ok";
       else if (sc.seconds.includes(id)) r = sev > 0.6 ? "warn" : "ok";
-      if (ctx.decision === "A" && ctx.rt < 14 && id === sc.target && (scn === 0 || scn === 3)) r = "off";
-      if (ctx.decision === "C" && ctx.rt > 30 && id === sc.target && scn === 0) r = "off";
-      if (ctx.decision === "C" && scn === 3 && id === sc.target && ctx.rt < RESUME_TICKS) r = "off";
-      if (scn === 3 && id === "man" && ctx.decision === "A" && ctx.rt < 14) r = "info";
+      if (rec && ctx.rt < 14 && id === sc.target && (scn === 0 || scn === 3)) r = "off";
+      if (key === "continuar" && ctx.rt > 30 && id === sc.target) r = "off";
+      if (key === "importar" && id === sc.target && ctx.rt < RESUME_TICKS) r = "off";
+      if (scn === 3 && id === "man" && rec && ctx.rt < 14) r = "info";
     }
     out[id] = r;
   }

@@ -2,13 +2,15 @@
  * Gêmeo digital isométrico da fábrica (SVG), portado do protótipo aprovado.
  *
  * Cada equipamento é desenhado a partir do estado calculado pelo motor. A animação
- * (esteira, braço robótico, spindle) roda em requestAnimationFrame limitado a ~20 qps,
+ * (esteira, braço robótico, spindle) roda em requestAnimationFrame a até 60 qps,
  * para quando a fábrica está congelada e respeita "movimento reduzido".
+ * O alarme de equipamento crítico (halo, anel, luz e etiqueta pulsando) é feito em CSS,
+ * então continua visível mesmo com a fábrica pausada no limite crítico.
  * Clicar em um equipamento abre um painel de leitura — nunca altera a simulação.
  */
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { baseSev, metrics as computeMetrics, sevAt, type DecisionCtx } from "../../shared/engine";
-import { getScenario } from "../../shared/scenarios";
+import { getScenario, isRecommended, optionKey } from "../../shared/scenarios";
 import type { MachineId, MachineStatus, Metrics } from "../../shared/types";
 import { fmt } from "../lib/format";
 
@@ -59,6 +61,8 @@ interface Dot {
   s: string;
   sw: number;
   op: number | string;
+  /** Classe CSS opcional (ex.: luz de alarme piscando). */
+  cls?: string;
 }
 interface Txt {
   x: string;
@@ -155,7 +159,12 @@ interface TagBox {
   lc: string;
   sw: number;
   op: number;
+  /** Equipamento em estado crítico: etiqueta e anel de alarme pulsam. */
+  alarm: boolean;
 }
+
+/** Intervalo mínimo entre quadros da animação (~60 qps, mesmo em telas de 120 Hz ou mais). */
+const FRAME_MS = 1000 / 60 - 1;
 
 function useAnimationPhase(running: boolean, speed: number): number {
   const [ph, setPh] = useState(0);
@@ -173,10 +182,12 @@ function useAnimationPhase(running: boolean, speed: number): number {
     let last = performance.now();
     let acc = 0;
     const loop = (ts: number) => {
-      const dt = ts - last;
+      // limita o salto ao voltar de uma aba oculta, para a cena não "pular"
+      const dt = Math.min(100, ts - last);
       last = ts;
       acc += dt;
-      if (acc >= 50) {
+      if (acc >= FRAME_MS) {
+        // mesma velocidade de antes: 0,05 de fase a cada 50 ms
         const steps = acc / 50;
         acc = 0;
         setPh((p) => p + 0.05 * speedRef.current * steps);
@@ -193,6 +204,8 @@ function FactorySceneImpl(props: FactoryProps) {
   const { scenario: scn, sev, t, ctx, states: Sx, m, running: run, ready: pronta } = props;
   const hl = !!props.highlight;
   const dec = ctx.decision ?? "";
+  const decKey = optionKey(scn, ctx.decision);
+  const rec = isRecommended(scn, ctx.decision);
   const rt = ctx.rt;
   const labelScale = props.labelScale ?? 1;
   const [sel, setSel] = useState<MachineId | null>(null);
@@ -212,7 +225,7 @@ function FactorySceneImpl(props: FactoryProps) {
     if (s === "ok") return "NORMAL";
     if (s === "warn") return scn === 1 && (id === "cnc1" || id === "cnc2") ? "OCIOSA" : scn === 3 && id === "man" ? "PEÇA INDISPONÍVEL" : "ATENÇÃO";
     if (s === "crit") return scn === 3 && id === "cnc2" ? "PARADA" : scn === 4 ? "COMPROMETIDO" : "CRÍTICO";
-    if (s === "off") return dec === "C" && scn === 0 ? "FALHA · PARADA" : dec === "C" && scn === 3 ? "SUBSTITUIÇÃO" : "MANUTENÇÃO";
+    if (s === "off") return decKey === "continuar" ? "FALHA · PARADA" : decKey === "importar" ? "AGUARDANDO PEÇA" : "MANUTENÇÃO";
     return "IMPRIMINDO PEÇA";
   };
 
@@ -252,7 +265,7 @@ function FactorySceneImpl(props: FactoryProps) {
     srv: [8.6, 8.6, 1.1, 1.1],
     sec: [10.6, 8.8, 1.4, 0.9],
   };
-  const halos: { pts: string; color: string; fo: number; dash: string; id: MachineId }[] = [];
+  const halos: { pts: string; color: string; fo: number; dash: string; id: MachineId; crit: boolean }[] = [];
   (Object.keys(foot) as MachineId[]).forEach((id) => {
     const s = Sx[id];
     if (s === "ok") return;
@@ -264,6 +277,7 @@ function FactorySceneImpl(props: FactoryProps) {
       color: TONE[s],
       fo: s === "crit" ? 0.16 : 0.08,
       dash: s === "crit" ? "none" : "7 5",
+      crit: s === "crit",
     });
   });
 
@@ -273,7 +287,7 @@ function FactorySceneImpl(props: FactoryProps) {
   // ---------- rede (cabos no piso) ----------
   const net = mk("rede", false);
   const s5 = scn === 4 ? sev : 0;
-  const netC = scn === 4 && !pronta ? (dec === "A" ? "#3B82F6" : s5 > 0.85 ? "#EF4444" : s5 > 0.3 ? "#F59E0B" : "#3B82F6") : "#3B82F6";
+  const netC = scn === 4 && !pronta ? (rec ? "#3B82F6" : s5 > 0.85 ? "#EF4444" : s5 > 0.3 ? "#F59E0B" : "#3B82F6") : "#3B82F6";
   const off = (-(ph * 26) % 24).toFixed(1);
   const cab = (a: Pt, b: Pt) => net.lines.push(L(P(a[0], a[1], 0.01), P(b[0], b[1], 0.01), netC, 1.6, { dash: "6 6", off, op: 0.6 }));
   cab([1.5, 7.2], [1.5, 7.9]);
@@ -332,7 +346,9 @@ function FactorySceneImpl(props: FactoryProps) {
     const base = P(x + w - 0.3, y + 0.3, h);
     Lr.top.push(L(base, [base[0], base[1] - 30], "#64748B", 2));
     const lit = { ok: 0, warn: 1, crit: 2, off: -1, info: -1 }[s];
-    ["#22C55E", "#F59E0B", "#EF4444"].forEach((c, i) => Lr.dots.push(D([base[0], base[1] - 9 - i * 9], 4.2, c, { op: lit === i ? 1 : 0.16, s: "#0B1120", sw: 1 })));
+    ["#22C55E", "#F59E0B", "#EF4444"].forEach((c, i) =>
+      Lr.dots.push(D([base[0], base[1] - 9 - i * 9], 4.2, c, { op: lit === i ? 1 : 0.16, s: "#0B1120", sw: 1, ...(lit === i && s === "crit" ? { cls: "alarm-blink" } : {}) })),
+    );
     Lr.dots.push(D(P(x + 0.2, y + d, 1.68), 3.4, s === "ok" ? "#60A5FA" : TONE[s], { s: "#0B1120", sw: 1 }));
     if (scn === 0 && id === "cnc1" && m.temp > 72) {
       const k2 = Math.min(1, (m.temp - 72) / 26);
@@ -441,7 +457,7 @@ function FactorySceneImpl(props: FactoryProps) {
   man.faces.push(...box(ix, iy, 1.4, 1.3, 0.2, 0, DARK));
   let prog = 0,
     ghost = false;
-  if (scn === 3 && dec === "A") prog = Math.min(1, rt / 14);
+  if (scn === 3 && rec) prog = Math.min(1, rt / 14);
   else if (scn === 3 && !pronta && sev > 0.6 && !dec) ghost = true;
   if (prog > 0) {
     const hp = 0.9 * prog;
@@ -485,9 +501,9 @@ function FactorySceneImpl(props: FactoryProps) {
   // ---------- ameaças externas (cenário 5) ----------
   if (scn === 4 && !pronta) {
     const th = mk("ameacas", false);
-    const nThreat = dec === "A" ? 2 : (sev > 0.12 ? 1 : 0) + (sev > 0.5 ? 1 : 0) + (sev > 0.85 ? 1 : 0) + (dec && rt > 15 ? 1 : 0);
+    const nThreat = rec ? 2 : (sev > 0.12 ? 1 : 0) + (sev > 0.5 ? 1 : 0) + (sev > 0.85 ? 1 : 0) + (dec && rt > 15 ? 1 : 0);
     ([[20.4, 9.0], [20.4, 10.4], [19.6, 11.3], [18.4, 11.4]] as Pt[]).slice(0, nThreat).forEach((q) => {
-      const blocked = dec === "A";
+      const blocked = rec;
       th.lines.push(L(P(q[0], q[1], 0.02), P(12.0, 9.25, 0.02), blocked ? "#64748B" : "#EF4444", 1.6, { dash: "4 5", off: blocked ? 0 : off, op: 0.85 }));
       const c0 = P(q[0], q[1], 0.25);
       th.dots.push(D(c0, 9, "#1A1420", { s: blocked ? "#64748B" : "#EF4444", sw: 2 }));
@@ -546,6 +562,7 @@ function FactorySceneImpl(props: FactoryProps) {
       lc: s === "ok" ? "#33466A" : TONE[s],
       sw: isT ? 3.4 : 1.2,
       op: hl && !involved(d.id) ? 0.4 : 1,
+      alarm: s === "crit",
     };
   });
   // Corrige etiquetas sobrepostas (ex.: CNC-01 e CNC-02 com leituras longas):
@@ -655,7 +672,7 @@ function FactorySceneImpl(props: FactoryProps) {
       kl: "inatividade da CNC-02 (min)",
       rows: [
         ["Ordens abertas", scn === 3 && sev > 0.3 ? "1" : "0"],
-        ["Peça crítica", scn === 3 && sev > 0.5 && dec !== "A" ? "Sem estoque" : "Disponível"],
+        ["Peça crítica", scn === 3 && sev > 0.5 && !rec ? "Sem estoque" : "Disponível"],
         ["IMP-01", prog > 0 && prog < 1 ? "Imprimindo" : "Livre"],
         ["Validação", "Obrigatória"],
       ],
@@ -682,7 +699,7 @@ function FactorySceneImpl(props: FactoryProps) {
       rows: [
         ["Risco", `${fmt(m.risco)} pts`],
         ["Bloqueios", `${fmt(m.acessos * 0.6)}/min`],
-        ["Segmentos isolados", dec === "A" && scn === 4 ? "1" : "0"],
+        ["Segmentos isolados", rec && scn === 4 ? "1" : "0"],
         ["Regras ativas", "128"],
       ],
     },
@@ -721,20 +738,16 @@ function FactorySceneImpl(props: FactoryProps) {
     <div className="relative w-full overflow-hidden" style={{ height: props.height, background: "#0B1324", color: "#F8FAFC" }}>
       <svg viewBox="-360 -64 990 634" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria} className="absolute inset-0 block h-full w-full">
         <g>
-          <polygon points={scene.plate} fill="#0E1729" stroke="#22314D" strokeWidth={1.2} />
-          {scene.grid.map((g, i) => (
-            <line key={i} x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} stroke="#15223B" strokeWidth={0.8} />
-          ))}
-          {scene.zones.map((z, i) => (
-            <polygon key={i} points={z} fill="#3B82F6" fillOpacity={0.045} stroke="#1E3358" strokeWidth={1} strokeDasharray="4 4" />
-          ))}
-          {scene.labels.map((l) => (
-            <text key={l.t} x={l.x} y={l.y} textAnchor="middle" fill="#7184A8" fontSize={10.5 * Math.min(k, 1.35)} fontWeight={700} letterSpacing={1.2} fontFamily="Inter, sans-serif">
-              {l.t}
-            </text>
-          ))}
+          <Floor scene={scene} labelSize={10.5 * Math.min(k, 1.35)} />
           {halos.map((h) => (
-            <polygon key={h.id} points={h.pts} style={{ fill: h.color, fillOpacity: h.fo, stroke: h.color, transition: "fill .6s, stroke .6s" }} strokeWidth={2.2} strokeDasharray={h.dash} />
+            <polygon
+              key={h.id}
+              className={h.crit ? "alarm-halo" : undefined}
+              points={h.pts}
+              style={{ fill: h.color, fillOpacity: h.fo, stroke: h.color, transition: "fill .6s, stroke .6s" }}
+              strokeWidth={2.2}
+              strokeDasharray={h.dash}
+            />
           ))}
         </g>
         {layers.map((Lr, li) => (
@@ -754,7 +767,7 @@ function FactorySceneImpl(props: FactoryProps) {
               <line key={`t${i}`} x1={ln.x1} y1={ln.y1} x2={ln.x2} y2={ln.y2} stroke={ln.c} strokeWidth={ln.w} strokeLinecap="round" strokeDasharray={ln.dash} opacity={ln.op} />
             ))}
             {Lr.dots.map((c, i) => (
-              <circle key={`d${i}`} cx={c.x} cy={c.y} r={c.r} style={{ fill: c.f, transition: "fill .6s" }} stroke={c.s} strokeWidth={c.sw} opacity={c.op} />
+              <circle key={`d${i}`} className={c.cls} cx={c.x} cy={c.y} r={c.r} style={{ fill: c.f, transition: "fill .6s" }} stroke={c.s} strokeWidth={c.sw} opacity={c.op} />
             ))}
             {Lr.texts.map((tx, i) => (
               <text key={`x${i}`} x={tx.x} y={tx.y} textAnchor="middle" fill={tx.c} fontSize={tx.s} fontWeight={700} fontFamily="JetBrains Mono, monospace">
@@ -764,12 +777,30 @@ function FactorySceneImpl(props: FactoryProps) {
           </g>
         ))}
         <g aria-hidden="true">
+          {tagsOrdered
+            .filter((tg) => tg.alarm && tg.op === 1)
+            .map((tg) => (
+              <circle key={`ring-${tg.id}`} className="alarm-ring" cx={tg.ax} cy={tg.ay} r={26 * k} fill="none" stroke={tg.color} strokeWidth={3} />
+            ))}
+        </g>
+        <g aria-hidden="true">
           {tagsOrdered.map((tg) => {
             const tx = tg.x + 10 * k;
             return (
               <g key={tg.id} onClick={() => pick(tg.id)} style={{ cursor: props.interactive ? "pointer" : "default", opacity: tg.op, transition: "opacity .6s" }}>
                 <line x1={tg.ax} y1={tg.ay} x2={Math.min(Math.max(tg.ax, tg.x + 8), tg.x + tg.w - 8)} y2={tg.y + tg.h} stroke={tg.lc} strokeWidth={1.2} />
-                <rect x={tg.x} y={tg.y} width={tg.w} height={tg.h} rx={6} fill="#0B1120" fillOpacity={0.94} style={{ stroke: tg.color, transition: "stroke .6s" }} strokeWidth={tg.sw} />
+                <rect
+                  className={tg.alarm ? "alarm-tag" : undefined}
+                  x={tg.x}
+                  y={tg.y}
+                  width={tg.w}
+                  height={tg.h}
+                  rx={6}
+                  fill="#0B1120"
+                  fillOpacity={0.94}
+                  style={{ stroke: tg.color, transition: "stroke .6s" }}
+                  strokeWidth={tg.sw}
+                />
                 <text x={tx} y={tg.y + 15 * k} fill="#F8FAFC" fontSize={12.5 * k} fontWeight={700} fontFamily="JetBrains Mono, monospace">
                   {tg.code}
                 </text>
@@ -839,5 +870,32 @@ function FactorySceneImpl(props: FactoryProps) {
     </div>
   );
 }
+
+interface FloorScene {
+  plate: string;
+  grid: Ln[];
+  zones: string[];
+  labels: { x: string; y: string; t: string }[];
+}
+
+/** Piso, grade, zonas e nomes das áreas: estáticos, memorizados para não redesenhar a cada quadro. */
+const Floor = memo(function Floor({ scene, labelSize }: { scene: FloorScene; labelSize: number }) {
+  return (
+    <>
+      <polygon points={scene.plate} fill="#0E1729" stroke="#22314D" strokeWidth={1.2} />
+      {scene.grid.map((g, i) => (
+        <line key={i} x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} stroke="#15223B" strokeWidth={0.8} />
+      ))}
+      {scene.zones.map((z, i) => (
+        <polygon key={i} points={z} fill="#3B82F6" fillOpacity={0.045} stroke="#1E3358" strokeWidth={1} strokeDasharray="4 4" />
+      ))}
+      {scene.labels.map((l) => (
+        <text key={l.t} x={l.x} y={l.y} textAnchor="middle" fill="#7184A8" fontSize={labelSize} fontWeight={700} letterSpacing={1.2} fontFamily="Inter, sans-serif">
+          {l.t}
+        </text>
+      ))}
+    </>
+  );
+});
 
 export const FactoryScene = memo(FactorySceneImpl);

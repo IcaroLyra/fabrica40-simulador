@@ -1,45 +1,28 @@
 /**
  * Monitoramento da fábrica (dashboard). Mostra o gêmeo digital, KPIs, gráficos,
- * central de alertas e linha do tempo. Quando aberto no navegador do apresentador
- * (ou no modo ensaio), exibe também os controles da demonstração.
+ * central de alertas e linha do tempo. É somente leitura: todos os controles
+ * ficam na Central do apresentador.
  */
-import { useCallback, useState } from "react";
 import { clockLabel, CRIT_T, history, metrics, sevAt, baseSev, type DecisionCtx } from "../../shared/engine";
-import type { Command } from "../../shared/room";
 import { getScenario, SCENARIOS } from "../../shared/scenarios";
-import type { MachineStatus, Phase, Tone } from "../../shared/types";
-import type { PresenterView, PublicView } from "../../shared/views";
+import type { MachineStatus, Tone } from "../../shared/types";
+import type { PublicView } from "../../shared/views";
 import { FactoryScene, targetSide } from "../components/FactoryScene";
-import { CenterMessage, ConnectionBadge, FictitiousTag, Logo, Toast, TrendChart } from "../components/ui";
-import { useLivePresenter, useLiveRoom, useMirrorRoom, type PresenterController } from "../lib/controller";
+import { CenterMessage, ConnectionBadge, FictitiousTag, Logo, TrendChart } from "../components/ui";
+import { useLiveRoom, useMirrorRoom } from "../lib/controller";
 import { fmt, TONE } from "../lib/format";
 import { statusChip } from "../lib/phases";
 import { eventsFor, snapshot, timelineStep, useNow, type SimSnapshot } from "../lib/sim";
-import { load, presenterKey } from "../lib/storage";
 
 export function LiveMonitorPage({ code }: { code: string }) {
-  return load(presenterKey(code)) ? <PresenterMonitor code={code} /> : <PublicMonitor code={code} />;
-}
-
-function PresenterMonitor({ code }: { code: string }) {
-  const ctrl = useLivePresenter(code);
-  if (ctrl.status === "denied")
-    return (
-      <CenterMessage title="Credencial do apresentador recusada">
-        <p className="m-0 text-sm text-muted">Os controles não estão disponíveis neste navegador para a sala {code}.</p>
-        <a href={`/telao/${code}`}>Abrir o telão (somente leitura)</a>
-      </CenterMessage>
-    );
-  if (ctrl.status === "not_found") return <CenterMessage title="Sala não encontrada">A sala {code} não existe ou expirou.</CenterMessage>;
-  if (!ctrl.view) return <CenterMessage title="Conectando ao monitor…">{<ConnectionBadge status={ctrl.status} />}</CenterMessage>;
-  return <Monitor v={ctrl.view} offset={ctrl.offset} ctrl={ctrl} status={ctrl.status} />;
+  return <PublicMonitor code={code} />;
 }
 
 function PublicMonitor({ code }: { code: string }) {
   const room = useLiveRoom<PublicView>(code, "screen");
   if (room.status === "not_found") return <CenterMessage title="Sala não encontrada">A sala {code} não existe ou expirou.</CenterMessage>;
   if (!room.view) return <CenterMessage title="Conectando ao monitor…">{<ConnectionBadge status={room.status} />}</CenterMessage>;
-  return <Monitor v={room.view} offset={room.offset} ctrl={null} status={room.status} />;
+  return <Monitor v={room.view} offset={room.offset} status={room.status} />;
 }
 
 export function RehearsalMonitorPage() {
@@ -51,7 +34,7 @@ export function RehearsalMonitorPage() {
         <a href="/ensaio">Abrir modo ensaio</a>
       </CenterMessage>
     );
-  return <Monitor v={view} offset={0} ctrl={null} status="open" />;
+  return <Monitor v={view} offset={0} status="open" />;
 }
 
 /** Produção acumulada (determinística) até o instante atual. */
@@ -68,8 +51,7 @@ function production(scn: number, snap: SimSnapshot, ready: boolean): number {
   return total;
 }
 
-function Monitor({ v, offset, ctrl, status }: { v: PublicView | PresenterView; offset: number; ctrl: PresenterController | null; status: Parameters<typeof ConnectionBadge>[0]["status"] }) {
-  const [toast, setToast] = useState<string | null>(null);
+function Monitor({ v, offset, status }: { v: PublicView; offset: number; status: Parameters<typeof ConnectionBadge>[0]["status"] }) {
   const animated = v.sim.startedAt != null;
   const now = useNow(offset, animated, 6);
   const snap = snapshot(v, now);
@@ -142,15 +124,6 @@ function Monitor({ v, offset, ctrl, status }: { v: PublicView | PresenterView; o
   if (ph === "RUNNING" || ph === "WARNING") progressPct = Math.min((3 / 7) * 100, (snap.t / CRIT_T) * (3 / 7) * 100);
   const progressColor = cur === 3 ? "#EF4444" : beyondWarn && (ph === "RUNNING" || ph === "WARNING") ? "#F59E0B" : "#3B82F6";
 
-  const run = useCallback(
-    async (cmd: Command, expect?: Phase) => {
-      if (!ctrl) return;
-      const r = await ctrl.command(cmd, expect);
-      if (!r.ok && r.message) setToast(r.message);
-    },
-    [ctrl],
-  );
-
   const consequence = (() => {
     if (!["CONSEQUENCES", "EXPLANATION", "RESUMING", "SCENARIO_COMPLETED"].includes(ph)) return null;
     const d = post ? v.sim.decision : (v.history.find((h) => h.scenario === v.scenario)?.majority ?? null);
@@ -159,9 +132,9 @@ function Monitor({ v, offset, ctrl, status }: { v: PublicView | PresenterView; o
     const tn = TONE[o.status.tone];
     return {
       color: tn.color,
-      tag: ph === "RESUMING" || ph === "SCENARIO_COMPLETED" ? `OPERAÇÃO RETOMADA · DECISÃO ${d} (MAIS VOTADA)` : `${o.status.icon} ${o.status.label.toUpperCase()} · DECISÃO ${d} (MAIS VOTADA)`,
+      tag: ph === "EXPLANATION" || ph === "RESUMING" || ph === "SCENARIO_COMPLETED" ? `OPERAÇÃO RETOMADA · DECISÃO ${d} (MAIS VOTADA)` : `${o.status.icon} ${o.status.label.toUpperCase()} · DECISÃO ${d} (MAIS VOTADA)`,
       text: o.fx,
-      wait: ph === "EXPLANATION" || ph === "CONSEQUENCES",
+      wait: ph === "CONSEQUENCES",
     };
   })();
 
@@ -388,7 +361,7 @@ function Monitor({ v, offset, ctrl, status }: { v: PublicView | PresenterView; o
                       {consequence!.tag}
                     </span>
                     <span className="text-sm leading-[1.4]">{consequence!.text}</span>
-                    {consequence!.wait && <span className="text-xs text-muted">Aguardando autorização do apresentador para retomar a operação.</span>}
+                    {consequence!.wait && <span className="text-xs text-muted">A operação será retomada quando o apresentador exibir a explicação.</span>}
                   </>
                 )}
               </div>
@@ -516,81 +489,8 @@ function Monitor({ v, offset, ctrl, status }: { v: PublicView | PresenterView; o
             })}
           </ol>
         </div>
-        {ctrl ? <MonitorControls v={v} run={run} snap={snap} /> : <div className="text-xs text-dim">Visualização somente leitura · os controles ficam no painel do apresentador.</div>}
+        <div className="text-xs text-dim">Visualização somente leitura · os controles ficam na Central do apresentador.</div>
       </section>
-      <Toast message={toast} onClose={() => setToast(null)} />
     </div>
   );
 }
-
-function MonitorControls({ v, run, snap }: { v: PublicView; run: (c: Command, e?: Phase) => Promise<void>; snap: SimSnapshot }) {
-  const ph = v.phase;
-  const manual = v.sim.manualPause;
-  const fast = v.sim.speed === "turbo";
-  const btn = "h-11 rounded-lg px-3 text-[13px] font-semibold";
-  const lastScenario = v.completed.length >= 4 && !v.completed.includes(v.scenario);
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-[11px] uppercase tracking-[.06em] text-dim">Controles da demonstração</span>
-      <button onClick={() => run({ type: "start" }, "READY")} disabled={ph !== "READY"} className={`${btn} border-none bg-info font-bold text-white`}>
-        ▶ Iniciar
-      </button>
-      <button onClick={() => run({ type: "pause" })} disabled={!["RUNNING", "WARNING", "RESUMING"].includes(ph) || manual} className={`${btn} border border-line-4 bg-[#1C2940] text-ink`}>
-        ❚❚ Pausar
-      </button>
-      <button onClick={() => run({ type: "resume" })} disabled={!manual} className={`${btn} border border-line-4 bg-[#1C2940] text-ink`}>
-        Retomar
-      </button>
-      <button
-        onClick={() => run({ type: "setSpeed", speed: fast ? "normal" : "turbo" })}
-        aria-pressed={fast}
-        className={`${btn} border text-ink`}
-        style={{ background: fast ? "#1D4ED8" : "#1C2940", borderColor: fast ? "#3B82F6" : "#33466A" }}
-      >
-        ⏩ Acelerar {fast ? "×3 ligado" : "×3"}
-      </button>
-      <button
-        onClick={() => run({ type: "skipToCritical" })}
-        disabled={!(ph === "READY" || ((ph === "RUNNING" || ph === "WARNING") && snap.t < CRIT_T - 6))}
-        className={`${btn} border border-[#7F1D1D] bg-[#2A0E0E] text-[#FCA5A5]`}
-      >
-        Avançar ao crítico
-      </button>
-      <div className="mx-1 h-[30px] w-px bg-line-3" />
-      <button onClick={() => run({ type: "openVoting" }, "CRITICAL_PAUSED")} disabled={ph !== "CRITICAL_PAUSED"} className={`${btn} border border-info bg-[#172554] text-[#BFDBFE]`}>
-        Abrir votação
-      </button>
-      <button onClick={() => run({ type: "closeVoting" }, "VOTING_OPEN")} disabled={ph !== "VOTING_OPEN"} className={`${btn} border border-info bg-[#172554] text-[#BFDBFE]`}>
-        Encerrar votação
-      </button>
-      <button onClick={() => run({ type: "reveal" }, "VOTING_CLOSED")} disabled={ph !== "VOTING_CLOSED"} className={`${btn} border border-[#8B5CF6] bg-[#2E1065] text-[#DDD6FE]`}>
-        Revelar resultado
-      </button>
-      <button onClick={() => run({ type: "showConsequences" }, "RESULTS")} disabled={ph !== "RESULTS"} className={`${btn} border border-[#8B5CF6] bg-[#2E1065] text-[#DDD6FE]`}>
-        Consequências
-      </button>
-      <button onClick={() => run({ type: "showExplanation" }, "CONSEQUENCES")} disabled={ph !== "CONSEQUENCES"} className={`${btn} border border-[#8B5CF6] bg-[#2E1065] text-[#DDD6FE]`}>
-        Explicação
-      </button>
-      <button onClick={() => run({ type: "resumeFactory" }, "EXPLANATION")} disabled={ph !== "EXPLANATION"} className={`${btn} border border-[#166534] bg-[#052E16] font-bold text-[#86EFAC]`}>
-        Autorizar retomada
-      </button>
-      <div className="grow" />
-      <button
-        onClick={() => {
-          if (confirm("Reiniciar este cenário? Votos e pontos desta rodada serão descartados.")) void run({ type: "restartScenario" });
-        }}
-        disabled={ph === "READY" || ph === "LOBBY" || ph === "SESSION_COMPLETED"}
-        className={`${btn} border border-line-4 bg-transparent font-normal text-ink-2`}
-      >
-        ↺ Reiniciar
-      </button>
-      <button onClick={() => run({ type: "next" }, ph)} disabled={!["EXPLANATION", "RESUMING", "SCENARIO_COMPLETED"].includes(ph)} className={`${btn} border-none bg-ok px-3.5 font-bold text-[#052E16]`}>
-        {lastScenario ? "Finalizar e ranking" : "Próxima simulação →"}
-      </button>
-      {ph === "LOBBY" && <span className="text-xs text-muted">Inicie a apresentação pelo painel do apresentador.</span>}
-      {ph === "SESSION_COMPLETED" && <span className="text-xs text-muted">Apresentação encerrada.</span>}
-    </div>
-  );
-}
-

@@ -5,7 +5,7 @@ Guia prático para usar o simulador em sala: **notebook do apresentador**, **pro
 
 > **Status:** o fluxo foi validado em um computador (navegador, várias abas, origem de rede local e
 > testes automatizados). O **ensaio com Wi-Fi real, três celulares físicos e o projetor ainda precisa
-> ser feito** antes da apresentação — use o roteiro da seção 7.
+> ser feito** antes da apresentação — use o roteiro da seção 7 e marque o **checklist da seção 11**.
 
 ---
 
@@ -53,6 +53,13 @@ O endereço fica `https://fabrica40-simulador.<sua-conta>.workers.dev`. Frontend
 WebSocket (`/api/rooms/<código>/ws`) saem **do mesmo Worker e da mesma origem**, com `wss://` automático
 em HTTPS — não há endpoints separados para configurar. Valide antes com
 `npm run build && npx wrangler deploy --dry-run`.
+
+**Conferir qual versão está no ar:** o rodapé da página inicial mostra `v1.0.0 · <commit>` (7 primeiros
+caracteres do commit) e `https://<endereço>/api/version` responde `{"version", "commit", "builtAt"}`.
+Compare o `commit` com o último commit do `main` no GitHub (`git log -1 --format=%h origin/main`) ou
+com o commit exibido no painel da Cloudflare (Workers → fabrica40-simulador → Deployments / Builds). O build
+pela integração Git da Cloudflare (Workers Builds) usa automaticamente o commit do push; o
+`npm run deploy` local usa o `HEAD` do repositório. Só aparecem dados públicos (sem tokens).
 
 > Um túnel de desenvolvimento temporário (ex.: `cloudflared tunnel --url`) serve para testes, **não**
 > substitui uma implantação: o endereço muda a cada execução e depende do notebook ligado.
@@ -153,6 +160,58 @@ sem atividade por 48 h são apagadas.
 - **Mesma turma, recomeçar:** no painel, **Reiniciar experiência** (zera pontos, mantém equipes).
 - **Outra turma:** crie uma **nova sala** em `/sala` (novo código e novo QR Code). Celulares da turma
   anterior não entram automaticamente na sala nova.
+
+## 11. Checklist do ensaio presencial (verificações físicas)
+
+> **Status: PENDENTE.** Nenhum item abaixo foi executado com aparelhos físicos. Os testes automatizados
+> cobrem o mesmo fluxo em um computador, mas **não substituem** este ensaio. Marque `[x]` somente o que
+> for realmente feito no local, anote data, responsável e observações.
+
+Ensaio realizado em: `____/____/______` · Responsável: `__________` · Local/rede: `__________`
+Versão testada (rodapé da página inicial ou `/api/version`): `v1.0.0 · _______`
+
+**Projetor e notebook**
+
+- [ ] Win + P → **Estender** (não “Duplicar”): o painel do apresentador fica só no notebook.
+- [ ] Telão aberto pelo botão do painel, arrastado para o projetor e em tela cheia (F11).
+- [ ] Nada do painel privado (selo **PRIVADO · NÃO PROJETAR**, códigos de recuperação) aparece no projetor.
+- [ ] Da última fileira: código da sala, pergunta, alternativas, indicadores e ranking legíveis.
+- [ ] Suspensão/protetor de tela do notebook desativados durante a aula.
+
+**QR Code e entrada (três celulares físicos)**
+
+- [ ] Celular 1 lê o QR Code **pela câmera** e abre “Identifique sua equipe” com o código da sala.
+- [ ] Celular 2 lê o QR Code pela câmera (outro sistema/modelo, se possível: Android e iPhone).
+- [ ] Celular 3 entra **digitando** o endereço e o código da sala.
+- [ ] As três equipes aparecem no painel e no telão com os nomes corretos.
+
+**Votação e revelação**
+
+- [ ] Pausa automática no limite crítico; a votação só abre após **Abrir votação**.
+- [ ] Votação aberta: o telão mostra “Os votos ficam ocultos até a revelação.” e apenas quem já votou.
+- [ ] Votação encerrada: o telão mostra “Votação encerrada. Aguardando o apresentador revelar as decisões.” e **nenhuma** escolha.
+- [ ] As escolhas só aparecem no telão depois de **Revelar decisões**.
+- [ ] Consequências, explicação e placar da rodada aparecem corretamente.
+
+**Desconexão e reconexão**
+
+- [ ] Recarregar um celular durante a votação: continua a mesma equipe, com o mesmo voto.
+- [ ] Desligar o Wi-Fi (ou modo avião) de um celular por ~30 s e religar: reconecta sozinho.
+- [ ] Bloquear a tela de um celular por 1 min e desbloquear: volta à etapa atual.
+- [ ] Recuperação oficial: “Gerenciar equipes” → **Trocar celular** → código de 6 dígitos em outro aparelho; o antigo perde o acesso e os pontos são mantidos.
+- [ ] Recarregar o painel e o telão no meio de uma rodada: ambos voltam à etapa atual.
+
+**Fechamento**
+
+- [ ] Rodada completa com os três celulares, do início ao placar.
+- [ ] Ranking final exibido no projetor.
+- [ ] **Reiniciar experiência** ou sala nova criada para a apresentação real.
+
+Observações do ensaio:
+
+```
+(anote aqui falhas, atrasos de rede, modelos de celular usados etc.)
+```
 
 ---
 

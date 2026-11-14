@@ -3,8 +3,9 @@
   "compilerOptions": {
     "composite": true,
     "tsBuildInfoFile": "./node_modules/.tmp/node.tsbuildinfo",
-    "lib": ["ES2023", "DOM"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     "types": ["node", "vite/client"]
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "vitest.e2e.config.ts", "tests", "shared", "server/origin.ts", "src/lib/publicUrl.ts", "src/lib/teamIdentity.ts", "src/lib/reveal.ts", "src/lib/phases.ts", "src/lib/sim.ts", "src/lib/format.ts", "src/lib/aggregate.ts", "src/lib/connection.ts"]
+  "include": ["vite.config.ts", "vitest.config.ts", "vitest.e2e.config.ts", "tests", "shared", "server/origin.ts", "src/lib", "src/components", "src/pages/ScreenPage.tsx"]
 }

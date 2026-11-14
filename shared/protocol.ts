@@ -57,7 +57,7 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("hello"),
     v: z.literal(PROTOCOL_VERSION),
-    role: z.enum(["presenter", "screen", "team"]),
+    role: z.enum(["presenter", "screen", "team", "follow"]),
     token: z.string().min(16).max(128).optional(),
   }),
   z.object({ type: z.literal("join"), msgId, name: z.string().min(1).max(64) }),
@@ -76,7 +76,7 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
 
 export type ServerMessage =
-  | { type: "welcome"; role: "presenter" | "screen" | "team"; teamId: string | null; serverNow: number }
+  | { type: "welcome"; role: "presenter" | "screen" | "team" | "follow"; teamId: string | null; serverNow: number }
   | { type: "state"; view: AnyView }
   | { type: "ack"; msgId: string; ok: true; result?: string; teamId?: string; token?: string }
   | { type: "ack"; msgId: string; ok: false; code: string; message: string }

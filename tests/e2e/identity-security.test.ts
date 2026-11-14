@@ -16,7 +16,7 @@ beforeAll(async () => {
 });
 afterAll(() => clients.forEach((c) => c.close()));
 
-async function connect(code: string, role: "presenter" | "screen" | "team", token?: string) {
+async function connect(code: string, role: "presenter" | "screen" | "team" | "follow", token?: string) {
   const c = new Client(code, role, token);
   clients.push(c);
   await c.connect();
@@ -151,6 +151,35 @@ describe("identidade das equipes (BUG-002)", () => {
 });
 
 describe("autorização e sigilo (revisão defensiva)", () => {
+  it("modo acompanhar: com a chave vê só a visão pública e não controla; chave errada é recusada", async () => {
+    if (!reachable) return;
+    const { code, presenter, screen } = await roomAtVoting();
+    const key = (presenter.view as PresenterView).followKey;
+    expect(typeof key).toBe("string");
+    // a chave só existe na visão do apresentador
+    expect(JSON.stringify(screen.view)).not.toContain(key!);
+
+    const grupo = await connect(code, "follow", key!);
+    expect(grupo.view!.role).toBe("screen");
+    expect(JSON.stringify(grupo.view)).not.toContain(key!);
+    expect((grupo.view as PresenterView).privateVotes).toBeUndefined();
+    // não pula etapas: comandos são recusados pelo servidor
+    const tentativa = await grupo.cmd({ type: "openVoting" }, "CRITICAL_PAUSED");
+    expect(tentativa.ok).toBe(false);
+    expect(presenter.view!.phase).toBe("CRITICAL_PAUSED");
+    // acompanha as mudanças feitas pelo apresentador
+    expect((await presenter.cmd({ type: "openVoting" }, "CRITICAL_PAUSED")).ok).toBe(true);
+    await grupo.until(() => grupo.view!.phase === "VOTING_OPEN");
+
+    // chave errada ou ausente: conexão recusada
+    const falso = new Client(code, "follow", "chave-errada");
+    clients.push(falso);
+    await expect(falso.connect()).rejects.toThrow();
+    const semChave = new Client(code, "follow");
+    clients.push(semChave);
+    await expect(semChave.connect()).rejects.toThrow();
+  });
+
   it("somente o apresentador autenticado controla a sala (telão, monitor público e equipes não)", async () => {
     if (!reachable) return;
     const { code, presenterToken, presenter, screen, alfa } = await roomAtVoting();

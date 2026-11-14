@@ -58,6 +58,11 @@ export interface RoomState {
   className: string;
   createdAt: number;
   presenterHash: string;
+  /**
+   * Chave do modo "acompanhar" (somente leitura) para o grupo do apresentador.
+   * Gerada no servidor e entregue só na visão do apresentador; não dá controle.
+   */
+  followKey?: string;
   rev: number;
   phase: Phase;
   scenario: number;

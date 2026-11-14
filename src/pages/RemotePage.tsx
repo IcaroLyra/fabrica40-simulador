@@ -11,12 +11,12 @@ import { Link } from "react-router";
 import type { Command } from "../../shared/room";
 import { getScenario, SCENARIOS, type ScenarioDef } from "../../shared/scenarios";
 import type { Phase } from "../../shared/types";
-import type { PresenterView } from "../../shared/views";
+import type { PublicView } from "../../shared/views";
 import { CenterMessage, ConnectionBadge, Logo, Toast } from "../components/ui";
-import { useLivePresenter } from "../lib/controller";
+import { useLivePresenter, useLiveRoom } from "../lib/controller";
 import { nextHint, stageInfo } from "../lib/phases";
 import { snapshot, useNow } from "../lib/sim";
-import { load, presenterKey, save } from "../lib/storage";
+import { followKey, load, presenterKey, save } from "../lib/storage";
 import { controlStyle, execControl, presenterControls } from "./presenter/ControlBar";
 
 /** Lê a credencial vinda do QR Code (uma única vez) e limpa a URL. */
@@ -217,7 +217,7 @@ function QuestionList({ questions, answers }: { questions: string[]; answers: st
  * Frases de apoio para quem apresenta, conforme a etapa: o que falar, o que perguntar
  * à turma e o que destacar. Vêm do roteiro de cada simulação (privado: nunca vai ao telão).
  */
-function SpeakerNotes({ v }: { v: PresenterView }) {
+function SpeakerNotes({ v }: { v: PublicView }) {
   const ph = v.phase;
   if (ph === "LOBBY" || ph === "SESSION_COMPLETED") return null;
   const sc: ScenarioDef = getScenario(v.scenario);
@@ -281,8 +281,113 @@ function SpeakerNotes({ v }: { v: PresenterView }) {
   }
   return (
     <section aria-label="Frases de apoio" className="flex flex-col gap-3.5 rounded-xl border border-[#1E40AF] bg-[rgba(59,130,246,.08)] px-4 py-3.5">
-      <span className="text-xs font-bold tracking-[.08em] text-[#93C5FD]">APOIO PARA APRESENTAR · só neste celular</span>
+      <span className="text-xs font-bold tracking-[.08em] text-[#93C5FD]">APOIO PARA APRESENTAR · não aparece no telão</span>
       {body}
     </section>
+  );
+}
+
+// ───────────────────────────── Modo acompanhar (grupo) ─────────────────────────────
+
+/** Lê a chave de acompanhamento vinda do link (#k=...) e limpa a URL. */
+function useFollowKeyFromFragment(code: string): boolean {
+  const [has] = useState(() => {
+    const m = /(?:^#|&)k=([^&]+)/.exec(window.location.hash);
+    if (m) {
+      save(followKey(code), decodeURIComponent(m[1]!));
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    return !!load(followKey(code));
+  });
+  return has;
+}
+
+/**
+ * Modo acompanhar: o grupo de quem apresenta vê as mesmas informações de apoio
+ * (resumo, fala, perguntas com respostas, resultado), mas sem nenhum botão.
+ * O servidor só envia a visão pública e recusa comandos desta conexão.
+ */
+export function FollowPage({ code }: { code: string }) {
+  const ok = useFollowKeyFromFragment(code);
+  if (!ok) {
+    return (
+      <CenterMessage title="Link de acompanhamento necessário">
+        <p className="m-0 text-sm leading-relaxed text-muted">
+          Peça a quem apresenta o link do grupo: na Central, em <b className="text-ink">Link para o grupo</b>.
+        </p>
+      </CenterMessage>
+    );
+  }
+  return <Follow code={code} />;
+}
+
+function Follow({ code }: { code: string }) {
+  const room = useLiveRoom<PublicView>(code, "follow");
+  const v = room.view;
+  if (room.status === "denied")
+    return (
+      <CenterMessage title="Link inválido">
+        <p className="m-0 text-sm text-muted">Este link de acompanhamento não vale para a sala {code}. Peça o link de novo a quem apresenta.</p>
+      </CenterMessage>
+    );
+  if (room.status === "not_found") return <CenterMessage title="Sala não encontrada">A sala {code} não existe ou expirou.</CenterMessage>;
+  if (!v) return <CenterMessage title="Conectando…">{<ConnectionBadge status={room.status} />}</CenterMessage>;
+
+  const remaining = SCENARIOS.map((_, i) => i).filter((i) => !v.completed.includes(i) && i !== v.scenario);
+  const last = remaining.length === 0;
+  const ph = v.phase;
+  const stg = stageInfo(ph, v.sim.manualPause, last);
+  const online = v.teams.filter((t) => t.online).length;
+
+  return (
+    <div className="mx-auto flex min-h-[100dvh] max-w-[480px] flex-col bg-bg text-ink">
+      <header className="flex h-[56px] shrink-0 items-center gap-2.5 border-b border-line-2 px-[18px]">
+        <Logo size={26} />
+        <span className="disp text-base font-bold">Acompanhar</span>
+        <span className="rounded-md bg-[#172554] px-2 py-0.5 text-[11px] font-bold tracking-[.06em] text-[#BFDBFE]">SOMENTE LEITURA</span>
+        <div className="grow" />
+        <ConnectionBadge status={room.status} latency={room.latency} />
+      </header>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line-2 bg-panel px-[18px] py-2.5 text-[13px]">
+        <span className="min-w-0 truncate font-semibold">
+          {ph === "LOBBY" ? "Sala de espera" : ph === "SESSION_COMPLETED" ? "Encerramento" : `${v.scenario + 1}/5 · ${getScenario(v.scenario).short}`}
+        </span>
+        <span className="shrink-0 whitespace-nowrap text-muted">
+          <span className="mono text-ink">{code}</span> · {online} {online === 1 ? "equipe" : "equipes"}
+        </span>
+      </div>
+
+      <main className="box-border flex grow flex-col gap-3.5 px-[18px] pt-4 pb-[max(18px,env(safe-area-inset-bottom))]">
+        <div className="flex flex-col gap-1.5 rounded-xl border border-line bg-panel px-4 py-3">
+          <span className="text-[11px] font-bold uppercase tracking-[.08em]" style={{ color: stg.color }}>
+            ● {stg.label}
+          </span>
+          <span className="text-[15px] leading-snug text-ink-2" aria-live="polite">
+            {ph === "LOBBY" ? "Aguardando quem apresenta iniciar." : `Próximo passo de quem apresenta: ${nextHint(ph, v.sim.manualPause, last)}`}
+          </span>
+          <span className="text-xs text-muted">Telão: {stg.screenTitle}</span>
+        </div>
+
+        {ph !== "LOBBY" && ph !== "SESSION_COMPLETED" && (
+          <section aria-label="Resumo da situação" className="flex flex-col gap-1.5 rounded-xl border border-line bg-panel px-4 py-3">
+            <span className="text-[11px] font-bold uppercase tracking-[.08em] text-[#93C5FD]">Resumo da situação</span>
+            <p className="m-0 text-[15px] leading-snug">{getScenario(v.scenario).summary}</p>
+          </section>
+        )}
+
+        {ph === "VOTING_OPEN" && (
+          <div className="flex items-center justify-between rounded-xl border border-info bg-[#172554] px-4 py-3">
+            <span className="text-sm text-[#BFDBFE]">Equipes que já votaram</span>
+            <span className="mono text-2xl font-bold">
+              {v.votedCount}/{v.teams.length}
+            </span>
+          </div>
+        )}
+
+        <SpeakerNotes v={v} />
+
+        {ph === "SESSION_COMPLETED" && <p className="m-0 text-center text-sm text-muted">O telão mostra o ranking final.</p>}
+      </main>
+    </div>
   );
 }

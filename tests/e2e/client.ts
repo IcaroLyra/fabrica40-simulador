@@ -17,7 +17,7 @@ export class Client {
 
   constructor(
     readonly code: string,
-    readonly role: "presenter" | "screen" | "team",
+    readonly role: "presenter" | "screen" | "team" | "follow",
     public token?: string,
   ) {}
 

@@ -8,9 +8,9 @@
  * então continua visível mesmo com a fábrica pausada no limite crítico.
  * Clicar em um equipamento abre um painel de leitura — nunca altera a simulação.
  */
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { baseSev, metrics as computeMetrics, sevAt, type DecisionCtx } from "../../shared/engine";
-import { getScenario, isRecommended, optionKey } from "../../shared/scenarios";
+import { getOption, getScenario, isRecommended, optionKey } from "../../shared/scenarios";
 import type { MachineId, MachineStatus, Metrics } from "../../shared/types";
 import { fmt } from "../lib/format";
 
@@ -499,11 +499,13 @@ function FactorySceneImpl(props: FactoryProps) {
   layers.push(sec);
 
   // ---------- ameaças externas (cenário 5) ----------
+  const attackPaths: [Pt, Pt][] = [];
   if (scn === 4 && !pronta) {
     const th = mk("ameacas", false);
     const nThreat = rec ? 2 : (sev > 0.12 ? 1 : 0) + (sev > 0.5 ? 1 : 0) + (sev > 0.85 ? 1 : 0) + (dec && rt > 15 ? 1 : 0);
     ([[20.4, 9.0], [20.4, 10.4], [19.6, 11.3], [18.4, 11.4]] as Pt[]).slice(0, nThreat).forEach((q) => {
       const blocked = rec;
+      if (!blocked) attackPaths.push([P(q[0], q[1], 0.02), P(12.0, 9.25, 0.02)]);
       th.lines.push(L(P(q[0], q[1], 0.02), P(12.0, 9.25, 0.02), blocked ? "#64748B" : "#EF4444", 1.6, { dash: "4 5", off: blocked ? 0 : off, op: 0.85 }));
       const c0 = P(q[0], q[1], 0.25);
       th.dots.push(D(c0, 9, "#1A1420", { s: blocked ? "#64748B" : "#EF4444", sw: 2 }));
@@ -583,6 +585,34 @@ function FactorySceneImpl(props: FactoryProps) {
   }
   // mantém a etiqueta selecionada/alvo por cima
   const tagsOrdered = [...tags].sort((a, b) => (a.id === target ? 1 : 0) - (b.id === target ? 1 : 0));
+
+  // ---------- efeitos de cada problema (CSS: continuam visíveis com a fábrica pausada) ----------
+  /** Fumaça saindo da CNC-01 superaquecida (cenário 1). */
+  const smoke: { x: number; y: number; r: number; op: number; delay: number }[] = [];
+  if (scn === 0 && !pronta && m.temp > 80 && !(rec && rt >= 14)) {
+    const k2 = Math.min(1, (m.temp - 80) / 18);
+    const top = P(5.0, 3.1, 2.15);
+    for (let i = 0; i < 4; i++) smoke.push({ x: top[0] - 8 + i * 6, y: top[1], r: 6 + i, op: 0.25 + 0.45 * k2, delay: -i * 0.6 });
+  }
+  /** Peças reprovadas desviadas da esteira para o descarte (cenário 3). */
+  const travelers: { x: number; y: number; dx: number; dy: number; c: string; size: number; dur: number; delay: number }[] = [];
+  if (scn === 2 && !pronta && run && sev > 0.3) {
+    const a = P(14.9, 5.5, 0.9);
+    const b = P(15.07, 7.15, 0.75);
+    const n = sev > 0.7 ? 3 : 2;
+    for (let i = 0; i < n; i++) travelers.push({ x: a[0], y: a[1], dx: b[0] - a[0], dy: b[1] - a[1], c: "#EF4444", size: 9, dur: 1.6, delay: -i * (1.6 / n) });
+  }
+  /** Pacotes de ataque correndo pela rede até o servidor (cenário 5). */
+  if (scn === 4 && !pronta && run) {
+    attackPaths.forEach(([a, b], j) => {
+      for (let i = 0; i < 2; i++) travelers.push({ x: a[0], y: a[1], dx: b[0] - a[0], dy: b[1] - a[1], c: "#F87171", size: 7, dur: 2.2, delay: -(i * 1.1 + j * 0.37) });
+    });
+  }
+
+  // ---------- reação à decisão aplicada (primeiros instantes da recuperação) ----------
+  const tgtTag = tags.find((tg) => tg.id === target);
+  const outcome = ctx.decision ? getOption(scn, ctx.decision).status.tone : null;
+  const reaction = !pronta && ctx.decision && rt > 0 && rt < 14 && tgtTag && tgtTag.op === 1 ? { x: tgtTag.ax, y: tgtTag.ay, tone: outcome } : null;
 
   // ---------- painel de detalhes (somente leitura) ----------
   const INFO: Record<MachineId, { name: string; func: string; tech: string; key: keyof Metrics; kl: string; rows: [string, string][] }> = {
@@ -782,6 +812,67 @@ function FactorySceneImpl(props: FactoryProps) {
             .map((tg) => (
               <circle key={`ring-${tg.id}`} className="alarm-ring" cx={tg.ax} cy={tg.ay} r={26 * k} fill="none" stroke={tg.color} strokeWidth={3} />
             ))}
+        </g>
+        <g aria-hidden="true">
+          {smoke.map((sm, i) => (
+            <circle key={`fumaca${i}`} className="fx-smoke" cx={sm.x} cy={sm.y} r={sm.r} fill="#94A3B8" style={{ opacity: sm.op, animationDelay: `${sm.delay}s` }} />
+          ))}
+          {travelers.map((tv, i) => (
+            <rect
+              key={`pacote${i}`}
+              className="fx-travel"
+              x={tv.x - tv.size / 2}
+              y={tv.y - tv.size / 2}
+              width={tv.size}
+              height={tv.size}
+              rx={2}
+              fill={tv.c}
+              style={{ "--dx": `${tv.dx.toFixed(1)}px`, "--dy": `${tv.dy.toFixed(1)}px`, animationDuration: `${tv.dur}s`, animationDelay: `${tv.delay}s` } as CSSProperties}
+            />
+          ))}
+          {reaction && reaction.tone === "crit" && (
+            <g key={`falha-${ctx.decision}`} className="fx-spark">
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+                const ang = (i / 8) * TAU;
+                const r0 = 10 * k,
+                  r1 = 26 * k;
+                return (
+                  <line
+                    key={i}
+                    x1={reaction.x + Math.cos(ang) * r0}
+                    y1={reaction.y + 18 * k + Math.sin(ang) * r0}
+                    x2={reaction.x + Math.cos(ang) * r1}
+                    y2={reaction.y + 18 * k + Math.sin(ang) * r1}
+                    stroke={i % 2 ? "#FBBF24" : "#EF4444"}
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                  />
+                );
+              })}
+            </g>
+          )}
+          {reaction && reaction.tone !== "crit" && (
+            <g key={`melhora-${ctx.decision}`}>
+              {[0, 0.7].map((d) => (
+                <circle
+                  key={d}
+                  className="fx-ring"
+                  cx={reaction.x}
+                  cy={reaction.y + 18 * k}
+                  r={22 * k}
+                  fill="none"
+                  stroke={reaction.tone === "ok" ? "#4ADE80" : "#FBBF24"}
+                  strokeWidth={3.5}
+                  style={{ animationDelay: `${d}s` }}
+                />
+              ))}
+              {reaction.tone === "ok" && (
+                <text className="fx-pop" x={reaction.x} y={reaction.y + 26 * k} textAnchor="middle" fill="#4ADE80" fontSize={26 * k} fontWeight={800} fontFamily="Inter, sans-serif">
+                  ✓
+                </text>
+              )}
+            </g>
+          )}
         </g>
         <g aria-hidden="true">
           {tagsOrdered.map((tg) => {

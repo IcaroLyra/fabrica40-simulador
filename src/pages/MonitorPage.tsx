@@ -235,7 +235,9 @@ function Monitor({ v, offset, status }: { v: PublicView; offset: number; status:
               <span>○ Manutenção / desligado</span>
             </div>
           </div>
-          <div className="relative min-h-0 grow">
+          <div className="relative min-h-[360px] grow">
+            {/* posição absoluta: a cena ocupa toda a área mesmo quando a altura do pai vem só do flex (telas estreitas) */}
+            <div className="absolute inset-0">
             <FactoryScene
               scenario={v.scenario}
               sev={snap.sev}
@@ -252,6 +254,7 @@ function Monitor({ v, offset, status }: { v: PublicView; offset: number; status:
               showFrozen
               panelSide={side === "left" ? "right" : "left"}
             />
+            </div>
             {(ph === "WARNING" || (ph === "RUNNING" && beyondWarn)) && !v.sim.manualPause && (
               <div role="status" className="enter absolute top-3.5 box-border flex w-[min(440px,90%)] items-start gap-3 rounded-xl border-[1.5px] border-warn bg-[#1C1608] px-4 py-3" style={ovPos}>
                 <svg width="22" height="20" viewBox="0 0 11 10" aria-hidden="true" className="mt-0.5 shrink-0">

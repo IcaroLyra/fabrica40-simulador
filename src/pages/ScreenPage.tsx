@@ -15,7 +15,7 @@ import { aggregate, metricLevel } from "../lib/aggregate";
 import { useLiveRoom, useMirrorRoom } from "../lib/controller";
 import type { ConnStatus } from "../lib/connection";
 import { fmt, METRIC_META, metricText, RISK_COLOR, TONE } from "../lib/format";
-import { statusChip } from "../lib/phases";
+import { screenVotingFooter, statusChip } from "../lib/phases";
 import { decisionsPlan, finalPlan, podiumSlot, scoreboardPlan, scoreboardSlot, useElapsed } from "../lib/reveal";
 import { displayHost, getPublicOrigin, joinUrl as buildJoinUrl } from "../lib/publicUrl";
 import { snapshot, useNow, type SimSnapshot } from "../lib/sim";
@@ -48,7 +48,8 @@ interface JoinInfo {
   loopback: boolean;
 }
 
-function Screen({ v, offset, status, join }: { v: PublicView; offset: number; status: ConnStatus; join: JoinInfo | null }) {
+/** Exportado também para os testes de renderização do telão (tests/unit/screen-voting.test.ts). */
+export function Screen({ v, offset, status, join }: { v: PublicView; offset: number; status: ConnStatus; join: JoinInfo | null }) {
   const animated = v.sim.startedAt != null || v.phase === "VOTING_OPEN";
   const now = useNow(offset, animated, v.sim.startedAt != null ? 8 : 2);
   const snap = snapshot(v, now);
@@ -416,7 +417,9 @@ function VotingScreen({ v, snap, now }: { v: PublicView; snap: SimSnapshot; now:
               {t.voted ? "✓" : "…"} {t.name}
             </span>
           ))}
-          <span className="ml-auto self-center text-[19px] text-muted">A fábrica segue congelada · votos ocultos até o encerramento</span>
+          <span data-testid="voting-footer" className="ml-auto self-center text-[19px] text-muted">
+            A fábrica segue congelada · {screenVotingFooter(v.phase)}
+          </span>
         </div>
       </div>
       <aside className={`flex w-[520px] shrink-0 flex-col gap-3 ${side === "left" ? "order-first" : ""}`}>

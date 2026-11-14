@@ -91,6 +91,23 @@ export function statusChip(phase: Phase, manualPause: boolean, snap: SimSnapshot
 }
 
 /**
+ * Rodapé da votação no telão (FINAL-001). As escolhas individuais só aparecem no
+ * telão depois do comando explícito "Revelar decisões" (fase RESULTS); encerrar a
+ * votação NÃO revela nada. A partir de RESULTS o telão mostra as decisões em outra
+ * tela, então não há rodapé de votação (null) — evita mensagens contraditórias.
+ */
+export const SCREEN_VOTING_FOOTER = {
+  open: "Os votos ficam ocultos até a revelação.",
+  closed: "Votação encerrada. Aguardando o apresentador revelar as decisões.",
+} as const;
+
+export function screenVotingFooter(phase: Phase): string | null {
+  if (phase === "VOTING_OPEN") return SCREEN_VOTING_FOOTER.open;
+  if (phase === "VOTING_CLOSED") return SCREEN_VOTING_FOOTER.closed;
+  return null;
+}
+
+/**
  * Estados exibidos no celular das equipes (BUG-003). A votação NUNCA abre sozinha:
  * a fábrica pausa automaticamente no limite crítico, o apresentador explica e só
  * então libera a votação.

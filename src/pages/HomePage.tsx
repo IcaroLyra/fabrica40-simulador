@@ -26,6 +26,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router";
+import { BUILD, buildLabel } from "../../shared/build";
 import { HOME_TECHS } from "../../shared/scenarios";
 import { Logo } from "../components/ui";
 
@@ -227,7 +228,12 @@ export function HomePage() {
         </section>
 
         <footer className="flex flex-wrap justify-between gap-3 border-t border-line-2 pb-10 pt-6 text-[13px] text-muted">
-          <span>Fábrica 4.0 · Simulador industrial interativo · Grupo 2</span>
+          <span>
+            Fábrica 4.0 · Simulador industrial interativo · Grupo 2 ·{" "}
+            <span className="mono" data-testid="build-version" title={BUILD.builtAt ? `Build ${BUILD.builtAt}` : undefined}>
+              {buildLabel()}
+            </span>
+          </span>
           <span className="inline-flex items-center gap-1.5 text-[#FCD34D]">
             <Info size={15} {...ICON} />
             Todos os números, limites e resultados são fictícios, para fins educacionais.</span>

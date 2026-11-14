@@ -126,8 +126,9 @@ pontuação, ranking com empate, votos inválidos/duplicados/atrasados, sigilo d
 reconexão controlada e uma apresentação completa de 5 rodadas. Regressões da auditoria:
 origem pública e decodificação real do QR Code (`public-url`), identidade da equipe por aba
 (`team-identity`), mensagens de espera (`team-messages`), revelação do ranking sem valores intermediários
-(`ranking-reveal`), regra da fábrica principal e temas da atividade (`collective-rule`) e identificador de
-mensagens fora de contexto seguro (`insecure-context`).
+(`ranking-reveal`), regra da fábrica principal e temas da atividade (`collective-rule`), identificador de
+mensagens fora de contexto seguro (`insecure-context`), rodapé da votação no telão renderizado por fase
+sem expor escolhas antes da revelação (`screen-voting`, FINAL-001) e identificação da versão (`build-info`).
 
 ```bash
 # em um terminal
@@ -149,6 +150,14 @@ Para rodar contra outro ambiente de teste: `E2E_BASE_URL=https://seu-ambiente-de
 npm run typecheck   # TypeScript estrito
 npm run build       # build de produção
 ```
+
+**CI (GitHub Actions, `.github/workflows/ci.yml`):** em todo pull request e push no `main` roda
+TypeScript, testes unitários, build (conferindo o commit embutido) e os testes de ponta a ponta contra o
+servidor local. O workflow só verifica; a implantação continua pela integração Git da Cloudflare.
+
+**Versão publicada:** rodapé da página inicial (`v1.0.0 · <commit>`) e `GET /api/version`
+(`{"version","commit","builtAt"}`), com o SHA curto de `WORKERS_CI_COMMIT_SHA` (Cloudflare Workers
+Builds), `GITHUB_SHA` ou do `git` local.
 
 ## Modo ensaio
 

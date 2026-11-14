@@ -1,0 +1,65 @@
+# Verificações automáticas. Não publica nada: a implantação continua a cargo do
+# Cloudflare Workers Builds (integração Git), separada deste workflow.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: TypeScript, testes unitários e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Testes unitários
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Versão embutida no build (Worker e frontend)
+        run: |
+          grep -qF "${GITHUB_SHA::7}" dist/fabrica40_simulador/index.js
+          grep -rqF "${GITHUB_SHA::7}" dist/client/assets
+
+  e2e:
+    name: Testes de ponta a ponta (servidor local)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Sobe o servidor local (Vite + workerd)
+        run: |
+          nohup npm run dev -- --port 5173 --strictPort > dev.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:5173/api/health && exit 0
+            sleep 2
+          done
+          cat dev.log
+          exit 1
+      - name: Testes e2e
+        run: npm run test:e2e
+      - name: Log do servidor
+        if: failure()
+        run: cat dev.log

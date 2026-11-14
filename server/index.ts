@@ -2,6 +2,7 @@
  * Worker principal: API HTTP mínima + roteamento WebSocket para o Durable Object da sala.
  * Os arquivos estáticos (React) são servidos pelo Workers Static Assets.
  */
+import { BUILD } from "../shared/build";
 import { normalizeRoomCode, ROOM_CODE_RE } from "../shared/protocol";
 import { randomRoomCode, randomToken, sha256 } from "./crypto";
 import { isAllowedOrigin } from "./origin";
@@ -46,6 +47,8 @@ export default {
     if (parts[0] !== "api") return new Response("Não encontrado", { status: 404 });
 
     if (parts[1] === "health") return json({ ok: true });
+    // Versão implantada (pública, sem segredos): confere qual commit está no ar.
+    if (parts[1] === "version" && parts.length === 2) return json(BUILD);
 
     if (parts[1] === "rooms" && parts.length === 2 && request.method === "POST") {
       // Proteção básica: só aceita chamadas da própria origem.

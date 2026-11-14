@@ -116,7 +116,7 @@ export interface ScenarioDef {
   };
   understand: string;
   tech: TechDef[];
-  options: [OptionDef, OptionDef, OptionDef];
+  options: [OptionDef, OptionDef, OptionDef, OptionDef];
   recommended: Letter;
   recJust: string;
   script: {

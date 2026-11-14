@@ -6,11 +6,12 @@
  * no fragmento da URL (`#t=...`). O fragmento nunca é enviado ao servidor; ao abrir,
  * a credencial é guardada neste navegador e removida da barra de endereço.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { Command } from "../../shared/room";
-import { getScenario, SCENARIOS } from "../../shared/scenarios";
+import { getScenario, SCENARIOS, type ScenarioDef } from "../../shared/scenarios";
 import type { Phase } from "../../shared/types";
+import type { PresenterView } from "../../shared/views";
 import { CenterMessage, ConnectionBadge, Logo, Toast } from "../components/ui";
 import { useLivePresenter } from "../lib/controller";
 import { nextHint, stageInfo } from "../lib/phases";
@@ -110,6 +111,13 @@ function Remote({ code }: { code: string }) {
           <span className="text-xs text-muted">Telão: {stg.screenTitle}</span>
         </div>
 
+        {ph !== "LOBBY" && ph !== "SESSION_COMPLETED" && (
+          <section aria-label="Resumo da situação" className="flex flex-col gap-1.5 rounded-xl border border-line bg-panel px-4 py-3">
+            <span className="text-[11px] font-bold uppercase tracking-[.08em] text-[#93C5FD]">Resumo da situação</span>
+            <p className="m-0 text-[15px] leading-snug">{getScenario(v.scenario).summary}</p>
+          </section>
+        )}
+
         {ph === "VOTING_OPEN" && (
           <div className="flex items-center justify-between rounded-xl border border-info bg-[#172554] px-4 py-3">
             <span className="text-sm text-[#BFDBFE]">Equipes que já votaram</span>
@@ -150,6 +158,8 @@ function Remote({ code }: { code: string }) {
           })}
         </div>
 
+        <SpeakerNotes v={v} />
+
         {ph === "SESSION_COMPLETED" && <p className="m-0 text-center text-sm text-muted">O telão mostra o ranking final. Reinicie a experiência pela Central.</p>}
 
         <div className="mt-auto pt-2 text-center">
@@ -160,5 +170,101 @@ function Remote({ code }: { code: string }) {
       </main>
       <Toast message={toast ?? ctrl.error} onClose={() => setToast(null)} />
     </div>
+  );
+}
+
+/** Bloco de apoio com título e conteúdo. */
+function Note({ title, color = "#93C5FD", children }: { title: string; color?: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[11px] font-bold uppercase tracking-[.08em]" style={{ color }}>
+        {title}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function List({ items }: { items: string[] }) {
+  return (
+    <ul className="m-0 flex flex-col gap-1.5 pl-5 text-[15px] leading-snug">
+      {items.map((x) => (
+        <li key={x}>{x}</li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Frases de apoio para quem apresenta, conforme a etapa: o que falar, o que perguntar
+ * à turma e o que destacar. Vêm do roteiro de cada simulação (privado: nunca vai ao telão).
+ */
+function SpeakerNotes({ v }: { v: PresenterView }) {
+  const ph = v.phase;
+  if (ph === "LOBBY" || ph === "SESSION_COMPLETED") return null;
+  const sc: ScenarioDef = getScenario(v.scenario);
+  const rec = sc.options.find((o) => o.letter === sc.recommended)!;
+  let body: ReactNode;
+  if (ph === "READY" || ph === "RUNNING" || ph === "WARNING") {
+    body = (
+      <>
+        <Note title="Objetivo desta simulação">
+          <p className="m-0 text-[15px] leading-snug">{sc.objective}</p>
+        </Note>
+        <Note title="Enquanto a fábrica roda" color="#FCD34D">
+          <p className="m-0 text-[15px] leading-snug">
+            Peça à turma para observar os indicadores no telão: {sc.focus.short.toLowerCase()} e o equipamento {sc.equip}. O problema surge sozinho e a simulação pausa no limite crítico.
+          </p>
+        </Note>
+      </>
+    );
+  } else if (ph === "CRITICAL_PAUSED" || ph === "VOTING_OPEN") {
+    body = (
+      <>
+        <Note title="Fala sugerida">
+          <p className="m-0 text-[15px] italic leading-snug">{sc.script.intro}</p>
+        </Note>
+        <Note title="Perguntas para a turma" color="#FCD34D">
+          <List items={sc.script.questions} />
+        </Note>
+        {ph === "VOTING_OPEN" && (
+          <Note title="Enquanto votam" color="#C4B5FD">
+            <p className="m-0 text-[15px] leading-snug">Lembre que todas as alternativas parecem razoáveis: peça para cada equipe justificar a escolha com os dados do telão.</p>
+          </Note>
+        )}
+      </>
+    );
+  } else if (ph === "VOTING_CLOSED" || ph === "RESULTS" || ph === "CONSEQUENCES") {
+    body = (
+      <>
+        <Note title="Como apresentar o resultado">
+          <p className="m-0 text-[15px] leading-snug">{sc.script.resultHow}</p>
+        </Note>
+        <Note title={`Resposta recomendada · ${rec.letter}`} color="#4ADE80">
+          <p className="m-0 text-[15px] font-semibold leading-snug">{rec.text}</p>
+          <p className="m-0 text-[15px] leading-snug text-ink-2">{sc.recJust}</p>
+        </Note>
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <Note title="Pontos para destacar" color="#4ADE80">
+          <List items={sc.script.highlights} />
+        </Note>
+        <Note title="Tecnologias">
+          <p className="m-0 text-[15px] leading-snug">{sc.script.techExplain}</p>
+        </Note>
+        <Note title="Para fechar a rodada" color="#FCD34D">
+          <p className="m-0 text-[15px] italic leading-snug">“{sc.lesson}”</p>
+        </Note>
+      </>
+    );
+  }
+  return (
+    <section aria-label="Frases de apoio" className="flex flex-col gap-3.5 rounded-xl border border-[#1E40AF] bg-[rgba(59,130,246,.08)] px-4 py-3.5">
+      <span className="text-xs font-bold tracking-[.08em] text-[#93C5FD]">APOIO PARA APRESENTAR · só neste celular</span>
+      {body}
+    </section>
   );
 }

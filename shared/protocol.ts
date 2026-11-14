@@ -8,7 +8,7 @@ import type { AnyView } from "./views";
 import { PROTOCOL_VERSION } from "./codes";
 export { PROTOCOL_VERSION, ROOM_CODE_RE, normalizeRoomCode } from "./codes";
 
-const letter = z.enum(["A", "B", "C"]);
+const letter = z.enum(["A", "B", "C", "D"]);
 const msgId = z.string().min(1).max(64);
 
 export const commandSchema = z.discriminatedUnion("type", [

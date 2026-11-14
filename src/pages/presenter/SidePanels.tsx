@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { clockLabel, CRIT_T, metrics, metricsAtPause } from "../../../shared/engine";
 import { getScenario } from "../../../shared/scenarios";
-import type { Letter, MetricKey } from "../../../shared/types";
+import { LETTERS } from "../../../shared/types";
+import type { MetricKey } from "../../../shared/types";
 import type { PresenterView } from "../../../shared/views";
 import { FactoryScene } from "../../components/FactoryScene";
 import type { PresenterController } from "../../lib/controller";
@@ -57,7 +58,7 @@ export function TeamsPanel({ ctrl, v, run }: { ctrl: PresenterController; v: Pre
               </div>
               {rehearsal && ph === "VOTING_OPEN" && !t.voted && (
                 <div className="flex gap-1.5" role="group" aria-label={`Registrar voto simulado de ${t.name}`}>
-                  {(["A", "B", "C"] as Letter[]).map((l) => (
+                  {LETTERS.map((l) => (
                     <button
                       key={l}
                       onClick={() => run({ type: "fakeVote", teamId: t.id, letter: l })}

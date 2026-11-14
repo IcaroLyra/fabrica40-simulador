@@ -44,7 +44,7 @@ export function nextHint(phase: Phase, manualPause: boolean, last: boolean): str
     READY: "Iniciar simulação — a fábrica começa normal e o problema surge sozinho",
     RUNNING: "Aguarde: a simulação pausa automaticamente no limite crítico",
     WARNING: "Comente o alerta preventivo; a pausa automática vem a seguir",
-    CRITICAL_PAUSED: "Explique o alerta (aba Roteiro) e depois clique em Abrir votação",
+    CRITICAL_PAUSED: "Explique o alerta com a fala do roteiro e depois abra a votação",
     VOTING_OPEN: "Aguarde os votos e clique em Encerrar votação",
     VOTING_CLOSED: "Revelar decisões — o telão mostra o voto de cada equipe",
     RESULTS: "Mostrar consequências — cada fábrica reage à decisão",

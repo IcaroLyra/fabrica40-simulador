@@ -144,6 +144,38 @@
     "options": [
       {
         "letter": "A",
+        "key": "reduzir-velocidade",
+        "text": "Reduzir a velocidade e manter a produção ligada",
+        "consequence": "A temperatura estabiliza abaixo do limite crítico, mas ainda acima do ideal. A causa continua, a produção cai e o problema pode voltar.",
+        "pros": [
+          "Mantém a linha funcionando",
+          "Ganha tempo para planejar"
+        ],
+        "cons": [
+          "Não resolve a causa",
+          "Produtividade menor por tempo indeterminado"
+        ],
+        "risk": "médio",
+        "parts": {
+          "produtividade": 15,
+          "custo": 18,
+          "qualidade": 16,
+          "seguranca": 15
+        },
+        "sevEnd": 0.6,
+        "status": {
+          "label": "Melhora parcial",
+          "tone": "warn",
+          "icon": "◆"
+        },
+        "fx": "A temperatura estabilizou acima do ideal. A causa continua e o problema pode voltar.",
+        "why": "Ganha tempo, mas a causa continua: a temperatura fica acima do ideal e o problema volta.",
+        "costK": 9,
+        "downtime": "sem parada, ritmo menor",
+        "effAfter": 80
+      },
+      {
+        "letter": "B",
         "key": "continuar",
         "text": "Seguir operando normalmente até o fim do turno",
         "consequence": "A temperatura passa de 115 °C, o eixo-árvore trava e a máquina para sem aviso. Reparo de vários dias.",
@@ -175,7 +207,39 @@
         "effAfter": 48
       },
       {
-        "letter": "B",
+        "letter": "C",
+        "key": "manutencao-depois",
+        "text": "Chamar a manutenção e produzir até ela chegar",
+        "consequence": "A equipe chega em cerca de 30 min, mas nesse tempo a temperatura passa de 105 °C e o rolamento sofre desgaste. O reparo fica maior do que o de uma parada imediata.",
+        "pros": [
+          "Mantém a produção por mais alguns minutos",
+          "A manutenção é acionada"
+        ],
+        "cons": [
+          "Máquina operando acima do limite",
+          "Reparo maior e mais caro"
+        ],
+        "risk": "médio",
+        "parts": {
+          "produtividade": 17,
+          "custo": 12,
+          "qualidade": 14,
+          "seguranca": 12
+        },
+        "sevEnd": 0.5,
+        "status": {
+          "label": "Melhora parcial",
+          "tone": "warn",
+          "icon": "◆"
+        },
+        "fx": "A manutenção chegou, mas o rolamento já sofreu desgaste: o reparo ficou maior.",
+        "why": "Adiar a parada mantém a máquina acima do limite: quando a equipe chega, o desgaste já cresceu.",
+        "costK": 18,
+        "downtime": "2 h (reparo maior)",
+        "effAfter": 86
+      },
+      {
+        "letter": "D",
         "key": "manutencao",
         "text": "Parar a máquina para uma manutenção planejada",
         "consequence": "Parada planejada de cerca de 40 min: filtro limpo, fluido reposto e rolamento verificado. A temperatura volta à faixa normal.",
@@ -206,41 +270,9 @@
         "costK": 4,
         "downtime": "40 min (planejada)",
         "effAfter": 93
-      },
-      {
-        "letter": "C",
-        "key": "reduzir-velocidade",
-        "text": "Reduzir a velocidade e manter a produção ligada",
-        "consequence": "A temperatura estabiliza abaixo do limite crítico, mas ainda acima do ideal. A causa continua, a produção cai e o problema pode voltar.",
-        "pros": [
-          "Mantém a linha funcionando",
-          "Ganha tempo para planejar"
-        ],
-        "cons": [
-          "Não resolve a causa",
-          "Produtividade menor por tempo indeterminado"
-        ],
-        "risk": "médio",
-        "parts": {
-          "produtividade": 15,
-          "custo": 18,
-          "qualidade": 16,
-          "seguranca": 15
-        },
-        "sevEnd": 0.6,
-        "status": {
-          "label": "Melhora parcial",
-          "tone": "warn",
-          "icon": "◆"
-        },
-        "fx": "A temperatura estabilizou acima do ideal. A causa continua e o problema pode voltar.",
-        "why": "Ganha tempo, mas a causa continua: a temperatura fica acima do ideal e o problema volta.",
-        "costK": 9,
-        "downtime": "sem parada, ritmo menor",
-        "effAfter": 80
       }
     ],
-    "recommended": "B",
+    "recommended": "D",
     "recJust": "Os dados mostram tendência contínua de alta, acompanhada de vibração: a hipótese mais provável é uma causa física, que não costuma desaparecer sozinha — e a parada planejada também serve para confirmá-la. Uma parada curta e planejada custa muito menos que uma quebra — esse é o princípio da manutenção preditiva.",
     "script": {
       "intro": "“Pessoal, olhem a CNC-01. Há poucos minutos ela estava a 58 graus. Agora passou de 95, o limite definido para esta simulação. Ninguém precisou encostar na máquina para perceber: os sensores avisaram.”",
@@ -255,7 +287,7 @@
         "Uma boa decisão equilibra produção, custo e segurança"
       ],
       "techExplain": "Apresente a IoT como os “sentidos” da fábrica, a nuvem como a “memória” que guarda e compartilha os dados e o Big Data como o “raciocínio” que encontra padrões.",
-      "resultHow": "Revele os votos, mostre as consequências de cada equipe e compare o gráfico de temperatura. Destaque que a opção A mantém a produção só por alguns minutos.",
+      "resultHow": "Revele os votos, mostre as consequências de cada equipe e compare o gráfico de temperatura. Destaque que seguir operando mantém a produção só por alguns minutos e que chamar a manutenção sem parar ainda deixa a máquina acima do limite.",
       "summary": "Com sensores conectados e análise de dados, a fábrica percebe falhas antes que aconteçam e escolhe parar de forma planejada: mais barato e mais seguro."
     },
     "final": "A parada planejada foi a melhor decisão: 40 minutos de manutenção custam pouco perto de uma quebra do eixo-árvore, que pararia a célula por dias.",
@@ -447,38 +479,6 @@
       },
       {
         "letter": "B",
-        "key": "esperar-entrega",
-        "text": "Manter a programação e esperar a entrega chegar",
-        "consequence": "As CNCs param por falta de material. Os pedidos atrasam ainda mais e o cliente aplica multa.",
-        "pros": [
-          "Nenhum esforço imediato"
-        ],
-        "cons": [
-          "Linha parada",
-          "Multas e atrasos",
-          "Clientes insatisfeitos"
-        ],
-        "risk": "alto",
-        "parts": {
-          "produtividade": 0,
-          "custo": 2,
-          "qualidade": 16,
-          "seguranca": 4
-        },
-        "sevEnd": 1.3,
-        "status": {
-          "label": "Fábrica agravada",
-          "tone": "crit",
-          "icon": "▼"
-        },
-        "fx": "A linha parou por falta de material e os atrasos aumentaram.",
-        "why": "A entrega não chega a tempo: sem replanejar, as CNCs param e os pedidos atrasam ainda mais.",
-        "costK": 40,
-        "downtime": "linha parada até a entrega",
-        "effAfter": 52
-      },
-      {
-        "letter": "C",
         "key": "integrar",
         "text": "Integrar estoque, compras e produção e replanejar",
         "consequence": "Produção resequenciada priorizando pedidos urgentes, compra programada com fornecedor parceiro e estoque estabilizado perto da metade da capacidade.",
@@ -509,9 +509,74 @@
         "costK": 6,
         "downtime": "sem parada",
         "effAfter": 90
+      },
+      {
+        "letter": "C",
+        "key": "estoque-seguranca",
+        "text": "Usar o estoque de segurança e repor no fim do mês",
+        "consequence": "A linha segue por alguns dias, mas o estoque de segurança zera e a falta volta antes da reposição. A falha de comunicação entre os setores continua.",
+        "pros": [
+          "Nenhuma parada imediata",
+          "Sem compra cara"
+        ],
+        "cons": [
+          "O estoque de segurança acaba",
+          "A falta volta",
+          "A causa continua"
+        ],
+        "risk": "médio",
+        "parts": {
+          "produtividade": 16,
+          "custo": 14,
+          "qualidade": 14,
+          "seguranca": 10
+        },
+        "sevEnd": 0.7,
+        "status": {
+          "label": "Melhora parcial",
+          "tone": "warn",
+          "icon": "◆"
+        },
+        "fx": "A produção seguiu por alguns dias, mas o estoque zerou e a falta voltou.",
+        "why": "Só adia a falta: sem integrar vendas, compras e produção, o estoque volta a acabar.",
+        "costK": 15,
+        "downtime": "parada curta no fim do mês",
+        "effAfter": 80
+      },
+      {
+        "letter": "D",
+        "key": "esperar-entrega",
+        "text": "Manter a programação e esperar a entrega chegar",
+        "consequence": "As CNCs param por falta de material. Os pedidos atrasam ainda mais e o cliente aplica multa.",
+        "pros": [
+          "Nenhum esforço imediato"
+        ],
+        "cons": [
+          "Linha parada",
+          "Multas e atrasos",
+          "Clientes insatisfeitos"
+        ],
+        "risk": "alto",
+        "parts": {
+          "produtividade": 0,
+          "custo": 2,
+          "qualidade": 16,
+          "seguranca": 4
+        },
+        "sevEnd": 1.3,
+        "status": {
+          "label": "Fábrica agravada",
+          "tone": "crit",
+          "icon": "▼"
+        },
+        "fx": "A linha parou por falta de material e os atrasos aumentaram.",
+        "why": "A entrega não chega a tempo: sem replanejar, as CNCs param e os pedidos atrasam ainda mais.",
+        "costK": 40,
+        "downtime": "linha parada até a entrega",
+        "effAfter": 52
       }
     ],
-    "recommended": "C",
+    "recommended": "B",
     "recJust": "A falta foi causada por falta de informação, não de dinheiro. Integrar os setores resolve agora e evita que o problema se repita.",
     "script": {
       "intro": "“A fábrica não quebrou nenhuma máquina, mas está desacelerando. Vejam a esteira: há espaços vazios. O estoque caiu abaixo do mínimo de segurança e os pedidos estão se acumulando.”",
@@ -684,38 +749,6 @@
     "options": [
       {
         "letter": "A",
-        "key": "corrigir-processo",
-        "text": "Inspecionar a ferramenta e corrigir o processo",
-        "consequence": "Ferramenta trocada e parâmetros ajustados. Os defeitos voltam para menos de 1% em cerca de 20 minutos.",
-        "pros": [
-          "Ataca a causa raiz",
-          "Reduz desperdício",
-          "Protege o cliente"
-        ],
-        "cons": [
-          "Parada rápida para ajuste"
-        ],
-        "risk": "baixo",
-        "parts": {
-          "produtividade": 22,
-          "custo": 23,
-          "qualidade": 25,
-          "seguranca": 24
-        },
-        "sevEnd": 0.01,
-        "status": {
-          "label": "Fábrica recuperada",
-          "tone": "ok",
-          "icon": "▲"
-        },
-        "fx": "Causa confirmada na inspeção (desgaste de ferramenta): qualidade restabelecida.",
-        "why": "Os dados apontam a CNC-01 e o desgaste da ferramenta; corrigir o processo elimina o defeito na origem.",
-        "costK": 3,
-        "downtime": "20 min (ajuste)",
-        "effAfter": 93
-      },
-      {
-        "letter": "B",
         "key": "descartar",
         "text": "Descartar as peças ruins e manter o processo",
         "consequence": "Peças ruins não chegam ao cliente, mas continuam sendo produzidas: o desperdício de material continua.",
@@ -747,7 +780,7 @@
         "effAfter": 82
       },
       {
-        "letter": "C",
+        "letter": "B",
         "key": "inspecao-final",
         "text": "Reforçar a inspeção final e manter o processo",
         "consequence": "A inspeção final barra a maioria das peças ruins, mas a causa continua e o desperdício cresce. Alguns lotes ainda chegam ao cliente com defeito.",
@@ -777,9 +810,73 @@
         "costK": 35,
         "downtime": "sem parada, mas com retrabalho",
         "effAfter": 78
+      },
+      {
+        "letter": "C",
+        "key": "corrigir-processo",
+        "text": "Inspecionar a ferramenta e corrigir o processo",
+        "consequence": "Ferramenta trocada e parâmetros ajustados. Os defeitos voltam para menos de 1% em cerca de 20 minutos.",
+        "pros": [
+          "Ataca a causa raiz",
+          "Reduz desperdício",
+          "Protege o cliente"
+        ],
+        "cons": [
+          "Parada rápida para ajuste"
+        ],
+        "risk": "baixo",
+        "parts": {
+          "produtividade": 22,
+          "custo": 23,
+          "qualidade": 25,
+          "seguranca": 24
+        },
+        "sevEnd": 0.01,
+        "status": {
+          "label": "Fábrica recuperada",
+          "tone": "ok",
+          "icon": "▲"
+        },
+        "fx": "Causa confirmada na inspeção (desgaste de ferramenta): qualidade restabelecida.",
+        "why": "Os dados apontam a CNC-01 e o desgaste da ferramenta; corrigir o processo elimina o defeito na origem.",
+        "costK": 3,
+        "downtime": "20 min (ajuste)",
+        "effAfter": 93
+      },
+      {
+        "letter": "D",
+        "key": "recalibrar-camera",
+        "text": "Recalibrar a câmera de inspeção e seguir produzindo",
+        "consequence": "A câmera estava certa: depois da recalibração ela deixa passar parte dos defeitos, que chegam ao cliente, e a ferramenta gasta continua produzindo peças ruins.",
+        "pros": [
+          "Parece resolver rápido"
+        ],
+        "cons": [
+          "Defeitos chegam ao cliente",
+          "A causa continua",
+          "Inspeção menos confiável"
+        ],
+        "risk": "alto",
+        "parts": {
+          "produtividade": 12,
+          "custo": 6,
+          "qualidade": 4,
+          "seguranca": 8
+        },
+        "sevEnd": 1.15,
+        "status": {
+          "label": "Fábrica agravada",
+          "tone": "crit",
+          "icon": "▼"
+        },
+        "fx": "A câmera passou a aprovar peças ruins: defeitos chegaram ao cliente.",
+        "why": "O problema não é a câmera: os dados apontam a CNC-01; mexer na inspeção só esconde o defeito.",
+        "costK": 45,
+        "downtime": "sem parada, mas com devoluções",
+        "effAfter": 74
       }
     ],
-    "recommended": "A",
+    "recommended": "C",
     "recJust": "Descartar trata o sintoma; corrigir o processo trata a causa. Os dados apontaram a máquina e a hipótese mais provável; a inspeção confirmou o motivo do defeito.",
     "script": {
       "intro": "“A fábrica continua no mesmo ritmo, mas reparem nas peças vermelhas na esteira. A câmera de inspeção está reprovando cada vez mais peças.”",
@@ -794,7 +891,7 @@
         "Robôs com visão inspecionam 100% das peças"
       ],
       "techExplain": "Mostre a área de inspeção no gêmeo digital e explique que a câmera mede cada peça e a compara com o modelo digital.",
-      "resultHow": "Compare a taxa de defeitos e o desperdício. Enfatize que B e C parecem resolver, mas a causa e o desperdício continuam.",
+      "resultHow": "Compare a taxa de defeitos e o desperdício. Enfatize que descartar, reforçar a inspeção ou recalibrar a câmera parecem resolver, mas a causa e o desperdício continuam.",
       "summary": "Com robótica, manufatura digital e análise de dados, a fábrica encontra a causa dos defeitos e corrige o processo."
     },
     "final": "Corrigir o processo eliminou o defeito na origem. Descartar escondeu o problema e manteve o desperdício.",
@@ -943,69 +1040,6 @@
     "options": [
       {
         "letter": "A",
-        "key": "importar",
-        "text": "Importar a peça original e aguardar a entrega",
-        "consequence": "Resolve com uma peça certificada, mas ela leva semanas para chegar e a CNC-02 fica parada todo esse tempo, com custo alto.",
-        "pros": [
-          "Peça original e certificada"
-        ],
-        "cons": [
-          "Semanas de parada",
-          "Custo alto"
-        ],
-        "risk": "médio",
-        "parts": {
-          "produtividade": 4,
-          "custo": 0,
-          "qualidade": 24,
-          "seguranca": 24
-        },
-        "sevEnd": 0.75,
-        "status": {
-          "label": "Resolvido com custo alto",
-          "tone": "warn",
-          "icon": "◆"
-        },
-        "fx": "Problema resolvido, mas com custo alto e semanas de espera pela peça.",
-        "why": "Peça segura, mas semanas com a máquina parada custam muito mais que uma peça impressa e validada.",
-        "costK": 180,
-        "downtime": "3 semanas",
-        "effAfter": 70
-      },
-      {
-        "letter": "B",
-        "key": "impressao-sem-teste",
-        "text": "Imprimir a peça em 3D e instalar sem testes",
-        "consequence": "A máquina volta rápido, mas a peça quebra em pouco tempo e danifica o trocador. A parada fica ainda maior.",
-        "pros": [
-          "Retorno imediato"
-        ],
-        "cons": [
-          "Alta chance de falha",
-          "Pode danificar a máquina",
-          "Risco ao operador"
-        ],
-        "risk": "alto",
-        "parts": {
-          "produtividade": 14,
-          "custo": 8,
-          "qualidade": 8,
-          "seguranca": 0
-        },
-        "sevEnd": 1.3,
-        "status": {
-          "label": "Fábrica agravada",
-          "tone": "crit",
-          "icon": "▼"
-        },
-        "fx": "A máquina voltou rápido, mas a peça falhou de novo e danificou o equipamento.",
-        "why": "É rápida, mas sem teste ninguém sabe se a peça aguenta o esforço; ela quebra e danifica a máquina.",
-        "costK": 30,
-        "downtime": "2 dias",
-        "effAfter": 60
-      },
-      {
-        "letter": "C",
         "key": "impressao-validada",
         "text": "Imprimir a peça em 3D e testar antes de instalar",
         "consequence": "Peça escaneada, impressa em polímero técnico, testada em bancada e instalada. A máquina volta a operar em algumas horas.",
@@ -1036,10 +1070,105 @@
         "costK": 2,
         "downtime": "6 h",
         "effAfter": 92
+      },
+      {
+        "letter": "B",
+        "key": "importar",
+        "text": "Importar a peça original e aguardar a entrega",
+        "consequence": "Resolve com uma peça certificada, mas ela leva semanas para chegar e a CNC-02 fica parada todo esse tempo, com custo alto.",
+        "pros": [
+          "Peça original e certificada"
+        ],
+        "cons": [
+          "Semanas de parada",
+          "Custo alto"
+        ],
+        "risk": "médio",
+        "parts": {
+          "produtividade": 4,
+          "custo": 0,
+          "qualidade": 24,
+          "seguranca": 24
+        },
+        "sevEnd": 0.75,
+        "status": {
+          "label": "Resolvido com custo alto",
+          "tone": "warn",
+          "icon": "◆"
+        },
+        "fx": "Problema resolvido, mas com custo alto e semanas de espera pela peça.",
+        "why": "Peça segura, mas semanas com a máquina parada custam muito mais que uma peça impressa e validada.",
+        "costK": 180,
+        "downtime": "3 semanas",
+        "effAfter": 70
+      },
+      {
+        "letter": "C",
+        "key": "canibalizar",
+        "text": "Usar a peça de outra máquina e testar antes",
+        "consequence": "A CNC-02 volta a operar, mas a máquina que cedeu a peça para. O problema só muda de lugar até chegar uma peça nova.",
+        "pros": [
+          "Peça original e testada",
+          "Retorno rápido da CNC-02"
+        ],
+        "cons": [
+          "Outra máquina fica parada",
+          "A peça continua em falta"
+        ],
+        "risk": "médio",
+        "parts": {
+          "produtividade": 12,
+          "custo": 14,
+          "qualidade": 20,
+          "seguranca": 18
+        },
+        "sevEnd": 0.5,
+        "status": {
+          "label": "Melhora parcial",
+          "tone": "warn",
+          "icon": "◆"
+        },
+        "fx": "A CNC-02 voltou, mas a máquina que cedeu a peça ficou parada.",
+        "why": "Resolve uma máquina parando outra: a peça rara continua faltando na fábrica.",
+        "costK": 10,
+        "downtime": "outra máquina parada",
+        "effAfter": 78
+      },
+      {
+        "letter": "D",
+        "key": "impressao-sem-teste",
+        "text": "Imprimir a peça em 3D e instalar sem testes",
+        "consequence": "A máquina volta rápido, mas a peça quebra em pouco tempo e danifica o trocador. A parada fica ainda maior.",
+        "pros": [
+          "Retorno imediato"
+        ],
+        "cons": [
+          "Alta chance de falha",
+          "Pode danificar a máquina",
+          "Risco ao operador"
+        ],
+        "risk": "alto",
+        "parts": {
+          "produtividade": 14,
+          "custo": 8,
+          "qualidade": 8,
+          "seguranca": 0
+        },
+        "sevEnd": 1.3,
+        "status": {
+          "label": "Fábrica agravada",
+          "tone": "crit",
+          "icon": "▼"
+        },
+        "fx": "A máquina voltou rápido, mas a peça falhou de novo e danificou o equipamento.",
+        "why": "É rápida, mas sem teste ninguém sabe se a peça aguenta o esforço; ela quebra e danifica a máquina.",
+        "costK": 30,
+        "downtime": "2 dias",
+        "effAfter": 60
       }
     ],
-    "recommended": "C",
-    "recJust": "A impressão 3D resolve rápido e com custo baixo, mas só é segura com validação técnica — é isso que diferencia a opção C da B.",
+    "recommended": "A",
+    "recJust": "A impressão 3D resolve rápido e com custo baixo, mas só é segura com validação técnica — é isso que diferencia imprimir e testar de imprimir e instalar direto.",
     "script": {
       "intro": "“A CNC-02 parou. Não por erro de operação, mas porque uma peça pequena quebrou e não existe mais para vender. E agora?”",
       "questions": [
@@ -1053,7 +1182,7 @@
         "Modelos digitais preservam o conhecimento da peça"
       ],
       "techExplain": "Mostre o caminho: peça quebrada → escaneamento → modelo CAD → simulação → impressão → teste → instalação.",
-      "resultHow": "Compare tempo de parada e custo das três opções. Destaque que B parece rápida, mas sem teste a peça falha.",
+      "resultHow": "Compare tempo de parada e custo das três opções. Destaque que imprimir sem testar parece rápido, mas a peça falha, e que tirar a peça de outra máquina só muda o problema de lugar.",
       "summary": "A impressão 3D, com manufatura digital e validação técnica, permite repor peças raras com rapidez e segurança."
     },
     "final": "A peça impressa e validada devolveu a máquina em horas, por uma fração do custo. Sem testes, a peça falhou e o problema cresceu.",
@@ -1210,6 +1339,38 @@
     "options": [
       {
         "letter": "A",
+        "key": "trocar-senhas",
+        "text": "Trocar as senhas e manter a rede em operação",
+        "consequence": "As senhas novas ajudam, mas o invasor já está dentro da rede e mantém acesso por outros caminhos. O ataque continua e o MES segue exposto.",
+        "pros": [
+          "Ação rápida e simples"
+        ],
+        "cons": [
+          "Invasor continua na rede",
+          "Sem isolamento nem investigação",
+          "Dados seguem em risco"
+        ],
+        "risk": "médio",
+        "parts": {
+          "produtividade": 10,
+          "custo": 8,
+          "qualidade": 6,
+          "seguranca": 4
+        },
+        "sevEnd": 0.9,
+        "status": {
+          "label": "Melhora parcial",
+          "tone": "warn",
+          "icon": "◆"
+        },
+        "fx": "As senhas mudaram, mas o invasor continua na rede e o ataque segue.",
+        "why": "Senhas novas não expulsam quem já está dentro da rede: sem isolar e investigar, o ataque continua.",
+        "costK": 60,
+        "downtime": "1 dia",
+        "effAfter": 62
+      },
+      {
+        "letter": "B",
         "key": "desligar-rede",
         "text": "Desligar a rede inteira e parar toda a produção",
         "consequence": "O ataque é contido, mas a fábrica para por vários dias, sem investigação nem restauração organizada. O prejuízo é muito maior que o necessário.",
@@ -1241,7 +1402,40 @@
         "effAfter": 45
       },
       {
-        "letter": "B",
+        "letter": "C",
+        "key": "restaurar-sem-investigar",
+        "text": "Restaurar o backup do servidor sem investigar",
+        "consequence": "O MES volta rápido, mas a senha vazada não foi trocada e o invasor entra de novo pelo mesmo caminho algumas horas depois.",
+        "pros": [
+          "Sistema volta rápido",
+          "Dados restaurados"
+        ],
+        "cons": [
+          "A causa não é investigada",
+          "O invasor volta",
+          "Nova parada"
+        ],
+        "risk": "médio",
+        "parts": {
+          "produtividade": 14,
+          "custo": 10,
+          "qualidade": 10,
+          "seguranca": 8
+        },
+        "sevEnd": 0.8,
+        "status": {
+          "label": "Melhora parcial",
+          "tone": "warn",
+          "icon": "◆"
+        },
+        "fx": "O sistema voltou, mas o invasor entrou de novo pelo mesmo caminho.",
+        "why": "Restaurar sem investigar deixa a porta aberta: o invasor volta pela mesma credencial.",
+        "costK": 70,
+        "downtime": "1 h + nova parada",
+        "effAfter": 66
+      },
+      {
+        "letter": "D",
         "key": "plano-resposta",
         "text": "Aplicar o plano de resposta e isolar o segmento",
         "consequence": "Segmento isolado, credenciais trocadas e MES restaurado do backup. Produção normalizada em cerca de 1 hora, sem perda de dados.",
@@ -1271,41 +1465,9 @@
         "costK": 8,
         "downtime": "1 h",
         "effAfter": 91
-      },
-      {
-        "letter": "C",
-        "key": "trocar-senhas",
-        "text": "Trocar as senhas e manter a rede em operação",
-        "consequence": "As senhas novas ajudam, mas o invasor já está dentro da rede e mantém acesso por outros caminhos. O ataque continua e o MES segue exposto.",
-        "pros": [
-          "Ação rápida e simples"
-        ],
-        "cons": [
-          "Invasor continua na rede",
-          "Sem isolamento nem investigação",
-          "Dados seguem em risco"
-        ],
-        "risk": "médio",
-        "parts": {
-          "produtividade": 10,
-          "custo": 8,
-          "qualidade": 6,
-          "seguranca": 4
-        },
-        "sevEnd": 0.9,
-        "status": {
-          "label": "Melhora parcial",
-          "tone": "warn",
-          "icon": "◆"
-        },
-        "fx": "As senhas mudaram, mas o invasor continua na rede e o ataque segue.",
-        "why": "Senhas novas não expulsam quem já está dentro da rede: sem isolar e investigar, o ataque continua.",
-        "costK": 60,
-        "downtime": "1 dia",
-        "effAfter": 62
       }
     ],
-    "recommended": "B",
+    "recommended": "D",
     "recJust": "Em um incidente, rapidez sem método aumenta o dano. O plano define quem faz o quê: isolar, investigar, recuperar e comunicar.",
     "script": {
       "intro": "“Desta vez nenhuma máquina esquentou. O problema está na rede. Vejam a central de segurança: as tentativas de acesso explodiram nos últimos minutos.”",
@@ -1320,7 +1482,7 @@
         "Pessoas são parte da segurança (phishing)"
       ],
       "techExplain": "Compare com a segurança de um prédio: portaria (firewall), crachá (autenticação), câmeras (monitoramento) e plano de evacuação (resposta a incidentes).",
-      "resultHow": "Mostre que A e C só tratam parte do problema: sem plano, o invasor continua ou a fábrica para sem necessidade. Destaque que segurança e produtividade caminham juntas.",
+      "resultHow": "Mostre que trocar senhas, desligar tudo ou restaurar sem investigar só tratam parte do problema: sem plano, o invasor continua ou a fábrica para sem necessidade. Destaque que segurança e produtividade caminham juntas.",
       "summary": "Segurança digital é condição para a Indústria 4.0 funcionar: conectar sem proteger coloca toda a produção em risco."
     },
     "final": "O plano de resposta conteve o ataque com uma parada curta. Trocar só as senhas ou desligar tudo sem método deixaria o incidente maior do que precisava ser.",

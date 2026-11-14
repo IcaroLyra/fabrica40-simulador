@@ -23,6 +23,7 @@ export const LETTER_STYLE: Record<Letter, { bg: string; ink: string; border: str
   A: { bg: "#052E16", ink: "#86EFAC", border: "#166534" },
   B: { bg: "#2A1A05", ink: "#FCD34D", border: "#92400E" },
   C: { bg: "#2A0E0E", ink: "#FCA5A5", border: "#991B1B" },
+  D: { bg: "#0F1D3A", ink: "#93C5FD", border: "#1E40AF" },
 };
 
 export interface MetricMeta {

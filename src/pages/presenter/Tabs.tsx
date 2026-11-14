@@ -318,17 +318,15 @@ export function TabResults({ v, run, teamName }: { v: PresenterView; run: Run; t
   const sc = getScenario(v.scenario);
   const shown = !!v.privateVotes;
   const pause = metricsAtPause(v.scenario);
-  const afterM = { A: metricsAfter(v.scenario, "A"), B: metricsAfter(v.scenario, "B"), C: metricsAfter(v.scenario, "C") };
-  const rows: { ind: string; before: string; a: string; b: string; c: string }[] = [
+  const afterM = sc.options.map((o) => metricsAfter(v.scenario, o.letter));
+  const rows: { ind: string; before: string; vals: string[] }[] = [
     ...sc.outcomeMetrics.map((k) => ({
       ind: METRIC_META[k].label,
       before: metricText(k, pause[k]),
-      a: metricText(k, afterM.A[k]),
-      b: metricText(k, afterM.B[k]),
-      c: metricText(k, afterM.C[k]),
+      vals: afterM.map((m) => metricText(k, m[k])),
     })),
-    { ind: "Tempo de parada", before: "—", a: sc.options[0].downtime, b: sc.options[1].downtime, c: sc.options[2].downtime },
-    { ind: "Custo simulado", before: "—", a: formatCost(sc.options[0].costK), b: formatCost(sc.options[1].costK), c: formatCost(sc.options[2].costK) },
+    { ind: "Tempo de parada", before: "—", vals: sc.options.map((o) => o.downtime) },
+    { ind: "Custo simulado", before: "—", vals: sc.options.map((o) => formatCost(o.costK)) },
   ];
   return (
     <div className="fade flex flex-col gap-4">
@@ -374,9 +372,11 @@ export function TabResults({ v, run, teamName }: { v: PresenterView; run: Run; t
               <tr className="text-left text-muted">
                 <th className="px-1.5 py-2 font-medium">Indicador</th>
                 <th className="px-1.5 py-2 font-medium">Na pausa</th>
-                <th className="px-1.5 py-2 font-medium text-[#4ADE80]">Após A</th>
-                <th className="px-1.5 py-2 font-medium text-[#FCD34D]">Após B</th>
-                <th className="px-1.5 py-2 font-medium text-[#F87171]">Após C</th>
+                {sc.options.map((o) => (
+                  <th key={o.letter} className={`px-1.5 py-2 font-medium ${o.letter === sc.recommended ? "text-[#4ADE80]" : ""}`}>
+                    Após {o.letter}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -384,9 +384,11 @@ export function TabResults({ v, run, teamName }: { v: PresenterView; run: Run; t
                 <tr key={b.ind} className="border-t border-line-2">
                   <td className="px-1.5 py-2.5">{b.ind}</td>
                   <td className="mono px-1.5 py-2.5 text-[#F87171]">{b.before}</td>
-                  <td className="mono px-1.5 py-2.5">{b.a}</td>
-                  <td className="mono px-1.5 py-2.5">{b.b}</td>
-                  <td className="mono px-1.5 py-2.5">{b.c}</td>
+                  {b.vals.map((val, i) => (
+                    <td key={i} className="mono px-1.5 py-2.5">
+                      {val}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>

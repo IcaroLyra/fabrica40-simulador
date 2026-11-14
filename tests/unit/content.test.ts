@@ -11,7 +11,7 @@ const TONES = ["ok", "warn", "crit", "off", "info"];
 const RISKS = ["baixo", "médio", "alto"];
 
 describe("conteúdo dos cenários", () => {
-  it("tem 5 cenários com três alternativas A, B e C em ordem", () => {
+  it("tem 5 cenários com quatro alternativas A, B, C e D em ordem", () => {
     expect(SCENARIOS).toHaveLength(5);
     SCENARIOS.forEach((sc, i) => {
       expect(sc.n).toBe(i + 1);
@@ -24,7 +24,7 @@ describe("conteúdo dos cenários", () => {
   it("cada alternativa tem identificador único e campos válidos", () => {
     for (const sc of SCENARIOS) {
       const keys = sc.options.map((o) => o.key);
-      expect(new Set(keys).size).toBe(3);
+      expect(new Set(keys).size).toBe(LETTERS.length);
       for (const o of sc.options) {
         expect(o.key).toMatch(/^[a-z0-9-]+$/);
         expect(o.text.trim()).not.toBe("");

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CRIT_T, RESUME_TICKS, warnTick } from "../../shared/engine";
 import { createRoomState, RoomCore, RoomError, simClock, type Command } from "../../shared/room";
-import { optionScore } from "../../shared/scenarios";
+import { optionScore, SCENARIOS } from "../../shared/scenarios";
 import { SPEED_TICK_MS } from "../../shared/types";
 import { presenterView, publicView, teamView } from "../../shared/views";
 
@@ -219,10 +219,12 @@ describe("máquina de estados da sala", () => {
     cmd(core, { type: "startSession" });
     runToCritical(core, clock);
     cmd(core, { type: "openVoting" });
-    // cenário 1: B é a recomendada (maior pontuação) e C rende menos
-    core.vote(a.id, 0, "B");
-    core.vote(b.id, 0, "C");
-    core.vote(c.id, 0, "B");
+    // cenário 1: a recomendada tem a maior pontuação; outra alternativa rende menos
+    const best = SCENARIOS[0]!.recommended;
+    const worse = SCENARIOS[0]!.options.find((o) => o.letter !== best)!.letter;
+    core.vote(a.id, 0, best);
+    core.vote(b.id, 0, worse);
+    core.vote(c.id, 0, best);
     cmd(core, { type: "closeVoting" });
     cmd(core, { type: "reveal" });
     cmd(core, { type: "showConsequences" });

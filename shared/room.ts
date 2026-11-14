@@ -165,9 +165,9 @@ export function isAtLeast(phase: Phase, ref: Phase): boolean {
 
 /** Decisão mais votada; empate → null (o telão mostra que houve empate). */
 export function majorityOf(votes: Record<string, Letter | null>): Letter | null {
-  const count: Record<Letter, number> = { A: 0, B: 0, C: 0 };
+  const count: Record<Letter, number> = { A: 0, B: 0, C: 0, D: 0 };
   for (const v of Object.values(votes)) if (v) count[v]++;
-  const max = Math.max(count.A, count.B, count.C);
+  const max = Math.max(...LETTERS.map((l) => count[l]));
   if (max === 0) return null;
   const top = LETTERS.filter((l) => count[l] === max);
   return top.length === 1 ? (top[0] ?? null) : null;
@@ -217,11 +217,11 @@ export function validateTeamName(raw: string): string {
 const FAKE_TEAMS = ["Equipe Atlas", "Equipe Byte", "Equipe Cobalto"];
 /** Padrões de votos do ensaio (determinísticos, vindos do protótipo). */
 const FAKE_PATTERNS: Letter[][] = [
-  ["B", "C", "B"],
-  ["C", "A", "A"],
-  ["A", "A", "C"],
-  ["C", "B", "C"],
-  ["B", "B", "B"],
+  ["D", "C", "D"],
+  ["B", "A", "B"],
+  ["C", "C", "B"],
+  ["A", "C", "A"],
+  ["D", "D", "C"],
 ];
 
 export class RoomCore {

@@ -1,7 +1,7 @@
 // Tipos compartilhados entre frontend, servidor (Durable Object) e testes.
 
-export type Letter = "A" | "B" | "C";
-export const LETTERS: readonly Letter[] = ["A", "B", "C"] as const;
+export type Letter = "A" | "B" | "C" | "D";
+export const LETTERS: readonly Letter[] = ["A", "B", "C", "D"] as const;
 
 export type MachineId = "arm" | "cnc1" | "cnc2" | "rob" | "ins" | "est" | "man" | "srv" | "sec";
 export const MACHINE_IDS: readonly MachineId[] = ["arm", "cnc1", "cnc2", "rob", "ins", "est", "man", "srv", "sec"];

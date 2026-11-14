@@ -395,11 +395,11 @@ function VotingScreen({ v, snap, now }: { v: PublicView; snap: SimSnapshot; now:
             </div>
           )}
         </div>
-        <div className="flex flex-col gap-[18px]">
+        <div className="flex flex-col gap-3.5">
           {sc.options.map((o) => (
-            <div key={o.letter} className="flex items-center gap-[26px] rounded-[18px] border-2 border-line-3 bg-panel px-[30px] py-[22px]">
-              <span className="disp flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl bg-[#1E3A8A] text-[38px] font-bold text-[#BFDBFE]">{o.letter}</span>
-              <span className="text-[36px] font-semibold">{o.text}</span>
+            <div key={o.letter} className="flex items-center gap-[26px] rounded-[18px] border-2 border-line-3 bg-panel px-[30px] py-4">
+              <span className="disp flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#1E3A8A] text-[34px] font-bold text-[#BFDBFE]">{o.letter}</span>
+              <span className="text-[32px] font-semibold">{o.text}</span>
             </div>
           ))}
         </div>
@@ -445,7 +445,7 @@ function VotingScreen({ v, snap, now }: { v: PublicView; snap: SimSnapshot; now:
 
 // Cor neutra para todas as letras: a revelação não deve indicar qual decisão foi a melhor.
 const NEUTRAL = { bg: "#2E1065", ink: "#DDD6FE", border: "#7C3AED" };
-const LETTER_REVEAL: Record<Letter, { bg: string; ink: string; border: string }> = { A: NEUTRAL, B: NEUTRAL, C: NEUTRAL };
+const LETTER_REVEAL: Record<Letter, { bg: string; ink: string; border: string }> = { A: NEUTRAL, B: NEUTRAL, C: NEUTRAL, D: NEUTRAL };
 
 function teamName(v: PublicView, id: string) {
   return v.teams.find((t) => t.id === id)?.name ?? "Equipe";
@@ -611,7 +611,6 @@ function ConsequencesScreen({ v }: { v: PublicView }) {
 
 function ExplanationScreen({ v }: { v: PublicView }) {
   const sc = getScenario(v.scenario);
-  const rec = sc.options.find((o) => o.letter === sc.recommended)!;
   const cols = sc.tech.length;
   return (
     <div className="enter-up flex h-full flex-col gap-5">
@@ -628,45 +627,39 @@ function ExplanationScreen({ v }: { v: PublicView }) {
       </div>
       <div>
         <div className="mb-3 text-[19px] font-bold tracking-[.1em] text-muted">COMPARAÇÃO DAS ALTERNATIVAS · {sc.focus.short.toUpperCase()} E CUSTO SIMULADO</div>
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-4 gap-4">
           {sc.options.map((o) => {
             const after = metricsAfter(v.scenario, o.letter);
             const c = TONE[o.status.tone].color;
+            const isRec = o.letter === sc.recommended;
             return (
-              <div key={o.letter} className="flex flex-col gap-3 rounded-[14px] border-2 bg-panel px-5 py-3.5" style={{ borderColor: c }}>
-                <div className="flex items-center gap-4">
-                <span className="disp flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bg text-[26px] font-bold">{o.letter}</span>
-                <div className="min-w-0 grow">
-                  <div className="text-[19px] font-bold" style={{ color: c }}>
+              <div
+                key={o.letter}
+                className="relative flex flex-col gap-2.5 rounded-[14px] border-2 px-5 py-4"
+                style={{ borderColor: isRec ? "#22C55E" : c, background: isRec ? "rgba(34,197,94,.10)" : "var(--color-panel)", boxShadow: isRec ? "0 0 0 3px rgba(34,197,94,.25)" : "none" }}
+              >
+                {isRec && <span className="absolute -top-3.5 right-4 rounded-md bg-[#22C55E] px-2.5 py-0.5 text-[16px] font-bold tracking-[.08em] text-[#052E16]">RECOMENDADA</span>}
+                <div className="flex items-center gap-3">
+                  <span className="disp flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-bg text-[24px] font-bold">{o.letter}</span>
+                  <div className="text-[19px] font-bold leading-tight" style={{ color: c }}>
                     {o.status.icon} {o.status.label}
                   </div>
-                  <div className="mono text-[22px]">
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="mono whitespace-nowrap text-[21px]">
                     {metricText(sc.focus.key, metricsAtPause(v.scenario)[sc.focus.key])} → <span style={{ color: c }}>{metricText(sc.focus.key, after[sc.focus.key])}</span>
-                  </div>
+                  </span>
+                  <span className="mono whitespace-nowrap text-[19px] font-bold">{o.costK >= 1000 ? `R$ ${fmt(o.costK / 1000, 1)} mi` : `R$ ${fmt(o.costK)} mil`}</span>
                 </div>
-                <div className="text-right">
-                  <div className="mono text-[22px] font-bold">{o.costK >= 1000 ? `R$ ${fmt(o.costK / 1000, 1)} mi` : `R$ ${fmt(o.costK)} mil`}</div>
-                  <div className="text-[18px] text-muted">{o.downtime}</div>
-                </div>
-                </div>
-                <div className="text-[19px] leading-[1.3] text-ink-2">
+                <div className="text-[18px] leading-[1.3] text-ink-2">
                   <b className="text-ink">Se escolhesse {o.letter}:</b> {o.fx}
                 </div>
-                <div className="text-[19px] leading-[1.3] text-ink-2">
-                  <b style={{ color: c }}>{o.letter === sc.recommended ? "Por que é a melhor:" : "Por que não:"}</b> {o.why}
+                <div className="text-[18px] leading-[1.3] text-ink-2">
+                  <b style={{ color: isRec ? "#4ADE80" : c }}>{isRec ? "Por que é a melhor:" : "Por que não:"}</b> {o.why}
                 </div>
               </div>
             );
           })}
-        </div>
-      </div>
-      <div className="mt-auto flex items-center gap-[22px] rounded-[18px] border-2 border-[#166534] bg-[rgba(34,197,94,.08)] px-[30px] py-6">
-        <span className="disp flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl bg-[#14532D] text-[38px] font-bold text-[#86EFAC]">{rec.letter}</span>
-        <div>
-          <div className="text-[19px] font-bold tracking-[.08em] text-[#4ADE80]">DECISÃO RECOMENDADA</div>
-          <div className="mt-1 text-[24px] font-semibold leading-[1.35]">
-            {rec.text}: {sc.recJust}
-          </div>
         </div>
       </div>
     </div>

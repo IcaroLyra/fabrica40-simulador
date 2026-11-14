@@ -10,6 +10,7 @@ const LivePresenterPage = lazy(() => import("./pages/PresenterPage").then((m) =>
 const RehearsalPresenterPage = lazy(() => import("./pages/PresenterPage").then((m) => ({ default: m.RehearsalPresenterPage })));
 const LiveScreenPage = lazy(() => import("./pages/ScreenPage").then((m) => ({ default: m.LiveScreenPage })));
 const RemotePage = lazy(() => import("./pages/RemotePage").then((m) => ({ default: m.RemotePage })));
+const FollowPage = lazy(() => import("./pages/RemotePage").then((m) => ({ default: m.FollowPage })));
 const RehearsalScreenPage = lazy(() => import("./pages/ScreenPage").then((m) => ({ default: m.RehearsalScreenPage })));
 const LiveMonitorPage = lazy(() => import("./pages/MonitorPage").then((m) => ({ default: m.LiveMonitorPage })));
 const RehearsalMonitorPage = lazy(() => import("./pages/MonitorPage").then((m) => ({ default: m.RehearsalMonitorPage })));
@@ -40,6 +41,7 @@ const router = createBrowserRouter([
   { path: "/apresentador/:code", element: <WithCode render={(c) => <LivePresenterPage key={c} code={c} />} /> },
   { path: "/telao/:code", element: <WithCode render={(c) => <LiveScreenPage key={c} code={c} />} /> },
   { path: "/controle/:code", element: <WithCode render={(c) => <RemotePage key={c} code={c} />} /> },
+  { path: "/acompanhar/:code", element: <WithCode render={(c) => <FollowPage key={c} code={c} />} /> },
   { path: "/monitor/:code", element: <WithCode render={(c) => <LiveMonitorPage key={c} code={c} />} /> },
   { path: "/entrar", element: <Page><TeamPage code={null} /></Page> },
   { path: "/entrar/:code", element: <WithCode render={(c) => <TeamPage key={c} code={c} />} /> },

@@ -50,7 +50,7 @@ export class RoomConnection {
 
   constructor(
     private readonly code: string,
-    private readonly role: "presenter" | "screen" | "team",
+    private readonly role: "presenter" | "screen" | "team" | "follow",
     private readonly getToken: () => string | null,
     private readonly h: ConnectionHandlers,
   ) {}

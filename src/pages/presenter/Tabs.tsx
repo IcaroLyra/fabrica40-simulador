@@ -286,10 +286,17 @@ export function TabScript({ v }: { v: PresenterView }) {
         </div>
       </div>
       <div className="flex flex-col gap-3.5">
-        <Card title="2 · Perguntas para a turma" color="#FCD34D">
-          <ol className="m-0 flex flex-col gap-2.5 pl-5 text-base leading-[1.45]">
-            {s.questions.map((q) => (
-              <li key={q}>{q}</li>
+        <Card title="2 · Perguntas para a turma (com resposta esperada)" color="#FCD34D">
+          <ol className="m-0 flex flex-col gap-3 pl-5 text-base leading-[1.45]">
+            {s.questions.map((q, i) => (
+              <li key={q}>
+                <span className="font-semibold">{q}</span>
+                {s.answers[i] && (
+                  <p className="m-0 mt-1 border-l-2 border-[#166534] pl-2.5 text-sm leading-normal text-ink-2">
+                    <b className="text-[#4ADE80]">Resposta esperada:</b> {s.answers[i]}
+                  </p>
+                )}
+              </li>
             ))}
           </ol>
         </Card>

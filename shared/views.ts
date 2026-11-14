@@ -66,6 +66,8 @@ export interface PresenterView extends PublicView {
   /** Escolhas visíveis ao apresentador depois do encerramento da votação. */
   privateVotes: Record<string, Letter> | null;
   reconnect: Record<string, { code: string; expiresAt: number }>;
+  /** Chave do link "acompanhar" (somente leitura) para o grupo; null se ainda não gerada. */
+  followKey: string | null;
 }
 
 export interface TeamView extends PublicView {
@@ -159,7 +161,7 @@ export function presenterView(state: RoomState, online: Set<string>, now: number
     : null;
   const reconnect: Record<string, { code: string; expiresAt: number }> = {};
   for (const t of state.teams) if (t.reconnect && t.reconnect.expiresAt > now) reconnect[t.id] = { code: t.reconnect.code, expiresAt: t.reconnect.expiresAt };
-  return { ...base, role: "presenter", privateVotes, reconnect };
+  return { ...base, role: "presenter", privateVotes, reconnect, followKey: state.followKey ?? null };
 }
 
 export function teamView(state: RoomState, online: Set<string>, now: number, teamId: string | null): TeamView {

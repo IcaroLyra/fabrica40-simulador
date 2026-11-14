@@ -275,12 +275,17 @@
     "recommended": "D",
     "recJust": "Os dados mostram tendência contínua de alta, acompanhada de vibração: a hipótese mais provável é uma causa física, que não costuma desaparecer sozinha — e a parada planejada também serve para confirmá-la. Uma parada curta e planejada custa muito menos que uma quebra — esse é o princípio da manutenção preditiva.",
     "script": {
-      "intro": "“Pessoal, olhem a CNC-01. Há poucos minutos ela estava a 58 graus. Agora passou de 95, o limite definido para esta simulação. Ninguém precisou encostar na máquina para perceber: os sensores avisaram.”",
       "questions": [
         "Por que a temperatura e a vibração subiram juntas?",
         "O que aconteceria se ninguém estivesse olhando o painel?",
         "Vale a pena parar a produção agora para evitar um problema maior depois?"
       ],
+      "answers": [
+        "Porque os dois sinais vêm da mesma causa física: refrigeração falhando e rolamento desgastando aquecem a máquina e aumentam a vibração. Dois sensores independentes concordando tornam a hipótese mais confiável do que um erro de leitura.",
+        "A temperatura continuaria subindo até o eixo-árvore travar: a máquina pararia sem aviso, com reparo de vários dias, peças perdidas e risco ao operador. O monitoramento é o que transforma uma quebra em uma parada planejada.",
+        "Sim. Uma parada planejada de cerca de 40 minutos custa muito menos do que dias de máquina quebrada. Esse é o princípio da manutenção preditiva: agir com base nos dados antes da falha."
+      ],
+      "intro": "“Pessoal, olhem a CNC-01. Há poucos minutos ela estava a 58 graus. Agora passou de 95, o limite definido para esta simulação. Ninguém precisou encostar na máquina para perceber: os sensores avisaram.”",
       "highlights": [
         "O alerta veio antes da quebra: isso é manutenção preditiva",
         "Vários sensores juntos contam uma história mais confiável",
@@ -579,12 +584,17 @@
     "recommended": "B",
     "recJust": "A falta foi causada por falta de informação, não de dinheiro. Integrar os setores resolve agora e evita que o problema se repita.",
     "script": {
-      "intro": "“A fábrica não quebrou nenhuma máquina, mas está desacelerando. Vejam a esteira: há espaços vazios. O estoque caiu abaixo do mínimo de segurança e os pedidos estão se acumulando.”",
       "questions": [
         "Quem deveria ter sido avisado quando o pedido grande chegou?",
         "Comprar com urgência resolve o problema ou só o sintoma?",
         "Que dados ajudariam a prever essa falta?"
       ],
+      "answers": [
+        "Compras e o planejamento da produção (e o estoque). O pedido grande entrou em vendas, mas a informação não chegou a quem compra e programa a produção — por isso a falta foi de informação, não de dinheiro.",
+        "Só o sintoma. A compra urgente repõe o material, mas sai mais cara, gera excesso e não muda a falta de comunicação entre os setores: o problema volta no próximo pedido grande.",
+        "Pedidos em carteira, consumo de material por produto, nível de estoque em tempo real e prazo de entrega dos fornecedores. Com esses dados integrados, o sistema avisa antes de o estoque chegar ao mínimo."
+      ],
+      "intro": "“A fábrica não quebrou nenhuma máquina, mas está desacelerando. Vejam a esteira: há espaços vazios. O estoque caiu abaixo do mínimo de segurança e os pedidos estão se acumulando.”",
       "highlights": [
         "Integração vertical liga as decisões do escritório ao chão de fábrica",
         "Decisão urgente sem dados costuma sair cara",
@@ -879,12 +889,17 @@
     "recommended": "C",
     "recJust": "Descartar trata o sintoma; corrigir o processo trata a causa. Os dados apontaram a máquina e a hipótese mais provável; a inspeção confirmou o motivo do defeito.",
     "script": {
-      "intro": "“A fábrica continua no mesmo ritmo, mas reparem nas peças vermelhas na esteira. A câmera de inspeção está reprovando cada vez mais peças.”",
       "questions": [
         "Produzir rápido adianta se as peças saem com defeito?",
         "Como descobrir de qual máquina vem o defeito?",
         "Quanto custa um defeito que chega ao cliente?"
       ],
+      "answers": [
+        "Não. Peça com defeito é retrabalho, desperdício ou devolução: a velocidade só aumenta o prejuízo. Produtividade de verdade é produzir rápido e certo.",
+        "Cruzando os dados: quais peças foram reprovadas, em qual máquina e com qual ferramenta foram feitas. Aqui os dados apontaram a CNC-01 depois de muitos ciclos da mesma ferramenta, e a inspeção confirmou o desgaste.",
+        "Muito mais do que dentro da fábrica: além do retrabalho, há devolução, frete, multa e perda de confiança do cliente. Por isso o defeito precisa ser corrigido na origem, no processo."
+      ],
+      "intro": "“A fábrica continua no mesmo ritmo, mas reparem nas peças vermelhas na esteira. A câmera de inspeção está reprovando cada vez mais peças.”",
       "highlights": [
         "Qualidade se controla no processo, não só no fim da linha",
         "Dados apontam onde investigar a causa raiz",
@@ -1170,12 +1185,17 @@
     "recommended": "A",
     "recJust": "A impressão 3D resolve rápido e com custo baixo, mas só é segura com validação técnica — é isso que diferencia imprimir e testar de imprimir e instalar direto.",
     "script": {
-      "intro": "“A CNC-02 parou. Não por erro de operação, mas porque uma peça pequena quebrou e não existe mais para vender. E agora?”",
       "questions": [
         "É possível fabricar uma peça que ninguém mais vende?",
         "Por que testar a peça antes de instalar é tão importante?",
         "Esperar a peça original é sempre a melhor saída?"
       ],
+      "answers": [
+        "Sim. A peça é escaneada, vira um modelo digital (CAD) e pode ser impressa em 3D com um material técnico adequado. O modelo fica guardado para as próximas vezes.",
+        "Porque a peça impressa pode ter resistência diferente da original. Sem teste de bancada ninguém sabe se ela aguenta o esforço; se quebrar, pode danificar a máquina e ferir alguém.",
+        "Nem sempre. A peça original é segura, mas pode levar semanas e deixar a máquina parada esse tempo todo. Uma peça impressa e validada resolve em horas por uma fração do custo."
+      ],
+      "intro": "“A CNC-02 parou. Não por erro de operação, mas porque uma peça pequena quebrou e não existe mais para vender. E agora?”",
       "highlights": [
         "Manufatura aditiva reduz o tempo de parada",
         "Validação técnica é obrigatória",
@@ -1470,12 +1490,17 @@
     "recommended": "D",
     "recJust": "Em um incidente, rapidez sem método aumenta o dano. O plano define quem faz o quê: isolar, investigar, recuperar e comunicar.",
     "script": {
-      "intro": "“Desta vez nenhuma máquina esquentou. O problema está na rede. Vejam a central de segurança: as tentativas de acesso explodiram nos últimos minutos.”",
       "questions": [
         "Como uma senha vazada pode parar uma fábrica?",
         "Por que trocar só as senhas não basta para parar um ataque?",
         "O que vem primeiro: produzir ou conter o ataque?"
       ],
+      "answers": [
+        "Com a senha, o invasor entra nos sistemas como se fosse um funcionário: pode alterar ordens de produção, travar o sistema que comanda a fábrica (MES) ou sequestrar dados. Numa fábrica conectada, o ataque digital vira parada física.",
+        "Porque o invasor pode já estar dentro da rede e ter criado outros acessos. É preciso isolar o trecho afetado, investigar por onde ele entrou e restaurar com segurança — não só trocar a porta de entrada.",
+        "Conter o ataque. Produzir com a rede comprometida espalha o problema e pode causar uma parada muito maior. O plano de resposta faz uma parada curta e controlada para voltar com segurança."
+      ],
+      "intro": "“Desta vez nenhuma máquina esquentou. O problema está na rede. Vejam a central de segurança: as tentativas de acesso explodiram nos últimos minutos.”",
       "highlights": [
         "Fábrica conectada exige segurança digital",
         "Plano de resposta reduz pânico e erros",

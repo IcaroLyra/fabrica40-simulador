@@ -43,6 +43,13 @@ describe("conteúdo dos cenários", () => {
     }
   });
 
+  it("toda pergunta para a turma tem uma resposta esperada", () => {
+    for (const sc of SCENARIOS) {
+      expect(sc.script.answers, `${sc.short}: uma resposta por pergunta`).toHaveLength(sc.script.questions.length);
+      for (const a of sc.script.answers) expect(a.trim()).not.toBe("");
+    }
+  });
+
   it("a recomendada é a de maior pontuação", () => {
     SCENARIOS.forEach((sc, scn) => {
       const best = Math.max(...sc.options.map((o) => optionScore(scn, o.letter)));

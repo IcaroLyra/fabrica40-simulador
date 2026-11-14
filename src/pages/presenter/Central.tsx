@@ -7,7 +7,7 @@ import type { PresenterController } from "../../lib/controller";
 import { hexA } from "../../lib/format";
 import { stageInfo } from "../../lib/phases";
 import { snapshot, useNow } from "../../lib/sim";
-import { type Links, type Run, openWindow, PrivateBadge, RemotePairing } from "./common";
+import { FollowPairing, type Links, type Run, openWindow, PrivateBadge, RemotePairing } from "./common";
 import { ControlBar } from "./ControlBar";
 import { TeamsPanel, MiniMonitor, Notes } from "./SidePanels";
 import { TabOverview, TabProblem, TabTech, TabOptions, TabScript, TabResults, SessionSummary } from "./Tabs";
@@ -84,6 +84,7 @@ export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v:
             Abrir telão ↗
           </button>
           <RemotePairing links={links} code={v.code} />
+          <FollowPairing links={links} followKey={v.followKey} />
         </nav>
       </header>
 

@@ -17,7 +17,7 @@ export class Client {
 
   constructor(
     readonly code: string,
-    readonly role: "presenter" | "screen" | "team",
+    readonly role: "presenter" | "screen" | "team" | "follow",
     public token?: string,
   ) {}
 
@@ -41,7 +41,9 @@ export class Client {
     };
     const welcome = this.next((m) => m.type === "welcome" || m.type === "error");
     this.ws.send(JSON.stringify({ type: "hello", v: 1, role: this.role, ...(this.token ? { token: this.token } : {}) }));
-    await welcome;
+    const first = await welcome;
+    // conexão recusada (credencial ou link inválido): falha na hora, sem esperar um estado que não virá
+    if (first.type === "error" && (first.code === "forbidden" || first.code === "invalid")) throw new Error(`conexão recusada: ${first.message}`);
     await this.until(() => this.view !== null);
   }
 

@@ -9,7 +9,7 @@ import { createRoomState, RoomCore, RoomError, type Command } from "../../shared
 import type { Letter, Phase } from "../../shared/types";
 import { presenterView, publicView, type AnyView, type PresenterView, type PublicView, type TeamView } from "../../shared/views";
 import { RoomConnection, type Ack, type ConnStatus } from "./connection";
-import { load, presenterKey } from "./storage";
+import { followKey, load, presenterKey } from "./storage";
 import { teamIdentity, type StoredTeam, type TabIdentity } from "./teamIdentity";
 
 export interface CommandResult {
@@ -33,7 +33,7 @@ function ackResult(a: Ack): CommandResult {
 
 // ───────────────────────────── Sala real ─────────────────────────────
 
-export function useLiveRoom<V extends AnyView>(code: string, role: "presenter" | "screen" | "team") {
+export function useLiveRoom<V extends AnyView>(code: string, role: "presenter" | "screen" | "team" | "follow") {
   const [view, setView] = useState<V | null>(null);
   const [status, setStatus] = useState<ConnStatus>("connecting");
   const [offset, setOffset] = useState(0);
@@ -48,6 +48,7 @@ export function useLiveRoom<V extends AnyView>(code: string, role: "presenter" |
     let sentToken: string | null = null;
     const getToken = () => {
       if (role === "presenter") return load(presenterKey(code));
+      if (role === "follow") return load(followKey(code));
       if (ids) {
         sentToken = ids.tabToken();
         return sentToken;

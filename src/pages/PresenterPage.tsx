@@ -50,12 +50,12 @@ function LiveShell({ code }: { code: string }) {
       </CenterMessage>
     );
   const pub = getPublicOrigin();
-  return <PresenterShell ctrl={ctrl} links={{ screen: `/telao/${code}`, join: joinUrl(pub.origin, code), remote: `${pub.origin}/controle/${encodeURIComponent(code)}`, pub }} />;
+  return <PresenterShell ctrl={ctrl} links={{ screen: `/telao/${code}`, join: joinUrl(pub.origin, code), remote: `${pub.origin}/controle/${encodeURIComponent(code)}`, follow: `${pub.origin}/acompanhar/${encodeURIComponent(code)}`, pub }} />;
 }
 
 export function RehearsalPresenterPage() {
   const ctrl = useRehearsalRoom();
-  return <PresenterShell ctrl={ctrl} links={{ screen: "/ensaio/telao", join: "", remote: "", pub: null }} />;
+  return <PresenterShell ctrl={ctrl} links={{ screen: "/ensaio/telao", join: "", remote: "", follow: "", pub: null }} />;
 }
 
 function PresenterShell({ ctrl, links }: { ctrl: PresenterController; links: Links }) {

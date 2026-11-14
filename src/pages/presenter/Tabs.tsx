@@ -222,6 +222,9 @@ export function TabOptions({ v }: { v: PresenterView }) {
               </div>
               <div className="text-[17px] font-bold leading-[1.3]">{o.text}</div>
               <p className="m-0 text-sm leading-normal text-ink-2">{o.consequence}</p>
+              <p className="m-0 text-sm leading-normal">
+                <b>{rec ? "Por que é a melhor:" : "Por que não:"}</b> {o.why}
+              </p>
               <div>
                 <div className="mb-1 text-[11px] uppercase tracking-[.06em] text-[#4ADE80]">Vantagens</div>
                 <ul className="m-0 pl-[18px] text-[13px] leading-normal">
@@ -301,7 +304,7 @@ export function TabScript({ v }: { v: PresenterView }) {
           <ul className="m-0 flex flex-col gap-2 pl-5 text-sm leading-[1.45]">
             {sc.options.map((o) => (
               <li key={o.letter}>
-                <b>{o.letter}.</b> {o.fx}
+                <b>{o.letter}.</b> {o.fx} <span className="text-muted">{o.why}</span>
               </li>
             ))}
           </ul>

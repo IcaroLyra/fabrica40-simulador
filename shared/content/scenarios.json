@@ -169,6 +169,7 @@
           "icon": "▼"
         },
         "fx": "O eixo-árvore travou e a máquina parou sem aviso. O reparo levará vários dias.",
+        "why": "Os dados já mostravam falha física; seguir operando só adia a quebra e a torna mais cara e perigosa.",
         "costK": 85,
         "downtime": "vários dias (não planejada)",
         "effAfter": 48
@@ -201,6 +202,7 @@
           "icon": "▲"
         },
         "fx": "Parada planejada de 40 min. Causa eliminada e operador protegido.",
+        "why": "Ataca a causa (refrigeração e rolamento) com uma parada curta e planejada, antes da quebra.",
         "costK": 4,
         "downtime": "40 min (planejada)",
         "effAfter": 93
@@ -232,6 +234,7 @@
           "icon": "◆"
         },
         "fx": "A temperatura estabilizou acima do ideal. A causa continua e o problema pode voltar.",
+        "why": "Ganha tempo, mas a causa continua: a temperatura fica acima do ideal e o problema volta.",
         "costK": 9,
         "downtime": "sem parada, ritmo menor",
         "effAfter": 80
@@ -437,6 +440,7 @@
           "icon": "◆"
         },
         "fx": "O estoque voltou, mas com custo alto e excesso de material.",
+        "why": "Resolve a falta agora, mas paga caro, gera excesso e mantém a falha de comunicação entre setores.",
         "costK": 22,
         "downtime": "sem parada",
         "effAfter": 86
@@ -468,6 +472,7 @@
           "icon": "▼"
         },
         "fx": "A linha parou por falta de material e os atrasos aumentaram.",
+        "why": "A entrega não chega a tempo: sem replanejar, as CNCs param e os pedidos atrasam ainda mais.",
         "costK": 40,
         "downtime": "linha parada até a entrega",
         "effAfter": 52
@@ -500,6 +505,7 @@
           "icon": "▲"
         },
         "fx": "Abastecimento equilibrado e pedidos priorizados, com custo controlado.",
+        "why": "A falta veio de falta de informação; integrar os setores resolve agora e evita que se repita.",
         "costK": 6,
         "downtime": "sem parada",
         "effAfter": 90
@@ -703,6 +709,7 @@
           "icon": "▲"
         },
         "fx": "Causa confirmada na inspeção (desgaste de ferramenta): qualidade restabelecida.",
+        "why": "Os dados apontam a CNC-01 e o desgaste da ferramenta; corrigir o processo elimina o defeito na origem.",
         "costK": 3,
         "downtime": "20 min (ajuste)",
         "effAfter": 93
@@ -734,6 +741,7 @@
           "icon": "◆"
         },
         "fx": "As peças ruins saem da linha, mas o defeito continua aparecendo.",
+        "why": "Protege o cliente, mas trata só o sintoma: as peças ruins continuam sendo produzidas e desperdiçadas.",
         "costK": 18,
         "downtime": "sem parada",
         "effAfter": 82
@@ -765,6 +773,7 @@
           "icon": "▼"
         },
         "fx": "A inspeção barra parte das peças, mas a causa continua e alguns lotes ainda chegam ao cliente.",
+        "why": "Mais inspeção encontra defeitos, mas não os evita: a causa continua e parte deles ainda escapa.",
         "costK": 35,
         "downtime": "sem parada, mas com retrabalho",
         "effAfter": 78
@@ -958,6 +967,7 @@
           "icon": "◆"
         },
         "fx": "Problema resolvido, mas com custo alto e semanas de espera pela peça.",
+        "why": "Peça segura, mas semanas com a máquina parada custam muito mais que uma peça impressa e validada.",
         "costK": 180,
         "downtime": "3 semanas",
         "effAfter": 70
@@ -989,6 +999,7 @@
           "icon": "▼"
         },
         "fx": "A máquina voltou rápido, mas a peça falhou de novo e danificou o equipamento.",
+        "why": "É rápida, mas sem teste ninguém sabe se a peça aguenta o esforço; ela quebra e danifica a máquina.",
         "costK": 30,
         "downtime": "2 dias",
         "effAfter": 60
@@ -1021,6 +1032,7 @@
           "icon": "▲"
         },
         "fx": "Peça impressa na IMP-01, testada e instalada: a CNC-02 volta a operar.",
+        "why": "Resolve em horas e com custo baixo, e a validação técnica garante que a peça é segura.",
         "costK": 2,
         "downtime": "6 h",
         "effAfter": 92
@@ -1223,6 +1235,7 @@
           "icon": "◆"
         },
         "fx": "O ataque parou, mas a fábrica ficou parada por dias e sem recuperação organizada.",
+        "why": "Contém o ataque, mas para a fábrica inteira por dias, sem investigar nem restaurar com método.",
         "costK": 200,
         "downtime": "3 dias",
         "effAfter": 45
@@ -1254,6 +1267,7 @@
           "icon": "▲"
         },
         "fx": "Ameaça contida: segmento isolado e serviço restaurado com segurança.",
+        "why": "Isola só o segmento afetado, troca credenciais e restaura do backup: contenção com parada curta.",
         "costK": 8,
         "downtime": "1 h",
         "effAfter": 91
@@ -1285,6 +1299,7 @@
           "icon": "◆"
         },
         "fx": "As senhas mudaram, mas o invasor continua na rede e o ataque segue.",
+        "why": "Senhas novas não expulsam quem já está dentro da rede: sem isolar e investigar, o ataque continua.",
         "costK": 60,
         "downtime": "1 dia",
         "effAfter": 62

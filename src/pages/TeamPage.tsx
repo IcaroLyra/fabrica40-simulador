@@ -25,7 +25,7 @@ function Shell({ children, header }: { children: ReactNode; header?: ReactNode }
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-[480px] flex-col bg-bg text-ink">
       {header}
-      <main className="box-border flex grow flex-col gap-4 px-[18px] py-[22px]">{children}</main>
+      <main className="box-border flex grow flex-col gap-4 px-[18px] pt-[22px] pb-[max(22px,env(safe-area-inset-bottom))]">{children}</main>
     </div>
   );
 }
@@ -140,14 +140,14 @@ function TeamRoom({ code }: { code: string }) {
     <>
       <TopBar right={right} />
       {v?.me && (
-        <div className="flex shrink-0 items-center justify-between border-b border-line-2 bg-panel px-[18px] py-2.5 text-[13px]">
-          <span className="flex items-center gap-2 font-bold">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: v.me.color }} />
-            {v.me.name}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line-2 bg-panel px-[18px] py-2.5 text-[13px]">
+          <span className="flex min-w-0 items-center gap-2 font-bold">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: v.me.color }} />
+            <span className="truncate">{v.me.name}</span>
           </span>
-          <span className="text-muted">
-            Sala <span className="mono text-ink">{code}</span>
-            {v.phase !== "LOBBY" && v.phase !== "SESSION_COMPLETED" ? ` · Rodada ${v.scenario + 1}/5` : ""}
+          <span className="shrink-0 whitespace-nowrap text-muted">
+            <span className="mono text-ink">{code}</span>
+            {v.phase !== "LOBBY" && v.phase !== "SESSION_COMPLETED" ? ` · ${v.scenario + 1}/5` : ""}
           </span>
         </div>
       )}
@@ -184,7 +184,7 @@ function TeamRoom({ code }: { code: string }) {
         onClick={() => {
           if (window.confirm(`Desvincular esta aba da ${v.me!.name}? A equipe continua na sala e pode ser retomada depois.`)) room.leaveTab();
         }}
-        className="mt-auto self-center border-none bg-transparent px-2 py-2 text-[13px] text-muted underline"
+        className="mt-auto min-h-[44px] self-center border-none bg-transparent px-3 py-2 text-[13px] text-muted underline"
       >
         Esta não é a sua equipe?
       </button>
@@ -373,14 +373,14 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
   }
 
   const alertBox = (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2">
       {sc.alertMetrics.map((k) => {
         const lvl = metricLevel(v.scenario, k, pause[k]);
         const c = TONE[lvl].color;
         return (
           <div key={k} className="rounded-[10px] border bg-panel p-2.5" style={{ borderColor: lvl === "crit" ? "#7F1D1D" : lvl === "warn" ? "#78350F" : "#23314A" }}>
             <div className="text-[11px] text-muted">{METRIC_META[k].label}</div>
-            <div className="mono text-[17px] font-bold" style={{ color: c }}>
+            <div className="mono whitespace-nowrap text-[17px] font-bold" style={{ color: c }}>
               {metricText(k, pause[k])}
             </div>
           </div>
@@ -535,7 +535,7 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
               <div className="h-2.5 grow overflow-hidden rounded-md bg-panel">
                 <div className="bar h-2.5 bg-[#8B5CF6]" style={{ width: `${total ? (c / total) * 100 : 0}%` }} />
               </div>
-              <span className="mono w-16 text-right">
+              <span className="mono shrink-0 whitespace-nowrap text-right">
                 {c} {c === 1 ? "voto" : "votos"}
               </span>
             </div>
@@ -557,8 +557,9 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
         <div className="flex flex-col items-center gap-1 rounded-2xl border-2 bg-panel p-5 text-center" style={{ borderColor: myTeam?.pos === 1 ? "#FCD34D" : "#26354F" }}>
           <div className="text-[13px] text-muted">Posição da {me.name}</div>
           <div className="disp text-[56px] font-bold" style={{ color: myTeam?.pos === 1 ? "#FCD34D" : "#F8FAFC" }}>
-            {myTeam?.pos}º{myTeam?.tied ? " (empate)" : ""}
+            {myTeam?.pos}º
           </div>
+          {myTeam?.tied && <div className="text-sm font-semibold text-muted">empate na posição</div>}
           <div className="mono text-2xl font-bold">{myTeam?.total ?? 0} pts</div>
         </div>
         <div className="flex flex-col gap-2">
@@ -566,10 +567,10 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
             const l = r.picks[me.id] ?? null;
             return (
               <div key={r.scenario} className="flex items-center justify-between rounded-xl border border-line bg-panel px-4 py-3 text-sm">
-                <span>
+                <span className="min-w-0">
                   S{r.scenario + 1} · {getScenario(r.scenario).short}
                 </span>
-                <span className="mono font-bold">
+                <span className="mono shrink-0 whitespace-nowrap font-bold">
                   {l ?? "—"} · +{r.points[me.id] ?? 0}
                 </span>
               </div>
@@ -604,12 +605,17 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
           {o ? `${o.status.icon} ${o.status.label}` : "○ Sem decisão"}
         </div>
         <p className="m-0 text-sm leading-normal text-ink-2">{o ? o.consequence : "Sem decisão registrada, a equipe não pontuou nesta rodada."}</p>
+        {o && ph !== "CONSEQUENCES" && (
+          <p className="m-0 text-sm leading-normal">
+            <b>{o.letter === sc.recommended ? "Por que foi a melhor escolha:" : "Por que não foi a melhor escolha:"}</b> {o.why}
+          </p>
+        )}
         {afterM && (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2">
             {sc.outcomeMetrics.map((k) => (
               <div key={k} className="rounded-[10px] bg-bg px-3 py-2.5">
                 <div className="text-[11px] text-muted">{METRIC_META[k].label}</div>
-                <div className="mono text-base font-bold">
+                <div className="mono whitespace-nowrap text-base font-bold">
                   <span className="text-[#F87171]">{fmt(pause[k], METRIC_META[k].dec)}</span> → <span style={{ color }}>{metricText(k, afterM[k])}</span>
                 </div>
               </div>

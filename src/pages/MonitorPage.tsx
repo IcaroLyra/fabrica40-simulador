@@ -132,9 +132,9 @@ function Monitor({ v, offset, status }: { v: PublicView; offset: number; status:
     const tn = TONE[o.status.tone];
     return {
       color: tn.color,
-      tag: ph === "RESUMING" || ph === "SCENARIO_COMPLETED" ? `OPERAÇÃO RETOMADA · DECISÃO ${d} (MAIS VOTADA)` : `${o.status.icon} ${o.status.label.toUpperCase()} · DECISÃO ${d} (MAIS VOTADA)`,
+      tag: ph === "EXPLANATION" || ph === "RESUMING" || ph === "SCENARIO_COMPLETED" ? `OPERAÇÃO RETOMADA · DECISÃO ${d} (MAIS VOTADA)` : `${o.status.icon} ${o.status.label.toUpperCase()} · DECISÃO ${d} (MAIS VOTADA)`,
       text: o.fx,
-      wait: ph === "EXPLANATION" || ph === "CONSEQUENCES",
+      wait: ph === "CONSEQUENCES",
     };
   })();
 
@@ -361,7 +361,7 @@ function Monitor({ v, offset, status }: { v: PublicView; offset: number; status:
                       {consequence!.tag}
                     </span>
                     <span className="text-sm leading-[1.4]">{consequence!.text}</span>
-                    {consequence!.wait && <span className="text-xs text-muted">Aguardando autorização do apresentador para retomar a operação.</span>}
+                    {consequence!.wait && <span className="text-xs text-muted">A operação será retomada quando o apresentador exibir a explicação.</span>}
                   </>
                 )}
               </div>

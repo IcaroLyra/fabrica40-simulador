@@ -616,13 +616,13 @@ function ExplanationScreen({ v }: { v: PublicView }) {
   return (
     <div className="enter-up flex h-full flex-col gap-5">
       <div className={`${H} text-[#4ADE80]`}>O QUE APRENDEMOS NESTA RODADA</div>
-      <h1 className="disp m-0 max-w-[1680px] text-[54px] font-bold leading-[1.12]">{sc.learnHeadline}</h1>
+      <h1 className="disp m-0 max-w-[1680px] text-[46px] font-bold leading-[1.12]">{sc.learnHeadline}</h1>
       <div className="grid gap-6" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {sc.tech.map((t) => (
           <div key={t.name} className="flex flex-col gap-3 rounded-[18px] border border-line-3 bg-panel px-7 py-[26px]">
             <div className="text-[19px] font-bold tracking-[.1em] text-[#93C5FD]">{t.role}</div>
             <div className="disp text-[34px] font-bold">{t.name}</div>
-            <div className="text-[24px] leading-[1.45] text-ink-2">{t.screenText}</div>
+            <div className="text-[22px] leading-[1.4] text-ink-2">{t.screenText}</div>
           </div>
         ))}
       </div>
@@ -649,8 +649,11 @@ function ExplanationScreen({ v }: { v: PublicView }) {
                   <div className="text-[18px] text-muted">{o.downtime}</div>
                 </div>
                 </div>
-                <div className="text-[20px] leading-[1.35] text-ink-2">
+                <div className="text-[19px] leading-[1.3] text-ink-2">
                   <b className="text-ink">Se escolhesse {o.letter}:</b> {o.fx}
+                </div>
+                <div className="text-[19px] leading-[1.3] text-ink-2">
+                  <b style={{ color: c }}>{o.letter === sc.recommended ? "Por que é a melhor:" : "Por que não:"}</b> {o.why}
                 </div>
               </div>
             );
@@ -661,7 +664,7 @@ function ExplanationScreen({ v }: { v: PublicView }) {
         <span className="disp flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl bg-[#14532D] text-[38px] font-bold text-[#86EFAC]">{rec.letter}</span>
         <div>
           <div className="text-[19px] font-bold tracking-[.08em] text-[#4ADE80]">DECISÃO RECOMENDADA</div>
-          <div className="mt-1 text-[28px] font-semibold">
+          <div className="mt-1 text-[24px] font-semibold leading-[1.35]">
             {rec.text}: {sc.recJust}
           </div>
         </div>

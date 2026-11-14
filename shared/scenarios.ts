@@ -66,6 +66,8 @@ export interface OptionDef {
   status: { label: string; tone: Tone; icon: string };
   /** Resumo curto para cartões do telão e do celular. */
   fx: string;
+  /** Motivo curto: por que esta alternativa é (ou não é) a melhor. Aparece na explicação. */
+  why: string;
   /** Custo simulado da decisão, em milhares de reais (fictício). */
   costK: number;
   /** Tempo de parada narrativo (fictício). */

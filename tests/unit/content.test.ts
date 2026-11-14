@@ -30,6 +30,9 @@ describe("conteúdo dos cenários", () => {
         expect(o.text.trim()).not.toBe("");
         expect(o.consequence.trim()).not.toBe("");
         expect(o.fx.trim()).not.toBe("");
+        // motivo curto, exibido no telão ao lado de cada alternativa
+        expect(o.why.trim()).not.toBe("");
+        expect(o.why.length, `${o.key}: motivo longo demais para o telão`).toBeLessThanOrEqual(110);
         expect(RISKS).toContain(o.risk);
         expect(TONES).toContain(o.status.tone);
         for (const v of Object.values(o.parts)) {

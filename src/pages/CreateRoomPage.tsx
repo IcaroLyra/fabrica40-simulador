@@ -6,6 +6,7 @@ import { LAST_PRESENTER_ROOM, load, presenterKey, save } from "../lib/storage";
 export function CreateRoomPage() {
   const nav = useNavigate();
   const [live, setLive] = useState(true);
+  const [startWithSlides, setStartWithSlides] = useState(true);
   const [className, setClassName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +15,7 @@ export function CreateRoomPage() {
 
   async function create() {
     if (!live) {
-      nav("/ensaio");
+      nav(startWithSlides ? "/ensaio" : "/ensaio?slides=0");
       return;
     }
     setBusy(true);
@@ -23,7 +24,7 @@ export function CreateRoomPage() {
       const res = await fetch("/api/rooms", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ className, mode: "live" }),
+        body: JSON.stringify({ className, mode: "live", startWithSlides }),
       });
       const data = (await res.json()) as { code?: string; presenterToken?: string; error?: string };
       if (!res.ok || !data.code || !data.presenterToken) throw new Error(data.error ?? "Não foi possível criar a sala.");
@@ -91,6 +92,20 @@ export function CreateRoomPage() {
               <div className="mt-1.5 text-sm leading-[1.45] text-muted">Teste tudo sozinho: equipes e votos simulados, sem celulares e sem afetar salas reais.</div>
             </button>
           </div>
+          <label className="flex cursor-pointer items-start gap-3.5 rounded-xl border border-line-3 bg-panel-2 px-4 py-3.5">
+            <input
+              type="checkbox"
+              checked={startWithSlides}
+              onChange={(e) => setStartWithSlides(e.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0 accent-[#3B82F6]"
+            />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-[15px] font-semibold text-ink">Começar pelos slides da apresentação (13 folhas)</span>
+              <span className="text-xs leading-relaxed text-muted">
+                O telão abre no Slide 1 (capa do grupo) enquanto você explica a teoria; depois você libera o QR Code para a parte prática com um clique.
+              </span>
+            </span>
+          </label>
           {live && (
             <div className="flex flex-col gap-2">
               <label htmlFor="turma" className="text-[13px] text-muted">

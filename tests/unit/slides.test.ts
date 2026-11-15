@@ -1,0 +1,71 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { commandSchema } from "../../shared/protocol";
+import { createRoomState, RoomCore, RoomError } from "../../shared/room";
+import { SLIDE_COUNT, SLIDES } from "../../shared/slides";
+import { publicView } from "../../shared/views";
+import { SlideView } from "../../src/components/SlideView";
+import { Screen } from "../../src/pages/ScreenPage";
+
+function makeRoom(startWithSlides = false) {
+  let now = 1_000_000;
+  let id = 0;
+  return {
+    now: () => now,
+    core: new RoomCore(createRoomState({ code: "F4-SLID", mode: "live", className: "AIT-ELM-02", presenterHash: "h", now, startWithSlides }), {
+      now: () => now,
+      randomId: () => `t${++id}`,
+      randomCode: () => "123456",
+    }),
+  };
+}
+
+describe("apresentação de slides integrada ao telão", () => {
+  it("inicia no slide 0 quando startWithSlides=true e limpa ao ir para a parte prática ou iniciar sessão", () => {
+    const { core, now } = makeRoom(true);
+    expect(core.state.phase).toBe("LOBBY");
+    expect(core.state.slide).toBe(0);
+
+    core.command({ type: "setSlide", slide: 12 });
+    expect(publicView(core.state, new Set(), now()).slide).toBe(12);
+
+    core.command({ type: "setSlide", slide: null });
+    expect(publicView(core.state, new Set(), now()).slide).toBeNull();
+
+    // mesmo que um slide esteja aberto, startSession leva direto ao simulador
+    core.command({ type: "setSlide", slide: 4 });
+    core.command({ type: "startSession" });
+    expect(core.state.phase).toBe("READY");
+    expect(core.state.slide).toBeNull();
+  });
+
+  it("rejeita índices de slide inválidos no RoomCore e no schema Zod", () => {
+    const { core } = makeRoom(false);
+    expect(() => core.command({ type: "setSlide", slide: -1 })).toThrow(RoomError);
+    expect(() => core.command({ type: "setSlide", slide: SLIDE_COUNT })).toThrow(RoomError);
+    expect(() => core.command({ type: "setSlide", slide: 1.5 })).toThrow(RoomError);
+
+    expect(commandSchema.safeParse({ type: "setSlide", slide: 0 }).success).toBe(true);
+    expect(commandSchema.safeParse({ type: "setSlide", slide: null }).success).toBe(true);
+    expect(commandSchema.safeParse({ type: "setSlide", slide: SLIDE_COUNT }).success).toBe(false);
+    expect(commandSchema.safeParse({ type: "setSlide", slide: -1 }).success).toBe(false);
+  });
+
+  it("renderiza todas as 13 folhas sem erro e alterna com a tela prática do telão", () => {
+    expect(SLIDES).toHaveLength(13);
+    for (const s of SLIDES) {
+      const html = renderToStaticMarkup(createElement(SlideView, { slide: s.index }));
+      expect(html.toUpperCase()).toContain(s.title.toUpperCase().split(" ")[0]!);
+    }
+
+    const { core, now } = makeRoom(true);
+    const onSlide = renderToStaticMarkup(createElement(Screen, { v: publicView(core.state, new Set(), now()), offset: 0, status: "open", join: null }));
+    expect(onSlide).toContain("SENAI · ELETROMECÂNICA · AIT-ELM-02");
+    expect(onSlide).not.toContain("Simulador da fábrica inteligente");
+
+    core.command({ type: "setSlide", slide: null });
+    const onLobby = renderToStaticMarkup(createElement(Screen, { v: publicView(core.state, new Set(), now()), offset: 0, status: "open", join: null }));
+    expect(onLobby).toContain("Simulador da fábrica inteligente");
+  });
+});

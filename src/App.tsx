@@ -5,6 +5,7 @@ import { CenterMessage } from "./components/ui";
 
 // Cada tela é carregada sob demanda: o celular das equipes não baixa o código do painel/telão.
 const HomePage = lazy(() => import("./pages/HomePage").then((m) => ({ default: m.HomePage })));
+const SlidesPage = lazy(() => import("./pages/SlidesPage").then((m) => ({ default: m.SlidesPage })));
 const CreateRoomPage = lazy(() => import("./pages/CreateRoomPage").then((m) => ({ default: m.CreateRoomPage })));
 const LivePresenterPage = lazy(() => import("./pages/PresenterPage").then((m) => ({ default: m.LivePresenterPage })));
 const RehearsalPresenterPage = lazy(() => import("./pages/PresenterPage").then((m) => ({ default: m.RehearsalPresenterPage })));
@@ -37,6 +38,7 @@ function NotFound() {
 
 const router = createBrowserRouter([
   { path: "/", element: <Page><HomePage /></Page> },
+  { path: "/slides", element: <Page><SlidesPage /></Page> },
   { path: "/sala", element: <Page><CreateRoomPage /></Page> },
   { path: "/apresentador/:code", element: <WithCode render={(c) => <LivePresenterPage key={c} code={c} />} /> },
   { path: "/telao/:code", element: <WithCode render={(c) => <LiveScreenPage key={c} code={c} />} /> },

@@ -200,10 +200,10 @@ function rid(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
-export function useRehearsalRoom(): PresenterController {
+export function useRehearsalRoom(startWithSlides = true): PresenterController {
   const coreRef = useRef<RoomCore | null>(null);
   if (!coreRef.current) {
-    const state = createRoomState({ code: REHEARSAL_CODE, mode: "rehearsal", className: "Modo ensaio", presenterHash: "", now: Date.now() });
+    const state = createRoomState({ code: REHEARSAL_CODE, mode: "rehearsal", className: "Modo ensaio", presenterHash: "", now: Date.now(), startWithSlides });
     coreRef.current = new RoomCore(state, {
       now: () => Date.now(),
       randomId: rid,

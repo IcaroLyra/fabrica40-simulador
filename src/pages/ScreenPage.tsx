@@ -10,6 +10,7 @@ import type { Letter } from "../../shared/types";
 import type { PublicView } from "../../shared/views";
 import { Confetti } from "../components/Confetti";
 import { FactoryScene, targetSide } from "../components/FactoryScene";
+import { SlideView } from "../components/SlideView";
 import { CenterMessage, ConnectionBadge, FullscreenButton, JoinQr, Logo, ScaledStage, TrendChart } from "../components/ui";
 import { aggregate, metricLevel } from "../lib/aggregate";
 import { useLiveRoom, useMirrorRoom } from "../lib/controller";
@@ -60,6 +61,24 @@ export function Screen({ v, offset, status, join }: { v: PublicView; offset: num
   const factoryPhases = ["READY", "RUNNING", "WARNING", "RESUMING"];
   const headSub =
     ph === "LOBBY" ? "Simulador industrial interativo" : ph === "SESSION_COMPLETED" ? "Encerramento da apresentação" : `Simulação ${v.scenario + 1} de 5 · ${sc.name}`;
+
+  if (v.slide != null) {
+    return (
+      <ScaledStage width={1920} height={1080}>
+        <div className="relative h-[1080px] w-[1920px] overflow-hidden">
+          <SlideView slide={v.slide} />
+          {status !== "open" && (
+            <div className="absolute right-6 top-6 rounded-xl border border-line bg-panel/90 px-3.5 py-2 shadow-lg">
+              <ConnectionBadge status={status} />
+            </div>
+          )}
+          <div className="absolute bottom-3 right-3 opacity-0 transition-opacity focus-within:opacity-100 hover:opacity-100">
+            <FullscreenButton />
+          </div>
+        </div>
+      </ScaledStage>
+    );
+  }
 
   return (
     <ScaledStage width={1920} height={1080}>

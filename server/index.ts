@@ -27,15 +27,16 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
   } catch {
     // corpo opcional
   }
-  const b = (body ?? {}) as { className?: unknown; mode?: unknown };
+  const b = (body ?? {}) as { className?: unknown; mode?: unknown; startWithSlides?: unknown };
   const className = typeof b.className === "string" ? b.className.replace(/\s+/g, " ").trim().slice(0, 60) : "";
   const mode = b.mode === "rehearsal" ? "rehearsal" : "live";
+  const startWithSlides = b.startWithSlides === true;
   const token = randomToken();
   const presenterHash = await sha256(token);
   for (let attempt = 0; attempt < 6; attempt++) {
     const code = randomRoomCode();
-    const ok = await roomStub(env, code).init({ code, mode, className, presenterHash });
-    if (ok) return json({ code, presenterToken: token, mode, className }, 201);
+    const ok = await roomStub(env, code).init({ code, mode, className, presenterHash, startWithSlides });
+    if (ok) return json({ code, presenterToken: token, mode, className, startWithSlides }, 201);
   }
   return json({ error: "Não foi possível gerar um código de sala. Tente novamente." }, 503);
 }

@@ -1,6 +1,6 @@
 /** Central do apresentador: escolhe entre a sala de espera e a Central durante a apresentação. */
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import type { Command } from "../../shared/room";
 import type { Phase } from "../../shared/types";
 import { CenterMessage, ConnectionBadge, Toast } from "../components/ui";
@@ -54,7 +54,9 @@ function LiveShell({ code }: { code: string }) {
 }
 
 export function RehearsalPresenterPage() {
-  const ctrl = useRehearsalRoom();
+  const [search] = useSearchParams();
+  const startWithSlides = search.get("slides") !== "0";
+  const ctrl = useRehearsalRoom(startWithSlides);
   return <PresenterShell ctrl={ctrl} links={{ screen: "/ensaio/telao", join: "", remote: "", follow: "", pub: null }} />;
 }
 

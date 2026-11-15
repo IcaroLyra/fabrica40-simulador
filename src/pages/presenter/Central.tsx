@@ -1,7 +1,9 @@
 /** Central do apresentador durante a apresentação: cabeçalho, cenários, abas e controles. */
 import { useEffect, useMemo, useState } from "react";
 import { getScenario, SCENARIOS } from "../../../shared/scenarios";
+import { getSlideMeta, SLIDE_COUNT, SLIDES } from "../../../shared/slides";
 import type { PresenterView } from "../../../shared/views";
+import { SlideThumbnail } from "../../components/SlideView";
 import { ConnectionBadge, Logo } from "../../components/ui";
 import type { PresenterController } from "../../lib/controller";
 import { hexA } from "../../lib/format";
@@ -27,6 +29,7 @@ type TabId = (typeof TABS)[number][0];
 
 export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v: PresenterView; run: Run; links: Links }) {
   const [tab, setTab] = useState<TabId>("visao");
+  const [slidesOpen, setSlidesOpen] = useState(false);
   const sc = getScenario(v.scenario);
   const remaining = SCENARIOS.map((_, i) => i).filter((i) => !v.completed.includes(i) && i !== v.scenario);
   const last = remaining.length === 0;
@@ -47,7 +50,16 @@ export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v:
 
   const isSessionDone = v.phase === "SESSION_COMPLETED";
 
+  useEffect(() => {
+    if (!slidesOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSlidesOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [slidesOpen]);
+
   const ph = v.phase;
+  const activeSlide = v.slide;
+  const activeSlideMeta = activeSlide != null ? getSlideMeta(activeSlide) : null;
 
   return (
     <div className="flex min-h-screen flex-col gap-3 bg-bg p-3 text-ink xl:h-screen 2xl:p-4">
@@ -80,6 +92,17 @@ export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v:
           {!rehearsal && <ConnectionBadge status={ctrl.status} latency={ctrl.latency} />}
         </div>
         <nav className="flex flex-wrap gap-2" aria-label="Outras telas">
+          <button
+            className="rounded-lg border px-3 py-2 text-[13px] font-medium hover:border-info"
+            style={{
+              borderColor: activeSlide != null ? "#F2BF00" : "#26354F",
+              background: activeSlide != null ? "rgba(242,191,0,.14)" : "transparent",
+              color: activeSlide != null ? "#FDE68A" : "#CBD5E1",
+            }}
+            onClick={() => setSlidesOpen(true)}
+          >
+            {activeSlideMeta ? `Slides (${activeSlideMeta.num}/${SLIDE_COUNT})` : "Slides (13)"}
+          </button>
           <button className="rounded-lg border border-line-3 bg-transparent px-3 py-2 text-[13px] font-medium text-ink-2 hover:border-info" onClick={() => openWindow(links.screen)}>
             Abrir telão ↗
           </button>
@@ -87,6 +110,22 @@ export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v:
           <FollowPairing links={links} followKey={v.followKey} />
         </nav>
       </header>
+
+      {activeSlideMeta && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B45309] bg-[#1A1405] px-4 py-2.5 text-sm text-[#FCD34D]">
+          <span>
+            <b>Telão exibindo Slide {activeSlideMeta.num}/{SLIDE_COUNT}:</b> {activeSlideMeta.title}
+          </span>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setSlidesOpen(true)} className="rounded-lg border border-[#92400E] bg-panel px-3 py-1 text-xs font-semibold text-ink">
+              Trocar slide
+            </button>
+            <button onClick={() => void run({ type: "setSlide", slide: null })} className="rounded-lg border-none bg-ok px-3 py-1 text-xs font-bold text-[#052E16]">
+              Voltar telão para o simulador
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="flex min-h-0 grow flex-col gap-3 xl:flex-row">
         {/* ── coluna esquerda ── */}
@@ -203,6 +242,57 @@ export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v:
       </div>
 
       {!isSessionDone && <ControlBar v={v} run={run} snap={snap} last={last} remaining={remaining} />}
+
+      {slidesOpen && (
+        <div role="dialog" aria-modal="true" aria-label="Projetar slides no telão" className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(7,12,23,.86)] p-4" onClick={() => setSlidesOpen(false)}>
+          <div className="flex max-h-[90vh] w-[min(920px,100%)] flex-col gap-4 rounded-2xl border border-line bg-panel p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="disp m-0 text-xl font-bold">Slides da apresentação (13 folhas)</h2>
+                <p className="m-0 mt-0.5 text-xs text-muted">Clique em qualquer folha para exibir no telão durante a aula ou volte para o simulador.</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {activeSlide != null && (
+                  <button
+                    onClick={() => {
+                      void run({ type: "setSlide", slide: null });
+                      setSlidesOpen(false);
+                    }}
+                    className="min-h-10 rounded-lg border-none bg-ok px-4 text-xs font-bold text-[#052E16]"
+                  >
+                    Voltar telão para o simulador
+                  </button>
+                )}
+                <button onClick={() => setSlidesOpen(false)} className="min-h-10 rounded-lg border border-line-3 bg-transparent px-4 text-xs font-semibold text-ink">
+                  Fechar
+                </button>
+              </div>
+            </div>
+            <div className="scroll grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3 overflow-y-auto pr-1">
+              {SLIDES.map((s) => {
+                const cur = activeSlide === s.index;
+                return (
+                  <button
+                    key={s.num}
+                    onClick={() => void run({ type: "setSlide", slide: s.index })}
+                    className="flex flex-col gap-2 rounded-xl border p-2 text-left text-ink hover:border-info"
+                    style={{
+                      background: cur ? "#172554" : "#0F182B",
+                      borderColor: cur ? "#F2BF00" : "#26354F",
+                    }}
+                  >
+                    <SlideThumbnail slide={s.index} width={196} />
+                    <div className="flex items-center gap-1.5">
+                      <span className="mono rounded bg-[#F2BF00] px-1.5 py-0.5 text-[10px] font-bold text-[#1D2632]">{s.num}</span>
+                      <span className="truncate text-xs font-semibold">{s.title}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

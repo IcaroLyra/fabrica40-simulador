@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { AnyView } from "./views";
 
 import { PROTOCOL_VERSION } from "./codes";
+import { SLIDE_COUNT } from "./slides";
 export { PROTOCOL_VERSION, ROOM_CODE_RE, normalizeRoomCode } from "./codes";
 
 const letter = z.enum(["A", "B", "C", "D"]);
@@ -13,6 +14,7 @@ const msgId = z.string().min(1).max(64);
 
 export const commandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("startSession") }),
+  z.object({ type: z.literal("setSlide"), slide: z.number().int().min(0).max(SLIDE_COUNT - 1).nullable() }),
   z.object({ type: z.literal("selectScenario"), scenario: z.number().int().min(0).max(4) }),
   z.object({ type: z.literal("start") }),
   z.object({ type: z.literal("pause") }),

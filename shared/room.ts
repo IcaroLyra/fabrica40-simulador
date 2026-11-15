@@ -7,6 +7,7 @@
  */
 import { CRIT_T, RESUME_TICKS, warnTick } from "./engine";
 import { getScenario, optionScore, SCENARIO_COUNT } from "./scenarios";
+import { SLIDE_COUNT } from "./slides";
 import type { Letter, Phase, RoomMode, Speed } from "./types";
 import { LETTERS, phaseIndex, SPEED_TICK_MS } from "./types";
 
@@ -73,11 +74,14 @@ export interface RoomState {
   completed: number[];
   teams: TeamRecord[];
   showQr: boolean;
+  /** Índice do slide teórico exibido no telão (0..12) ou null para exibir o simulador/QR Code. */
+  slide?: number | null;
   lastActivity: number;
 }
 
 export type Command =
   | { type: "startSession" }
+  | { type: "setSlide"; slide: number | null }
   | { type: "selectScenario"; scenario: number }
   | { type: "start" }
   | { type: "pause" }
@@ -130,6 +134,7 @@ export function createRoomState(args: {
   className: string;
   presenterHash: string;
   now: number;
+  startWithSlides?: boolean;
 }): RoomState {
   return {
     v: 1,
@@ -148,6 +153,7 @@ export function createRoomState(args: {
     completed: [],
     teams: [],
     showQr: true,
+    slide: args.startWithSlides ? 0 : null,
     lastActivity: args.now,
   };
 }
@@ -325,8 +331,16 @@ export class RoomCore {
     switch (cmd.type) {
       case "startSession":
         this.requirePhase("LOBBY");
+        s.slide = null;
         this.resetRound(0);
         break;
+      case "setSlide": {
+        if (cmd.slide !== null && (!Number.isInteger(cmd.slide) || cmd.slide < 0 || cmd.slide >= SLIDE_COUNT)) {
+          fail("invalid", "Slide inválido.");
+        }
+        s.slide = cmd.slide;
+        break;
+      }
       case "selectScenario": {
         if (!Number.isInteger(cmd.scenario) || cmd.scenario < 0 || cmd.scenario >= SCENARIO_COUNT) fail("invalid", "Cenário inválido.");
         if (s.phase === "LOBBY" || s.phase === "SESSION_COMPLETED") fail("invalid_transition", "Inicie a apresentação antes de escolher um cenário.");
@@ -443,6 +457,7 @@ export class RoomCore {
         s.phase = "LOBBY";
         s.sim = freshSim(s.sim.speed);
         s.showQr = true;
+        s.slide = null;
         break;
       case "toggleQr":
         s.showQr = !s.showQr;

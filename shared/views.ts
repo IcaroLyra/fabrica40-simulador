@@ -48,6 +48,7 @@ export interface PublicView {
   scenario: number;
   completed: number[];
   showQr: boolean;
+  slide: number | null;
   sim: SimState;
   serverNow: number;
   teams: TeamPublic[];
@@ -138,6 +139,7 @@ function baseView(state: RoomState, online: Set<string>, now: number, role: Publ
     scenario: state.scenario,
     completed: [...state.completed],
     showQr: state.showQr,
+    slide: state.slide ?? null,
     sim: { ...state.sim },
     serverNow: now,
     teams,

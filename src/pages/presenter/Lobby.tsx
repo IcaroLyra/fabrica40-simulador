@@ -1,6 +1,9 @@
 /** Sala de espera: acesso das equipes (QR Code) e lista de equipes conectadas. */
+import { useEffect } from "react";
 import { Link } from "react-router";
+import { getSlideMeta, SLIDE_COUNT, SLIDES } from "../../../shared/slides";
 import type { PresenterView } from "../../../shared/views";
+import { SlideThumbnail } from "../../components/SlideView";
 import { ConnectionBadge, JoinQr, Logo } from "../../components/ui";
 import type { PresenterController } from "../../lib/controller";
 import { displayHost, type PublicOrigin } from "../../lib/publicUrl";
@@ -43,6 +46,26 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
   const step = (on: boolean, done: boolean) => ({ background: done ? "#14532D" : on ? "#1D4ED8" : "#0B1120", color: done ? "#86EFAC" : on ? "#fff" : "#64748B" });
   const host = links.pub ? displayHost(links.pub.origin) : "";
   const loopback = !!links.pub?.loopback;
+  const slideIdx = v.slide;
+  const slideMeta = slideIdx != null ? getSlideMeta(slideIdx) : null;
+
+  useEffect(() => {
+    if (slideIdx == null) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowRight" && slideIdx < SLIDE_COUNT - 1) {
+        e.preventDefault();
+        void run({ type: "setSlide", slide: slideIdx + 1 });
+      } else if (e.key === "ArrowLeft" && slideIdx > 0) {
+        e.preventDefault();
+        void run({ type: "setSlide", slide: slideIdx - 1 });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [slideIdx, run]);
+
   const checks = [
     { title: "Tela estendida ativada", text: "No Windows, tecle Win + P e escolha “Estender”. Painel no notebook, telão no projetor.", done: false },
     { title: "Telão em tela cheia", text: "Abra o telão, arraste a janela para o projetor e pressione F11.", done: false },
@@ -125,7 +148,78 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
           )}
         </section>
 
-        <section aria-label="Equipes conectadas" className="box-border flex min-w-0 grow flex-col gap-[18px] rounded-[14px] border border-line bg-panel p-7">
+        <section aria-label="Equipes e slides" className="box-border flex min-w-0 grow flex-col gap-[18px] rounded-[14px] border border-line bg-panel p-7">
+          {slideIdx != null && slideMeta ? (
+            <div aria-label="Controle dos slides" className="flex flex-col gap-3 rounded-xl border border-[#1E40AF] bg-[rgba(59,130,246,.08)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="rounded bg-[#F2BF00] px-2 py-0.5 text-[11px] font-bold tracking-[.08em] text-[#1D2632]">
+                    SLIDE {slideMeta.num}/{SLIDE_COUNT}
+                  </span>
+                  <span className="text-base font-bold text-ink">{slideMeta.title}</span>
+                </div>
+                <span className="text-xs text-muted">Atalho: setas ← → do teclado</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => run({ type: "setSlide", slide: Math.max(0, slideIdx - 1) })}
+                  disabled={slideIdx <= 0}
+                  className="min-h-10 rounded-lg border border-line-4 bg-panel-2 px-3.5 text-sm font-semibold text-ink"
+                >
+                  ← Anterior
+                </button>
+                <button
+                  onClick={() => run({ type: "setSlide", slide: Math.min(SLIDE_COUNT - 1, slideIdx + 1) })}
+                  disabled={slideIdx >= SLIDE_COUNT - 1}
+                  className="min-h-10 rounded-lg border border-info bg-info px-4 text-sm font-bold text-white"
+                >
+                  Próximo slide →
+                </button>
+                <div className="grow" />
+                <button
+                  onClick={() => run({ type: "setSlide", slide: null })}
+                  className="min-h-10 rounded-lg border-none bg-ok px-4 text-sm font-bold text-[#052E16] hover:bg-[#16A34A]"
+                >
+                  Ir para a parte prática (QR Code) →
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Ir para o slide">
+                {SLIDES.map((s) => {
+                  const active = s.index === slideIdx;
+                  return (
+                    <button
+                      key={s.num}
+                      onClick={() => run({ type: "setSlide", slide: s.index })}
+                      title={`${s.num} · ${s.title}`}
+                      aria-current={active ? "true" : undefined}
+                      className="mono h-8 min-w-[34px] rounded-md border px-2 text-xs font-bold"
+                      style={{
+                        background: active ? "#F2BF00" : "#0F182B",
+                        borderColor: active ? "#F2BF00" : "#26354F",
+                        color: active ? "#1D2632" : "#CBD5E1",
+                      }}
+                    >
+                      {s.num}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-2 bg-panel-2 px-4 py-3">
+              <div>
+                <div className="text-sm font-semibold text-ink">Telão exibindo a parte prática (entrada das equipes)</div>
+                <div className="text-xs text-muted">Se quiser mostrar ou revisar os 13 slides teóricos antes de iniciar, abra no telão quando precisar.</div>
+              </div>
+              <button
+                onClick={() => run({ type: "setSlide", slide: 0 })}
+                className="min-h-10 shrink-0 rounded-lg border border-line-4 bg-[#1C2940] px-3.5 text-xs font-semibold text-ink hover:border-info"
+              >
+                Apresentar slides no telão (1/13)
+              </button>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-3.5">
             <h2 className="disp m-0 text-[28px] font-bold">Equipes conectadas</h2>
             <span className="mono text-lg text-muted">
@@ -159,22 +253,28 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
         <aside className="flex shrink-0 flex-col gap-4 xl:w-[400px]">
           <section className="flex flex-col gap-3 rounded-[14px] border border-line bg-panel p-5">
             <span className="text-xs uppercase tracking-[.08em] text-muted">Telão (segunda tela)</span>
-            <div className="box-border flex aspect-video items-center justify-center gap-4 rounded-[10px] border border-line-3 bg-bg p-3.5">
-              {v.showQr && !rehearsal ? (
-                <>
-                  <div className="flex h-[84px] w-[84px] items-center justify-center rounded-md bg-ink">
-                    <JoinQr url={links.join} loopback={loopback} size={70} label="Miniatura do QR Code" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-muted">Entre com o código</div>
-                    <div className="mono text-xl font-bold tracking-[.1em]">{v.code}</div>
-                    <div className="mt-1 text-[11px] text-[#4ADE80]">{v.teams.length} equipes na sala</div>
-                  </div>
-                </>
-              ) : (
-                <div className="text-center text-[13px] text-muted">{rehearsal ? "Telão do ensaio: abertura e equipes simuladas" : "QR Code oculto · telão mostra a abertura"}</div>
-              )}
-            </div>
+            {slideIdx != null ? (
+              <div className="flex justify-center">
+                <SlideThumbnail slide={slideIdx} width={356} />
+              </div>
+            ) : (
+              <div className="box-border flex aspect-video items-center justify-center gap-4 rounded-[10px] border border-line-3 bg-bg p-3.5">
+                {v.showQr && !rehearsal ? (
+                  <>
+                    <div className="flex h-[84px] w-[84px] items-center justify-center rounded-md bg-ink">
+                      <JoinQr url={links.join} loopback={loopback} size={70} label="Miniatura do QR Code" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-muted">Entre com o código</div>
+                      <div className="mono text-xl font-bold tracking-[.1em]">{v.code}</div>
+                      <div className="mt-1 text-[11px] text-[#4ADE80]">{v.teams.length} equipes na sala</div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center text-[13px] text-muted">{rehearsal ? "Telão do ensaio: abertura e equipes simuladas" : "QR Code oculto · telão mostra a abertura"}</div>
+                )}
+              </div>
+            )}
             <button onClick={() => openWindow(links.screen)} className="self-start border-none bg-transparent p-0 text-[13px] text-[#93C5FD] underline">
               Abrir o telão em outra janela ↗
             </button>

@@ -56,7 +56,7 @@ export class RoomDurableObject extends DurableObject<Env> {
   }
 
   /** RPC: inicializa a sala. Retorna false se o código já estiver em uso. */
-  async init(args: { code: string; mode: RoomMode; className: string; presenterHash: string }): Promise<boolean> {
+  async init(args: { code: string; mode: RoomMode; className: string; presenterHash: string; startWithSlides?: boolean }): Promise<boolean> {
     if (this.room) return false;
     this.room = createRoomState({ ...args, now: Date.now() });
     this.room.followKey = randomToken();

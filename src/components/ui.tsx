@@ -190,18 +190,30 @@ export function TrendChart({
   );
 }
 
-/** Mantém um palco de tamanho fixo (ex.: 1920×1080) escalado para caber na janela. */
-export function ScaledStage({ width, height, children }: { width: number; height: number; children: ReactNode }) {
+/** Mantém um palco de tamanho fixo (ex.: 1920×1080) escalado para caber na janela ou no container. */
+export function ScaledStage({ width, height, contained = false, children }: { width: number; height: number; contained?: boolean; children: ReactNode }) {
   const [scale, setScale] = useState(1);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / width, window.innerHeight / height));
+    const fit = () => {
+      if (contained && ref.current) {
+        const { clientWidth, clientHeight } = ref.current;
+        if (clientWidth > 0 && clientHeight > 0) setScale(Math.min(clientWidth / width, clientHeight / height));
+      } else {
+        setScale(Math.min(window.innerWidth / width, window.innerHeight / height));
+      }
+    };
     fit();
     window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [width, height]);
+    const ro = contained && ref.current && typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    if (ro && ref.current) ro.observe(ref.current);
+    return () => {
+      window.removeEventListener("resize", fit);
+      ro?.disconnect();
+    };
+  }, [width, height, contained]);
   return (
-    <div ref={ref} className="fixed inset-0 flex items-center justify-center overflow-hidden bg-bg">
+    <div ref={ref} className={contained ? "relative flex min-h-0 w-full grow items-center justify-center overflow-hidden bg-bg" : "fixed inset-0 flex items-center justify-center overflow-hidden bg-bg"}>
       <div style={{ width, height, transform: `scale(${scale})`, transformOrigin: "center", flexShrink: 0 }}>{children}</div>
     </div>
   );

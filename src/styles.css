@@ -61,6 +61,278 @@ a:hover {
 .disp {
   font-family: var(--font-disp);
 }
+.slide-disp {
+  font-family: "Barlow Condensed", "Space Grotesk", var(--font-sans);
+}
+.slide-body {
+  font-family: "Barlow", var(--font-sans);
+}
+.slide-mono {
+  font-family: "IBM Plex Mono", var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.home-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 15%, #000 35%, transparent 100%);
+  animation: homeGridDrift 22s linear infinite;
+}
+@keyframes homeGridDrift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 40px 40px;
+  }
+}
+
+.home-glow-pulse {
+  animation: homeGlowPulse 6s ease-in-out infinite;
+}
+@keyframes homeGlowPulse {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+.home-fade-up {
+  animation: homeFadeUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes homeFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.home-chart-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: homeChartPing 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes homeChartPing {
+  0% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+.home-line-draw {
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: homeLineDraw 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes homeLineDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.home-step-glow {
+  animation: homeStepGlow 5s ease-in-out infinite;
+}
+@keyframes homeStepGlow {
+  0%,
+  25%,
+  100% {
+    border-color: rgba(30, 43, 68, 1);
+  }
+  12% {
+    border-color: rgba(96, 165, 250, 0.65);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.22);
+  }
+}
+
+.home-card-hover {
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+.home-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.9), 0 0 0 1px rgba(59, 130, 246, 0.22);
+}
+.slide-hazard-h {
+  background: repeating-linear-gradient(-55deg, #f0bc00 0 22px, #1d2632 22px 44px);
+}
+.slide-hazard-v {
+  background: repeating-linear-gradient(-45deg, #f0bc00 0 16px, #1d2632 16px 32px);
+}
+
+/* ───────── Animações dos slides teóricos ───────── */
+.slide-enter {
+  animation: slideEnter 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes slideEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.slide-stagger {
+  animation: slideStagger 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes slideStagger {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.slide-bar-grow {
+  transform-origin: left center;
+  animation: slideBarGrow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes slideBarGrow {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.slide-gear-spin {
+  animation: slideGearSpin 26s linear infinite;
+}
+@keyframes slideGearSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.slide-alert-pulse {
+  animation: slideAlertPulse 1.8s ease-in-out infinite;
+}
+@keyframes slideAlertPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(240, 188, 0, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(240, 188, 0, 0);
+  }
+}
+
+.slide-arrow-pulse {
+  animation: slideArrowPulse 1.8s ease-in-out infinite;
+}
+@keyframes slideArrowPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateX(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(4px);
+  }
+}
+
+.slide-layer-build {
+  animation: slideLayerBuild 3.2s ease-in-out infinite;
+}
+@keyframes slideLayerBuild {
+  0%,
+  12% {
+    opacity: 0.12;
+    transform: translateY(-4px);
+  }
+  28%,
+  85% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  95%,
+  100% {
+    opacity: 0.12;
+  }
+}
+
+.slide-nozzle-bob {
+  animation: slideNozzleBob 1.6s ease-in-out infinite;
+}
+@keyframes slideNozzleBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.slide-sub-cut {
+  animation: slideSubCut 3.2s ease-in-out infinite;
+}
+@keyframes slideSubCut {
+  0%,
+  20% {
+    opacity: 0.9;
+  }
+  50%,
+  80% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-enter,
+  .slide-stagger,
+  .slide-bar-grow,
+  .slide-gear-spin,
+  .slide-alert-pulse,
+  .slide-arrow-pulse,
+  .slide-layer-build,
+  .slide-nozzle-bob,
+  .slide-sub-cut,
+  .home-grid-bg,
+  .home-glow-pulse,
+  .home-fade-up,
+  .home-chart-ping,
+  .home-line-draw,
+  .home-step-glow {
+    animation: none !important;
+  }
+  .home-card-hover {
+    transition: none !important;
+  }
+}
 button {
   font-family: inherit;
   cursor: pointer;

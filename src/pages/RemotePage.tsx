@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { Command } from "../../shared/room";
 import { getScenario, SCENARIOS, type ScenarioDef } from "../../shared/scenarios";
+import { getSlideMeta, SLIDE_COUNT } from "../../shared/slides";
 import type { Phase } from "../../shared/types";
 import type { PublicView } from "../../shared/views";
 import { CenterMessage, ConnectionBadge, Logo, Toast } from "../components/ui";
@@ -82,6 +83,8 @@ function Remote({ code }: { code: string }) {
   // a próxima ação recomendada vem primeiro, maior
   const ordered = [...controls].sort((a, b) => (b.key === recKey ? 1 : 0) - (a.key === recKey ? 1 : 0));
   const online = v.teams.filter((t) => t.online).length;
+  const slideIdx = v.slide;
+  const slideMeta = slideIdx != null ? getSlideMeta(slideIdx) : null;
 
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-[480px] flex-col bg-bg text-ink">
@@ -101,14 +104,51 @@ function Remote({ code }: { code: string }) {
       </div>
 
       <main className="box-border flex grow flex-col gap-3.5 px-[18px] pt-4 pb-[max(18px,env(safe-area-inset-bottom))]">
+        {slideIdx != null && slideMeta && (
+          <section aria-label="Controle dos slides" className="flex flex-col gap-3 rounded-xl border border-[#1E40AF] bg-[#172554]/50 px-4 py-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="rounded bg-[#F2BF00] px-2 py-0.5 text-[11px] font-bold tracking-[.08em] text-[#1D2632]">
+                SLIDE {slideMeta.num}/{SLIDE_COUNT}
+              </span>
+              <span className="text-xs text-[#BFDBFE]">Exibindo no telão</span>
+            </div>
+            <div>
+              <div className="text-base font-bold text-ink">{slideMeta.title}</div>
+              <div className="text-xs text-ink-2">{slideMeta.subtitle}</div>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                onClick={() => void run({ type: "setSlide", slide: Math.max(0, slideIdx - 1) })}
+                disabled={slideIdx <= 0}
+                className="min-h-[54px] rounded-xl border border-line-4 bg-panel px-3 text-base font-bold text-ink"
+              >
+                ← Anterior
+              </button>
+              <button
+                onClick={() => void run({ type: "setSlide", slide: Math.min(SLIDE_COUNT - 1, slideIdx + 1) })}
+                disabled={slideIdx >= SLIDE_COUNT - 1}
+                className="min-h-[54px] rounded-xl border border-info bg-info px-3 text-base font-bold text-white"
+              >
+                Próximo →
+              </button>
+            </div>
+            <button
+              onClick={() => void run({ type: "setSlide", slide: null })}
+              className="min-h-[52px] rounded-xl border-none bg-ok px-4 text-base font-bold text-[#052E16]"
+            >
+              {ph === "LOBBY" ? "Ir para a parte prática (QR Code) →" : "Voltar telão para o simulador →"}
+            </button>
+          </section>
+        )}
+
         <div className="flex flex-col gap-1.5 rounded-xl border border-line bg-panel px-4 py-3">
           <span className="text-[11px] font-bold uppercase tracking-[.08em]" style={{ color: stg.color }}>
             ● {stg.label}
           </span>
           <span className="text-[15px] leading-snug text-ink-2" aria-live="polite">
-            {ph === "LOBBY" ? "Quando as equipes tiverem entrado, inicie a apresentação." : `➜ ${nextHint(ph, v.sim.manualPause, last)}`}
+            {slideMeta ? `Telão no slide ${slideMeta.num}/${SLIDE_COUNT}. Passe os slides acima ou libere a parte prática.` : ph === "LOBBY" ? "Quando as equipes tiverem entrado, inicie a apresentação." : `➜ ${nextHint(ph, v.sim.manualPause, last)}`}
           </span>
-          <span className="text-xs text-muted">Telão: {stg.screenTitle}</span>
+          <span className="text-xs text-muted">Telão: {slideMeta ? `Slide ${slideMeta.num}/${SLIDE_COUNT}` : stg.screenTitle}</span>
         </div>
 
         {ph !== "LOBBY" && ph !== "SESSION_COMPLETED" && (
@@ -128,13 +168,23 @@ function Remote({ code }: { code: string }) {
         )}
 
         {ph === "LOBBY" && (
-          <button
-            onClick={() => void run({ type: "startSession" }, "LOBBY")}
-            disabled={v.teams.length === 0}
-            className="min-h-[64px] rounded-xl border-none bg-info px-4 text-lg font-bold text-white disabled:opacity-40"
-          >
-            Iniciar apresentação
-          </button>
+          <div className="flex flex-col gap-2.5">
+            <button
+              onClick={() => void run({ type: "startSession" }, "LOBBY")}
+              disabled={v.teams.length === 0}
+              className="min-h-[64px] rounded-xl border-none bg-info px-4 text-lg font-bold text-white disabled:opacity-40"
+            >
+              Iniciar apresentação · Simulação 1
+            </button>
+            {slideIdx == null && (
+              <button
+                onClick={() => void run({ type: "setSlide", slide: 0 })}
+                className="min-h-[48px] rounded-xl border border-line-4 bg-panel px-4 text-sm font-semibold text-ink"
+              >
+                Exibir slides no telão (1/13)
+              </button>
+            )}
+          </div>
         )}
 
         <div className="flex flex-col gap-2.5">

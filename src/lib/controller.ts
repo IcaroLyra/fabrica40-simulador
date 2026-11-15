@@ -122,7 +122,7 @@ export function useLivePresenter(code: string): PresenterController {
 
 export function useLiveTeam(code: string) {
   const room = useLiveRoom<TeamView>(code, "team");
-  const { request, rehello, setTeamId } = room;
+  const { request, rehello, setTeamId, clearError } = room;
   const ids = useRef(teamIdentity(code));
   useEffect(() => {
     ids.current = teamIdentity(code);
@@ -144,12 +144,13 @@ export function useLiveTeam(code: string) {
     (a: Ack, name: string) => {
       if (a.ok && a.token && a.teamId) {
         ids.current.remember({ teamId: a.teamId, name, token: a.token });
+        clearError();
         setTeamId(a.teamId);
         refresh();
         rehello();
       }
     },
-    [refresh, rehello, setTeamId],
+    [refresh, rehello, setTeamId, clearError],
   );
   const join = useCallback(
     async (name: string): Promise<CommandResult> => {
@@ -171,19 +172,21 @@ export function useLiveTeam(code: string) {
   const continueAs = useCallback(
     (t: StoredTeam) => {
       if (ids.current.select(t.teamId)) {
+        clearError();
         refresh();
         rehello();
       }
     },
-    [refresh, rehello],
+    [refresh, rehello, clearError],
   );
   /** Esta aba deixa de representar a equipe (a identidade continua salva no aparelho). */
   const leaveTab = useCallback(() => {
     ids.current.release();
+    clearError();
     setTeamId(null);
     refresh();
     rehello();
-  }, [refresh, rehello, setTeamId]);
+  }, [refresh, rehello, setTeamId, clearError]);
   const vote = useCallback(
     async (scenario: number, letter: Letter): Promise<CommandResult> => ackResult(await request({ type: "vote", scenario, letter })),
     [request],

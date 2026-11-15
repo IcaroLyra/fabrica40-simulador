@@ -353,6 +353,10 @@ export class RoomCore {
         if (!Number.isInteger(cmd.scenario) || cmd.scenario < 0 || cmd.scenario >= SCENARIO_COUNT) fail("invalid", "Cenário inválido.");
         if (s.phase === "LOBBY" || s.phase === "SESSION_COMPLETED") fail("invalid_transition", "Inicie a apresentação antes de escolher um cenário.");
         if (s.phase === "VOTING_OPEN") fail("invalid_transition", "Encerre a votação antes de trocar de cenário.");
+        // Re-selecionar um cenário já concluído o refaz do zero (como restartScenario): evita pontos
+        // antigos que somem ao iniciar a rodada ou reaparecem ao trocar de cenário.
+        delete s.rounds[String(cmd.scenario)];
+        s.completed = s.completed.filter((i) => i !== cmd.scenario);
         this.resetRound(cmd.scenario);
         break;
       }

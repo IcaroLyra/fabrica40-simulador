@@ -60,7 +60,13 @@ export default {
     }
 
     if (parts[1] === "rooms" && parts[2]) {
-      const code = normalizeRoomCode(decodeURIComponent(parts[2]));
+      let decoded: string;
+      try {
+        decoded = decodeURIComponent(parts[2]);
+      } catch {
+        return json({ error: "Código de sala inválido." }, 400);
+      }
+      const code = normalizeRoomCode(decoded);
       if (!ROOM_CODE_RE.test(code)) return json({ error: "Código de sala inválido." }, 400);
       const stub = roomStub(env, code);
       if (parts.length === 3 && request.method === "GET") {
@@ -68,7 +74,7 @@ export default {
         return info ? json({ code, ...info }) : json({ error: "Sala não encontrada." }, 404);
       }
       if (parts.length === 4 && parts[3] === "ws") {
-        if (request.headers.get("Upgrade") !== "websocket") return json({ error: "Esperado WebSocket." }, 426);
+        if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return json({ error: "Esperado WebSocket." }, 426);
         return stub.fetch(request);
       }
     }

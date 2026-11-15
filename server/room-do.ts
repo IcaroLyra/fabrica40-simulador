@@ -72,7 +72,7 @@ export class RoomDurableObject extends DurableObject<Env> {
 
   override async fetch(request: Request): Promise<Response> {
     if (!this.room) return new Response("Sala não encontrada", { status: 404 });
-    if (request.headers.get("Upgrade") !== "websocket") return new Response("Esperado WebSocket", { status: 426 });
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("Esperado WebSocket", { status: 426 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair) as [WebSocket, WebSocket];
     this.ctx.acceptWebSocket(server);
@@ -231,8 +231,16 @@ export class RoomDurableObject extends DurableObject<Env> {
     if (!this.room) return;
     const now = Date.now();
     const sockets = this.ctx.getWebSockets();
-    if (now - this.room.lastActivity > ROOM_IDLE_TTL_MS && sockets.length === 0) {
-      // Sala temporária abandonada: remove todos os dados.
+    if (now - this.room.lastActivity > ROOM_IDLE_TTL_MS) {
+      // Sala temporária abandonada: remove todos os dados. Abas esquecidas abertas são encerradas,
+      // senão o alarme reagendado ficaria no passado e dispararia em loop.
+      for (const ws of sockets) {
+        try {
+          ws.close(4004, "Sala expirada");
+        } catch {
+          // já encerrado
+        }
+      }
       await this.ctx.storage.deleteAll();
       this.room = null;
       return;

@@ -20,13 +20,22 @@ import { snapshot, useNow } from "../lib/sim";
 import { followKey, load, presenterKey, save } from "../lib/storage";
 import { controlStyle, execControl, presenterControls } from "./presenter/ControlBar";
 
+function safeDecode(s: string): string | null {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return null;
+  }
+}
+
 /** Lê a credencial vinda do QR Code (uma única vez) e limpa a URL. */
 function useTokenFromFragment(code: string): boolean {
   const [has, setHas] = useState(() => {
     const m = /(?:^#|&)t=([^&]+)/.exec(window.location.hash);
     if (m) {
-      // não sobrescreve uma credencial já guardada (ex.: a do próprio computador do apresentador)
-      if (!load(presenterKey(code))) save(presenterKey(code), decodeURIComponent(m[1]!));
+      // Um QR novo sempre vale mais que uma credencial antiga/inválida guardada para a sala.
+      const t = safeDecode(m[1]!);
+      if (t) save(presenterKey(code), t);
       window.history.replaceState(null, "", window.location.pathname);
     }
     return !!load(presenterKey(code));
@@ -344,7 +353,8 @@ function useFollowKeyFromFragment(code: string): boolean {
   const [has] = useState(() => {
     const m = /(?:^#|&)k=([^&]+)/.exec(window.location.hash);
     if (m) {
-      save(followKey(code), decodeURIComponent(m[1]!));
+      const k = safeDecode(m[1]!);
+      if (k) save(followKey(code), k);
       window.history.replaceState(null, "", window.location.pathname);
     }
     return !!load(followKey(code));

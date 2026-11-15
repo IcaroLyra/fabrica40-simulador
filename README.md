@@ -1,291 +1,339 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="76" height="76" alt="Fábrica 4.0 logo" />
+
 # Fábrica 4.0 — Simulador Industrial Interativo
 
-Simulador multiplayer para a apresentação do **Grupo 2 · Tecnologias Habilitadoras da Indústria 4.0**.
-Uma fábrica inteligente funciona sozinha no telão, um problema surge aos poucos, a simulação **pausa
-automaticamente** no limite crítico, o apresentador explica, **as equipes votam pelo celular** e cada
-decisão produz consequências visíveis e pontuação.
+**Simulador multiplayer em tempo real para a apresentação do Grupo 2 · Tecnologias Habilitadoras da Indústria 4.0**  
+*(SENAI · Eletromecânica · AIT-ELM-02)*
 
-> **Todos os números industriais são fictícios**, criados para fins didáticos. Não representam limites
-> reais de equipamentos nem dados de empresas. A comunicação multiplayer, as votações, a sincronização
-> e o controle da apresentação funcionam de verdade.
+Uma fábrica inteligente opera ao vivo no telão, falhas evoluem progressivamente nos sensores, a simulação **pausa automaticamente** no limite crítico, o apresentador contextualiza o cenário, **as equipes votam pelo celular** e cada decisão gera consequências visíveis, diagnóstico técnico e pontuação.
 
----
+<p>
+  <img src="https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Cloudflare_Workers-Durable_Objects-F38020?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Cloudflare Workers" />
+  <img src="https://img.shields.io/badge/Vitest-Unit_%26_E2E-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
+</p>
 
-## Sumário
+[Como funciona](#como-funciona) •
+[Cenários](#os-5-cenários) •
+[Telas e rotas](#telas-e-rotas) •
+[Execução local](#execução-local) •
+[Testes e CI](#testes-e-ci) •
+[Arquitetura](#arquitetura) •
+[Deploy](#implantação-na-cloudflare)
 
-1. [Telas](#telas)
-2. [Stack](#stack)
-3. [Estrutura de pastas](#estrutura-de-pastas)
-4. [Pré-requisitos e instalação](#pré-requisitos-e-instalação)
-5. [Execução local](#execução-local)
-6. [Testes](#testes)
-7. [Modo ensaio](#modo-ensaio)
-8. [Uso pelo apresentador](#uso-pelo-apresentador)
-9. [Uso pelos alunos](#uso-pelos-alunos)
-10. [Implantação na Cloudflare](#implantação-na-cloudflare)
-11. [Variáveis de ambiente](#variáveis-de-ambiente)
-12. [Decisões de arquitetura](#decisões-de-arquitetura)
-13. [Limitações conhecidas](#limitações-conhecidas)
-
-Roteiro para conferir tudo antes da apresentação: [`docs/ROTEIRO-DEMONSTRACAO.md`](docs/ROTEIRO-DEMONSTRACAO.md).
-**Uso em sala (celulares, projetor, rede, recuperação):** [`docs/APRESENTACAO-PRESENCIAL.md`](docs/APRESENTACAO-PRESENCIAL.md).
+</div>
 
 ---
 
-## Telas
+> [!NOTE]
+> **Aviso didático:** Todos os valores industriais exibidos nas simulações (temperaturas, vibrações, pressões e métricas operacionais) são fictícios e foram elaborados exclusivamente para fins educacionais. Já a comunicação multiplayer via WebSocket, o controle por alarme no servidor, o sigilo das votações e a sincronização entre telas funcionam em tempo real.
 
-| Rota | Tela | Quem usa |
-| --- | --- | --- |
-| `/` | Página inicial | todos |
-| `/sala` | Criar sala (modo apresentação ou ensaio) | apresentador |
-| `/apresentador/:código` | Sala (QR Code, equipes) e **Central do apresentador** (privada) | apresentador |
-| `/telao/:código` | **Telão** 1920×1080, somente leitura | projetor |
-| `/monitor/:código` | Monitoramento da fábrica (dashboard), somente leitura | apresentador / projetor |
-| `/controle/:código` | **Controle remoto** no celular: iniciar, votação, revelar e avançar, sem a fábrica. Pareado pelo QR Code de "Controlar pelo celular" na Central (só no modo apresentação) | apresentador |
-| `/entrar` e `/entrar/:código` | **Celular das equipes** | alunos |
-| `/ensaio`, `/ensaio/telao`, `/ensaio/monitor` | Modo ensaio (motor local, equipes simuladas) | apresentador |
+> [!TIP]
+> **Guias de apresentação disponíveis no repositório:**
+> - Conferência pré-apresentação: [`docs/ROTEIRO-DEMONSTRACAO.md`](docs/ROTEIRO-DEMONSTRACAO.md)
+> - Operação em sala (celulares, projetor, Wi-Fi e recuperação): [`docs/APRESENTACAO-PRESENCIAL.md`](docs/APRESENTACAO-PRESENCIAL.md)
 
-## Stack
+---
 
-- **Frontend:** React 19, TypeScript (estrito), Vite 8, Tailwind CSS 4, React Router 7.
-  Gráficos e fábrica isométrica em **SVG próprio** (fiel ao protótipo; Recharts e Three.js não foram necessários).
-  Animações com CSS e `requestAnimationFrame`. QR Code real com `uqr`.
-- **Backend:** Cloudflare Workers + **Durable Objects** (um por sala, armazenamento SQLite) +
-  **WebSocket Hibernation API** + **Alarms** para a pausa automática.
-- **Validação:** `zod` (somente no servidor).
-- **Testes:** Vitest (unitários e ponta a ponta contra o servidor real).
-- **Hospedagem:** Workers com Static Assets e o plugin `@cloudflare/vite-plugin` (um único projeto full-stack).
+## Como funciona
+
+Cada rodada segue uma máquina de estados determinística sincronizada entre o **Telão**, a **Central do Apresentador** (ou controle remoto no celular) e os **celulares das equipes**:
+
+```mermaid
+flowchart LR
+    A["1. Fábrica operando<br/>(Telão ao vivo)"] --> B["2. Alerta preventivo<br/>(Sensores sobem)"]
+    B --> C["3. Limite crítico<br/>(Pausa automática via Alarm)"]
+    C --> D["4. Votação aberta<br/>(Equipes votam no celular)"]
+    D --> E["5. Revelação com suspense<br/>(Contagem + decisão coletiva)"]
+    E --> F["6. Consequências & Placar<br/>(Recuperação e ranking)"]
+```
+
+### Destaques da experiência
+
+- **Gêmeo digital isométrico em SVG próprio:** animação contínua via CSS e `requestAnimationFrame`, sem dependências pesadas como Three.js ou Recharts.
+- **Sigilo absoluto durante a votação:** projeções por papel (`shared/views.ts`) garantem que telão e celulares não recebam os votos antes da revelação.
+- **Controle remoto e modo acompanhar:** o apresentador pode conduzir tudo pelo celular (`/controle/:codigo`) e colegas do grupo podem acompanhar o roteiro e as respostas esperadas (`/acompanhar/:codigo`) sem interferir nos comandos.
+- **Modo ensaio offline:** roda localmente no navegador com equipes simuladas (**Atlas**, **Byte** e **Cobalto**) e espelhamento via `BroadcastChannel` — ideal para testar antes da aula.
+
+---
+
+## Os 5 cenários
+
+Cada cenário apresenta **4 alternativas (A–D)** avaliadas em até 25 pontos por pilar (**Produtividade**, **Custo**, **Qualidade** e **Segurança**):
+
+| # | Cenário | Equipamento | Situação simulada |
+| :-: | --- | :---: | --- |
+| **1** | **Superaquecimento de uma máquina CNC** | `CNC-01` | Temperatura e vibração do eixo-árvore sobem até ultrapassar o limite crítico de `95 °C`. |
+| **2** | **Falta de materiais no estoque** | `ARM-01` | Consumo de insumos acelera e compromete a continuidade da linha de usinagem. |
+| **3** | **Produtos fora da especificação** | `INS-01` | Desvio de qualidade detectado na estação de inspeção exige ação corretiva e rastreio. |
+| **4** | **Peça de reposição indisponível** | `CNC-02` | Falha mecânica com item em falta no almoxarifado testa alternativas de manufatura rápida. |
+| **5** | **Incidente de segurança digital** | `SRV-01` | Anomalia de rede/servidor coloca em risco a operação conectada e a integridade dos dados. |
+
+> Além das 5 simulações práticas, o sistema inclui **13 slides teóricos interativos** integrados ao telão e acessíveis diretamente em `/slides`.
+
+---
+
+## Telas e rotas
+
+| Rota | Tela | Público | Descrição |
+| --- | --- | --- | --- |
+| `/` | Página inicial | Todos | Apresentação do projeto, tecnologias e acesso rápido. |
+| `/slides` | Slides teóricos | Apresentador / Público | Os 13 slides sobre as 8 tecnologias habilitadoras da Indústria 4.0. |
+| `/sala` | Criar sala | Apresentador | Inicia uma sessão em **Modo apresentação** ou **Modo ensaio**. |
+| `/apresentador/:codigo` | Central do apresentador | Apresentador (privado) | Lobby com QR Code, gerenciamento de equipes, roteiro, abas de apoio e controle da rodada. |
+| `/telao/:codigo` | Telão `1920×1080` | Projetor (somente leitura) | Palco principal escalável com fábrica isométrica, alertas, votações e pódio final. |
+| `/monitor/:codigo` | Dashboard de monitoramento | Apresentador / Projetor | Painel de telemetria e indicadores da fábrica em modo somente leitura. |
+| `/controle/:codigo` | Controle remoto | Apresentador (celular) | Pareado por QR Code para iniciar, abrir/encerrar votação, revelar e avançar etapas. |
+| `/acompanhar/:codigo` | Modo acompanhar | Grupo apresentador | Exibe roteiro, perguntas e respostas esperadas no celular sem permissão de controle. |
+| `/entrar` e `/entrar/:codigo` | Celular das equipes | Alunos | Entrada na sala, votação confirmada pelo servidor e feedback de pontuação/posição. |
+| `/ensaio`, `/ensaio/telao`, `/ensaio/monitor` | Modo ensaio | Apresentador | Simulação 100% local no navegador com equipes fictícias e velocidade ajustável. |
+
+---
+
+## Stack tecnológica
+
+| Camada | Tecnologias |
+| --- | --- |
+| **Frontend** | React 19, TypeScript (estrito), Vite 8, Tailwind CSS 4, React Router 7, Lucide Icons, SVG próprio, `uqr` (QR Code) |
+| **Backend & Tempo Real** | Cloudflare Workers, Durable Objects (armazenamento SQLite por sala), WebSocket Hibernation API, Alarms |
+| **Validação & Segurança** | `zod` no servidor, tokens por sala armazenados como hash SHA-256, verificação de origem |
+| **Testes & Build** | Vitest (unitários + E2E contra servidor real), `jsqr`, `@cloudflare/vite-plugin`, Wrangler 4 |
+
+---
 
 ## Estrutura de pastas
 
-```
+```text
 fabrica40/
-├─ shared/                 # código puro usado por servidor, navegador e testes
-│  ├─ scenarios.ts         # os 5 cenários: conteúdo educativo, alternativas, pontuação (dados estruturados)
-│  ├─ engine.ts            # motor de simulação determinístico (indicadores, estados das máquinas)
-│  ├─ room.ts              # máquina de estados da sala (fases, votos, ranking) — fonte de verdade
-│  ├─ views.ts             # projeções por papel (apresentador, telão, equipe) — sigilo dos votos
-│  ├─ protocol.ts          # mensagens WebSocket validadas com zod
-│  ├─ codes.ts             # constantes leves do cliente (código da sala, versão do protocolo)
+├─ shared/                       # Lógica pura compartilhada entre Worker, navegador e testes
+│  ├─ content/
+│  │  ├─ scenarios.json          # Dados dos 5 cenários, alternativas (A-D) e pontuação
+│  │  └─ home-techs.json         # Tecnologias exibidas na página inicial
+│  ├─ scenarios.ts               # Tipagem e carregamento dos cenários
+│  ├─ slides.ts                  # Metadados dos 13 slides teóricos
+│  ├─ engine.ts                  # Motor de simulação determinístico (sensores e estados)
+│  ├─ room.ts                    # Máquina de estados da sala (fonte de verdade)
+│  ├─ views.ts                   # Projeções por papel (sigilo de votos e tokens)
+│  ├─ protocol.ts                # Contrato WebSocket validado com zod
+│  ├─ codes.ts                   # Normalização de código de sala e versão de protocolo
+│  ├─ build.ts                   # Metadados de versão e commit embutidos no build
 │  └─ types.ts
-├─ server/
-│  ├─ index.ts             # Worker: POST /api/rooms, GET /api/rooms/:código, WS /api/rooms/:código/ws
-│  ├─ room-do.ts           # Durable Object da sala (WebSockets, alarmes, persistência, limites)
-│  └─ crypto.ts            # tokens, hashes SHA-256, códigos
-├─ src/
-│  ├─ App.tsx              # rotas (carregadas sob demanda)
-│  ├─ components/          # FactoryScene (gêmeo digital isométrico), gráficos, QR Code, UI
-│  ├─ lib/                 # conexão WebSocket, controladores (real/ensaio), relógio da simulação
-│  └─ pages/               # Home, CreateRoom, Presenter, Screen (telão), Monitor, Team (celular)
+├─ server/                       # Cloudflare Worker + Durable Object
+│  ├─ index.ts                   # Rotas HTTP (/api/rooms, /api/version, /api/health) e upgrade WS
+│  ├─ room-do.ts                 # Durable Object da sala (WebSockets, alarmes e SQLite)
+│  ├─ origin.ts                  # Verificação de origem na criação de salas
+│  └─ crypto.ts                  # Geração de códigos, tokens e hashes SHA-256
+├─ src/                          # Aplicação React (rotas carregadas sob demanda)
+│  ├─ App.tsx                    # Definição das rotas
+│  ├─ components/                # FactoryScene, SlideView, Confetti, componentes de UI
+│  ├─ lib/                       # Conexão WS, controladores (live/ensaio), relógio e identidade
+│  └─ pages/                     # Home, Slides, CreateRoom, Presenter, Screen, Monitor, Remote, Team
 ├─ tests/
-│  ├─ unit/                # motor e máquina de estados
-│  └─ e2e/                 # apresentação completa via WebSocket no servidor local
-├─ docs/ROTEIRO-DEMONSTRACAO.md
-├─ wrangler.jsonc
+│  ├─ unit/                      # Testes unitários do motor, sala, views, QR Code e segurança
+│  └─ e2e/                       # Testes ponta a ponta via WebSocket contra servidor real
+├─ docs/                         # Roteiros de demonstração e apresentação presencial
+├─ public/                       # Assets estáticos (favicon.svg)
+├─ .github/workflows/ci.yml      # Pipeline de verificação no GitHub Actions
+├─ wrangler.jsonc                # Configuração do Worker e Durable Object (SQLite)
 └─ vite.config.ts
 ```
 
-## Pré-requisitos e instalação
+---
 
-- Node.js 20 ou superior (testado com Node 26) e npm.
-- Conta Cloudflare (gratuita) apenas para publicar.
+## Execução local
+
+### Pré-requisitos
+
+- **Node.js 20+** (testado com Node 26) e **npm**
+- **Conta Cloudflare** *(gratuita, necessária apenas para publicação com `wrangler deploy`)*
+
+### Instalação
 
 ```bash
 npm install
 ```
 
-Se o npm pedir aprovação de scripts de instalação, aprove `workerd` e `esbuild` (são o runtime local
-dos Workers e o empacotador), por exemplo com `npm install-scripts approve workerd`.
+> [!NOTE]
+> Se o npm solicitar aprovação de scripts de instalação para o runtime local dos Workers e empacotador (`workerd` e `esbuild`), aprove-os (ex.: `npm install-scripts approve workerd`).
 
-## Execução local
+### Subindo o ambiente de desenvolvimento
 
 ```bash
 npm run dev
 ```
 
-Abre em `http://localhost:5173`. O mesmo comando roda o React **e** o Worker/Durable Object localmente
-(via Miniflare/workerd), com WebSockets e alarmes reais. Para testar com celulares na mesma rede Wi-Fi:
+Acesse **`http://localhost:5173`**. O mesmo comando sobe o frontend em React **e** o Cloudflare Worker / Durable Object localmente (via Miniflare/`workerd`), com WebSockets e alarmes reais.
+
+#### Testando com celulares na mesma rede Wi-Fi
 
 ```bash
 npm run dev -- --host
 ```
 
-e acesse pelo IP do computador (ex.: `http://192.168.0.10:5173`). O link e o QR Code usam a origem
-pública configurada (`PUBLIC_APP_URL`) ou, sem ela, o endereço em que o painel foi aberto. Se esse
-endereço for `localhost`/loopback, o painel e o telão avisam e **não exibem o QR Code** (celulares não
-o alcançam). Detalhes em [`docs/APRESENTACAO-PRESENCIAL.md`](docs/APRESENTACAO-PRESENCIAL.md).
+Em seguida, abra pelo IP da máquina na rede local (ex.: `http://192.168.0.10:5173`).
 
-## Testes
+> [!IMPORTANT]
+> O link de entrada e o QR Code usam `PUBLIC_APP_URL` ou a origem em que a Central foi aberta. Se o painel estiver aberto em `localhost` ou endereço de loopback, a interface avisa e **omite o QR Code** automaticamente, pois celulares na rede não conseguem acessar `localhost`.
+
+---
+
+## Testes e CI
+
+### Comandos disponíveis
 
 ```bash
-npm test
+npm test              # Testes unitários (Vitest)
+npm run typecheck     # Verificação estrita de TypeScript
+npm run build         # Build de produção (Worker + cliente)
 ```
 
-Testes unitários (Vitest): evolução determinística, coerência dos indicadores, alerta preventivo,
-pausa automática, congelamento durante a pausa, pausa/retomada manual, consequências, reprodutibilidade,
-pontuação, ranking com empate, votos inválidos/duplicados/atrasados, sigilo dos votos nas projeções,
-reconexão controlada e uma apresentação completa de 5 rodadas. Regressões da auditoria:
-origem pública e decodificação real do QR Code (`public-url`), identidade da equipe por aba
-(`team-identity`), mensagens de espera (`team-messages`), revelação do ranking sem valores intermediários
-(`ranking-reveal`), regra da fábrica principal e temas da atividade (`collective-rule`), identificador de
-mensagens fora de contexto seguro (`insecure-context`), rodapé da votação no telão renderizado por fase
-sem expor escolhas antes da revelação (`screen-voting`, FINAL-001) e identificação da versão (`build-info`).
+### Testes ponta a ponta (E2E) contra o servidor real
 
 ```bash
-# em um terminal
+# Terminal 1 — sobe o servidor local (Vite + workerd)
 npm run dev
-# em outro terminal
+
+# Terminal 2 — executa a suíte E2E via WebSocket
 npm run test:e2e
 ```
 
-Ponta a ponta (servidor real): cria uma sala, conecta **1 apresentador, 1 telão e 3 equipes** via
-WebSocket, executa as **5 rodadas** (com pausa automática decidida pelo alarme do servidor), verifica que
-nenhuma escolha aparece antes da revelação, rejeita comandos não autorizados, votos fora de hora e
-mensagens malformadas, testa reconexão com token e o reinício da experiência. `identity-security`
-cobre recarregar cada equipe durante a votação, recuperação oficial por código, tokens inválidos ou de
-outra equipe, força bruta no código de reconexão, comandos vindos do telão/equipes/conexões sem
-identificação, credencial de outra sala, recarregar painel e telão e vazamento de segredos nas visões.
-Para rodar contra outro ambiente de teste: `E2E_BASE_URL=https://seu-ambiente-de-teste npm run test:e2e`.
+Para validar outro ambiente publicado ou de homologação:
 
 ```bash
-npm run typecheck   # TypeScript estrito
-npm run build       # build de produção
+E2E_BASE_URL=https://seu-ambiente-de-teste npm run test:e2e
 ```
 
-**CI (GitHub Actions, `.github/workflows/ci.yml`):** em todo pull request e push no `main` roda
-TypeScript, testes unitários, build (conferindo o commit embutido) e os testes de ponta a ponta contra o
-servidor local. O workflow só verifica; a implantação continua pela integração Git da Cloudflare.
+<details>
+<summary><strong>Ver cobertura detalhada dos testes unitários, E2E e CI</strong></summary>
 
-**Versão publicada:** rodapé da página inicial (`v1.0.0 · <commit>`) e `GET /api/version`
-(`{"version","commit","builtAt"}`), com o SHA curto de `WORKERS_CI_COMMIT_SHA` (Cloudflare Workers
-Builds), `GITHUB_SHA` ou do `git` local.
+- **Testes unitários (`tests/unit/`):** evolução determinística do motor, coerência dos indicadores, alerta preventivo, pausa automática, congelamento durante pausa, pausa/retomada manual, consequências, reprodutibilidade, cálculo de pontuação, ranking com empates, rejeição de votos inválidos/duplicados/atrasados, sigilo nas projeções por papel, reconexão controlada, origem pública e decodificação real de QR Code (`public-url`), identidade por aba (`team-identity`), mensagens fora de contexto seguro (`insecure-context`), rodapé da votação no telão sem expor escolhas (`screen-voting`), slides (`slides`) e versão embutida (`build-info`).
+- **Testes E2E (`tests/e2e/`):**
+  - `fullflow.test.ts`: cria uma sala real, conecta **1 apresentador, 1 telão e 3 equipes** via WebSocket, percorre as **5 rodadas** completas (com pausa automática acionada pelo alarme do servidor), verifica sigilo antes da revelação, rejeita comandos não autorizados e testa reconexão e reinício da experiência.
+  - `identity-security.test.ts`: cobre recarregamento de equipe durante votação, recuperação por código de 6 dígitos, tokens inválidos ou de outra equipe, proteção contra força bruta, comandos indevidos do telão/equipes e vazamento de segredos nas views.
+- **CI (`.github/workflows/ci.yml`):** em todo `push` para `main` e `pull_request`, executa `typecheck`, testes unitários, `build` (validando o SHA curto embutido no Worker e no bundle do cliente) e os testes E2E contra o servidor local.
+- **Versão publicada:** exibida no rodapé da página inicial (`v1.0.0 · <commit>`) e exposta em `GET /api/version` (`{"version","commit","builtAt"}`).
 
-## Modo ensaio
+</details>
 
-Abra `/ensaio` (ou “Modo ensaio” em `/sala`). Funciona **sem internet e sem servidor**: a mesma máquina de
-estados e as mesmas definições de cenário rodam no navegador, com as equipes fictícias Atlas, Byte e
-Cobalto. Nada é enviado ao servidor, então não afeta salas reais.
+---
 
-- Botões de voto A/B/C por equipe simulada e “Gerar votos simulados”.
-- “⏩ Avançar ao crítico” e velocidade (lenta, normal, rápida, acelerada ×3).
-- “Abrir telão ↗” abre `/ensaio/telao`, espelhado em tempo real
-  (BroadcastChannel) — use em outra janela/monitor para ensaiar com o projetor.
-- Reiniciar cenário, trocar de cenário e reiniciar a experiência a qualquer momento.
+## Guias de uso
 
-## Uso pelo apresentador
+### 1. Modo ensaio (offline / sem servidor)
 
-1. Acesse `/sala`, escolha **Modo apresentação**, informe a turma (opcional) e clique em **Criar sala**.
-   O navegador guarda uma **credencial privada** da sala (não compartilhe esta janela).
-2. Na tela da sala aparecem o **código** (ex.: `F4-7K29`) e o **QR Code**. Clique em
-   **Abrir o telão em outra janela**, arraste para o projetor (Win + P → Estender) e pressione **F11**.
-3. Quando as equipes aparecerem, clique em **Iniciar apresentação**.
-4. Em cada simulação, siga o botão destacado como **PRÓXIMO** na barra inferior:
-   Iniciar → (pausa automática) → Abrir votação → Encerrar votação → Revelar decisões →
-   Mostrar consequências → Exibir explicação (a fábrica se recupera) → Mostrar placar → Próxima simulação.
-5. As abas **Visão geral, Explicação do problema, Tecnologias, Análise das alternativas, Roteiro e
-   Resultados** trazem todo o conteúdo para explicar sem abrir arquivos externos. As escolhas das
-   equipes ficam ocultas até você encerrar a votação; o telão só mostra depois de **Revelar decisões**.
-6. Após a quinta rodada, **Finalizar e ranking** exibe o ranking final no telão.
-   **Reiniciar experiência** zera a pontuação mantendo as equipes conectadas.
+1. Acesse `/ensaio` (ou selecione **Modo ensaio** em `/sala`).
+2. Clique em **Abrir telão ↗** (`/ensaio/telao`) em outra janela ou monitor para simular o projetor via `BroadcastChannel`.
+3. Use os botões **A / B / C / D** das equipes simuladas (**Atlas**, **Byte** e **Cobalto**) ou **Gerar votos simulados**, controle a velocidade (`lenta`, `normal`, `rápida`, `acelerada ×3`) e use **⏩ Avançar ao crítico** para pular direto ao ponto de decisão.
 
-**Trocar o celular de uma equipe:** em “Gerenciar equipes”, clique em **Trocar celular**. Um código de
-6 dígitos (válido por 10 minutos, uso único) aparece só no painel. No celular novo, a equipe escolhe
-“Minha equipe já entrou em outro celular”, informa o nome e o código. O celular antigo perde o acesso.
+### 2. Uso pelo apresentador (ao vivo)
 
-## Uso pelos alunos
+1. Em `/sala`, escolha **Modo apresentação**, informe a turma (opcional) e clique em **Criar sala**.
+2. Abra o **Telão** em outra janela, mova para o projetor (`Win + P` → *Estender*) e ative tela cheia (**F11**).
+3. *(Opcional)* Leia os QR Codes da Central para abrir o **Controle remoto** (`/controle/:codigo`) no seu celular ou o modo **Acompanhar** (`/acompanhar/:codigo`) para o restante do grupo.
+4. Quando as equipes entrarem, clique em **Iniciar apresentação** e siga o botão destacado como **PRÓXIMO**:
+   `Iniciar` → *(pausa automática)* → `Abrir votação` → `Encerrar votação` → `Revelar decisões` → `Mostrar consequências` → `Exibir explicação` → `Mostrar placar` → `Próxima simulação`.
+5. Ao final da 5ª rodada, clique em **Finalizar e ranking** para exibir o pódio no telão. **Reiniciar experiência** zera os pontos mantendo as equipes conectadas.
 
-1. Leia o QR Code do telão ou acesse `/entrar` e digite o código da sala.
+> [!TIP]
+> **Trocar o celular de uma equipe durante a apresentação:** em *Gerenciar equipes*, clique em **Trocar celular** para gerar um código único de 6 dígitos (válido por 10 minutos). No novo aparelho, a equipe escolhe *"Minha equipe já entrou em outro celular"*, informa o nome e o código — o aparelho antigo é desconectado automaticamente.
+
+### 3. Uso pelos alunos
+
+1. Leia o QR Code exibido no telão ou acesse `/entrar` e digite o código da sala (ex.: `F4-7K29`).
 2. Informe o nome da equipe e toque em **Entrar na sala**.
-3. Acompanhe a fábrica no telão. Quando a votação abrir, escolha uma alternativa e **confirme**
-   (o voto não pode ser alterado). O celular mostra a confirmação do servidor.
-4. Depois da revelação, o celular mostra a consequência da decisão, os pontos da rodada, o acumulado e a
-   posição. Se a página for recarregada, a equipe continua identificada: o token fica salvo no aparelho
-   e vinculado à **aba** (várias equipes podem usar abas do mesmo navegador sem trocar de identidade).
-   Uma aba nova pede confirmação (“Continuar como …”) em vez de escolher sozinha.
+3. Quando a votação abrir, escolha uma alternativa (`A`, `B`, `C` ou `D`) e confirme *(o voto não pode ser alterado após confirmação do servidor)*.
+4. Após a revelação no telão, acompanhe no celular a consequência da decisão, os pontos da rodada, o acumulado e a posição no ranking. A sessão fica vinculada à **aba** do navegador para evitar conflito de identidade.
+
+---
 
 ## Implantação na Cloudflare
 
-> Não publicado automaticamente. Execute apenas quando quiser colocar no ar.
+> [!NOTE]
+> O workflow de CI apenas verifica o código; a publicação é manual (via Wrangler) ou pela integração Git do Cloudflare Workers Builds.
 
 ```bash
-npx wrangler login      # uma vez
-npm run deploy          # build + wrangler deploy
+npx wrangler login      # autentica na conta Cloudflare (uma única vez)
+npm run deploy          # gera o build e publica Worker + Durable Object
 ```
 
-O Wrangler cria o Worker `fabrica40-simulador` com os arquivos estáticos e a classe de Durable Object
-`RoomDurableObject` (migração `v1`, SQLite). O resultado fica em `https://fabrica40-simulador.<sua-conta>.workers.dev`.
-Para validar sem publicar: `npm run build && npx wrangler deploy --dry-run`.
+Para validar o empacotamento antes de publicar:
 
-Plano gratuito: Workers e Durable Objects com SQLite estão disponíveis no plano Free, com limites
-diários de requisições/duração. Para uma apresentação em sala (dezenas de conexões) o consumo é baixo;
-salas inativas por 48 h são apagadas automaticamente pelo alarme do Durable Object.
+```bash
+npm run build && npx wrangler deploy --dry-run
+```
+
+O `wrangler.jsonc` provisiona o Worker `fabrica40-simulador` com os assets estáticos e a classe `RoomDurableObject` (migração `v1` com SQLite). O endereço publicado segue o padrão `https://fabrica40-simulador.<sua-conta>.workers.dev`. Salas inativas por **48 horas** são limpas automaticamente pelo alarme do Durable Object.
+
+---
 
 ## Variáveis de ambiente
 
-| Variável | Onde | Uso |
+| Variável | Onde configurar | Finalidade |
 | --- | --- | --- |
-| `PUBLIC_APP_URL` | `.env.local` (build do Vite) e, opcionalmente, `vars` do `wrangler.jsonc` | Origem pública anunciada às equipes (link e QR Code). Só a origem, ex.: `http://192.168.0.10:5173`. Ver `.env.example`. |
-| `E2E_BASE_URL` | terminal | Executar os testes de ponta a ponta contra outro ambiente de teste. |
+| `PUBLIC_APP_URL` | `.env.local` (build Vite) ou `vars` no `wrangler.jsonc` | Origem pública usada nos links e QR Codes enviados às equipes (ex.: `http://192.168.0.10:5173`). Consulte `.env.example`. |
+| `E2E_BASE_URL` | Terminal | Aponta `npm run test:e2e` para outra URL de teste. |
 
-Nenhuma é obrigatória. Variáveis `PUBLIC_*` vão para o navegador: nunca coloque segredos nelas.
-Não há chaves ou segredos no frontend: os tokens do apresentador e das equipes
-são gerados no servidor por sala, guardados como hash SHA-256 no Durable Object e entregues apenas ao
-dispositivo correspondente.
+> [!WARNING]
+> Nenhuma variável é obrigatória. Nunca coloque segredos em variáveis `PUBLIC_*`, pois elas são embutidas no código enviado ao navegador. Tokens de apresentador, controle remoto e equipes são gerados exclusivamente no servidor e persistidos como hash SHA-256 no Durable Object.
 
-## Decisões de arquitetura
+---
 
-- **Servidor como fonte de verdade.** `shared/room.ts` valida todas as transições (ex.: não é possível
-  revelar antes de encerrar a votação). O Durable Object aplica a máquina de estados, persiste o estado
-  completo a cada mudança (`ctx.storage`, SQLite) e o recarrega no construtor — a sala sobrevive a
-  hibernação e reinícios.
-- **Pausa automática no servidor.** O relógio da simulação é `{t0, startedAt, tickMs}`; o DO agenda um
-  **alarme** para o alerta preventivo e outro para o limite crítico. A pausa acontece mesmo se o
-  apresentador estiver desconectado. Toda mensagem também aplica transições vencidas.
-- **Sem streaming de sensores.** O servidor envia apenas estado/tempos; cada cliente calcula os
-  indicadores com o **mesmo motor determinístico** (`shared/engine.ts`), então telão, painel e celulares
-  mostram exatamente os mesmos valores. Isso também resolve as inconsistências de valores entre telas do
-  protótipo: antes/depois, alertas e consequências vêm todos do motor.
-- **Projeções por papel** (`shared/views.ts`): o telão e as equipes nunca recebem escolhas antes da
-  etapa de revelação; o apresentador só vê após encerrar a votação; tokens nunca saem do servidor.
-- **Proteções:** mensagens validadas (zod, tamanho máximo), limite de mensagens por conexão,
-  `expectPhase` nos comandos (clique duplo não pula etapas), votos idempotentes (reenvio igual é aceito,
-  troca é rejeitada), verificação de origem na criação de sala.
-- **Modo ensaio reutiliza a mesma máquina de estados** no navegador — mesmo comportamento, zero risco
-  para salas reais.
-- **Uma fábrica por equipe:** consequências, pontos e histórico são individuais (calculados no servidor).
-  A fábrica principal do telão demonstra a **decisão coletiva da turma** (a mais votada); em empate ou sem
-  votos, segue sem intervenção definida e o telão informa qual caso ocorreu. Cada rodada começa da
-  operação normal; só a pontuação se acumula.
-- **Origem pública centralizada** (`src/lib/publicUrl.ts`): todo link absoluto enviado aos participantes
-  sai dali; API e WebSocket usam a mesma origem da página.
-- **Pontuação:** produtividade, custo, qualidade e segurança valem até 25 pontos cada; decisões
-  perigosas zeram a segurança. Equipes sem voto recebem 0. Empates dividem a posição.
+## Arquitetura
+
+```mermaid
+flowchart TB
+    subgraph Clientes["Dispositivos Conectados"]
+        T["Telão 1920×1080<br/>(/telao/:codigo)"]
+        P["Central do Apresentador<br/>(/apresentador/:codigo)"]
+        R["Controle Remoto<br/>(/controle/:codigo)"]
+        C["Celulares das Equipes<br/>(/entrar/:codigo)"]
+    end
+
+    subgraph Shared["shared/ (Lógica Compartilhada)"]
+        E["engine.ts<br/>Motor determinístico"]
+        M["room.ts & views.ts<br/>Estados e projeções"]
+    end
+
+    subgraph CF["Cloudflare Workers"]
+        W["server/index.ts<br/>HTTP + Upgrade WebSocket"]
+        DO["RoomDurableObject<br/>SQLite + Alarms + zod"]
+    end
+
+    Clientes <-->|"WebSocket / JSON"| W
+    W <--> DO
+    Clientes -.->|"Cálculo local de sensores"| E
+    DO -.->|"Valida transições e sigilo"| M
+```
+
+<details>
+<summary><strong>Decisões de arquitetura, melhorias pós-protótipo e limitações conhecidas</strong></summary>
+
+### Decisões de arquitetura
+
+- **Servidor como fonte de verdade:** `shared/room.ts` valida todas as transições; o `RoomDurableObject` persiste o estado completo no SQLite (`ctx.storage`) a cada mudança e sobrevive a hibernações e reinícios.
+- **Pausa automática no servidor:** o relógio `{t0, startedAt, tickMs}` agenda alarmes no Durable Object para o alerta preventivo e para o limite crítico, garantindo a pausa mesmo se o apresentador desconectar.
+- **Sem streaming contínuo de sensores:** o servidor transmite apenas estado e timestamps; cada cliente calcula os indicadores com o mesmo motor determinístico (`shared/engine.ts`), garantindo consistência entre telão, painel e celulares.
+- **Proteções:** payloads validados com `zod` e limite de tamanho, controle de taxa por conexão, `expectPhase` nos comandos (evita pular etapas com clique duplo), votos idempotentes e verificação de origem na criação de salas.
+- **Fábrica coletiva no telão:** cada equipe tem consequências, histórico e pontuação individuais no servidor; o telão demonstra a decisão mais votada pela turma (informando quando há empate ou ausência de votos).
 
 ### Correções em relação ao protótipo
 
-- Etiquetas de máquinas que se sobrepunham (ex.: CNC-01 e CNC-02 “sem material”) agora são afastadas
-  automaticamente; a área do SVG foi ampliada para não cortar etiquetas.
-- No telão, as sobreposições de alerta/votação ficam do lado oposto à máquina afetada, que continua
-  visível e destacada.
-- Textos do telão aumentados para leitura à distância; palco 1920×1080 escalado para qualquer tela.
-- O painel destaca a **próxima ação** com o selo “PRÓXIMO”.
-- **Revelações com suspense no telão:** contagem 3‑2‑1 e cartas viradas uma a uma nas decisões (barras de
-  votos só no final, letras em cor neutra para não indicar a melhor resposta); placar revelado do último
-  ao primeiro com pontos subindo e pausa “E na liderança…”; ranking final com 3º, 2º, rufar de tambores e
-  campeão com confete. Os celulares mostram “Olhe para o telão!” até a revelação terminar, sem spoiler.
-  Com “movimento reduzido” ativado no sistema, tudo aparece direto.
-- Valores demonstrativos fixos (98 °C, 7,9 mm/s, “12/11 máquinas”, temporizador fictício) foram
-  substituídos por valores calculados pelo motor.
+- Afastamento automático de etiquetas de máquinas sobrepostas (como `CNC-01` e `CNC-02`) e ampliação do SVG para evitar cortes.
+- Sobreposições de alerta e votação no telão posicionadas no lado oposto à máquina afetada.
+- Tipografia ampliada no palco `1920×1080`, botão **PRÓXIMO** destacado na barra do apresentador e revelações com suspense (contagem 3-2-1, cartas viradas uma a uma, placar ascendente e confete no campeão — respeitando *movimento reduzido* do sistema).
+- Substituição de leituras demonstrativas fixas por valores calculados dinamicamente pelo motor.
 
-## Limitações conhecidas
+### Limitações conhecidas
 
-- Não há testes automatizados de interface com Playwright; as telas foram verificadas no navegador
-  (1920×1080, 768×1024 e 375×812) e o fluxo multiplayer completo é coberto pelos testes de ponta a ponta
-  via WebSocket.
-- O teste com Wi-Fi real, celulares físicos e projetor precisa ser feito no local (roteiro na seção 7 de
-  `docs/APRESENTACAO-PRESENCIAL.md`).
-- A credencial do apresentador fica no navegador que criou a sala; em outro computador, crie uma nova
-  sala (ou use o mesmo navegador).
-- Não há limite de criação de salas por IP (apenas verificação de origem). Para uso público amplo,
-  considere ativar o Rate Limiting da Cloudflare na rota `POST /api/rooms`.
-- As anotações privadas do apresentador ficam salvas apenas no navegador local.
+- Não há suíte automatizada de interface com Playwright; o fluxo completo é coberto por testes E2E via WebSocket e a UI foi verificada manualmente em `1920×1080`, `768×1024` e `375×812`.
+- Testes em ambiente real (Wi-Fi local, projetor e celulares físicos) devem ser executados antes da apresentação conforme [`docs/APRESENTACAO-PRESENCIAL.md`](docs/APRESENTACAO-PRESENCIAL.md).
+- A credencial do apresentador fica salva no navegador que criou a sala (em outro computador, crie uma nova sala ou pareie o controle remoto via QR Code).
+- Não há rate limiting por IP na rota `POST /api/rooms` (apenas verificação de origem); para exposição pública ampla, recomenda-se configurar o Rate Limiting da Cloudflare.
+- Anotações privadas do apresentador são armazenadas apenas localmente no navegador.
+
+</details>

@@ -604,80 +604,286 @@ a:hover {
   }
 }
 
-.slide-layer-build {
-  animation: slideLayerBuild 3.6s ease-in-out infinite;
+/* ── Manufatura Subtrativa & Aditiva (ciclo sincronizado de 4.8s) ── */
+.slide-sub-top {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: slideSubTop 4.8s linear infinite;
 }
-@keyframes slideLayerBuild {
+@keyframes slideSubTop {
   0%,
   12% {
-    opacity: 0.12;
-    transform: translateY(-4px);
-  }
-  28%,
-  85% {
+    transform: scaleX(1);
     opacity: 1;
-    transform: translateY(0);
   }
-  95%,
+  45%,
+  90% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  96%,
   100% {
-    opacity: 0.12;
+    transform: scaleX(1);
+    opacity: 1;
   }
 }
 
-.slide-nozzle-bob {
-  animation: slideNozzlePrint 1.8s ease-in-out infinite;
+.slide-sub-pocket {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: slideSubPocket 4.8s linear infinite;
 }
-@keyframes slideNozzlePrint {
-  0% {
-    transform: translate(-24px, 0);
-  }
-  25% {
-    transform: translate(24px, 4px);
-  }
-  50% {
-    transform: translate(-20px, 6px);
-  }
-  75% {
-    transform: translate(20px, 2px);
-  }
-  100% {
-    transform: translate(-24px, 0);
-  }
-}
-
-.slide-sub-cut {
-  animation: slideSubCut 3.6s ease-in-out infinite;
-}
-@keyframes slideSubCut {
+@keyframes slideSubPocket {
   0%,
-  20% {
-    opacity: 0.9;
+  52% {
+    transform: scaleX(1);
+    opacity: 1;
   }
-  50%,
-  80% {
-    opacity: 0.1;
+  74%,
+  90% {
+    transform: scaleX(0);
+    opacity: 1;
   }
+  96%,
   100% {
-    opacity: 0.9;
+    transform: scaleX(1);
+    opacity: 1;
   }
 }
 
 .slide-mill-pass {
-  animation: slideMillPass 3.6s ease-in-out infinite;
+  animation: slideMillPass 4.8s linear infinite;
 }
 @keyframes slideMillPass {
-  0%,
+  0% {
+    transform: translate(0px, -10px);
+    opacity: 0;
+  }
+  8%,
+  12% {
+    transform: translate(0px, 0px);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(148px, 0px);
+    opacity: 1;
+  }
+  52% {
+    transform: translate(54px, 34px);
+    opacity: 1;
+  }
+  74% {
+    transform: translate(0px, 34px);
+    opacity: 1;
+  }
+  84%,
+  92% {
+    transform: translate(0px, -12px);
+    opacity: 0;
+  }
   100% {
-    transform: translateX(0);
+    transform: translate(0px, -10px);
+    opacity: 0;
   }
-  30% {
-    transform: translateX(74px);
+}
+
+.slide-add-l5 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: slideAddL5 4.8s linear infinite;
+}
+@keyframes slideAddL5 {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
   }
-  55% {
-    transform: translateX(18px) translateY(22px);
+  13%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
   }
-  80% {
-    transform: translateX(74px) translateY(22px);
+  96%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.slide-add-l4 {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: slideAddL4 4.8s linear infinite;
+}
+@keyframes slideAddL4 {
+  0%,
+  13% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  26%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.slide-add-l3 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: slideAddL3 4.8s linear infinite;
+}
+@keyframes slideAddL3 {
+  0%,
+  26% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  39%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.slide-add-l2 {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: slideAddL2 4.8s linear infinite;
+}
+@keyframes slideAddL2 {
+  0%,
+  39% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  52%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.slide-add-l1 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: slideAddL1 4.8s linear infinite;
+}
+@keyframes slideAddL1 {
+  0%,
+  52% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  65%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.slide-add-l0 {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: slideAddL0 4.8s linear infinite;
+}
+@keyframes slideAddL0 {
+  0%,
+  65% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  78%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.slide-nozzle-gantry {
+  animation: slideNozzleGantry 4.8s linear infinite;
+}
+@keyframes slideNozzleGantry {
+  0% {
+    transform: translate(-84px, 128px);
+    opacity: 1;
+  }
+  13% {
+    transform: translate(84px, 128px);
+    opacity: 1;
+  }
+  13.5% {
+    transform: translate(76px, 107px);
+    opacity: 1;
+  }
+  26% {
+    transform: translate(-76px, 107px);
+    opacity: 1;
+  }
+  26.5% {
+    transform: translate(-66px, 86px);
+    opacity: 1;
+  }
+  39% {
+    transform: translate(66px, 86px);
+    opacity: 1;
+  }
+  39.5% {
+    transform: translate(56px, 65px);
+    opacity: 1;
+  }
+  52% {
+    transform: translate(-56px, 65px);
+    opacity: 1;
+  }
+  52.5% {
+    transform: translate(-46px, 44px);
+    opacity: 1;
+  }
+  65% {
+    transform: translate(46px, 44px);
+    opacity: 1;
+  }
+  65.5% {
+    transform: translate(36px, 23px);
+    opacity: 1;
+  }
+  78% {
+    transform: translate(-36px, 23px);
+    opacity: 1;
+  }
+  84%,
+  95% {
+    transform: translate(0px, 0px);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-84px, 128px);
+    opacity: 1;
   }
 }
 
@@ -711,61 +917,6 @@ a:hover {
   }
 }
 
-.slide-agv-move {
-  animation: slideAgvMove 3.4s ease-in-out infinite;
-}
-@keyframes slideAgvMove {
-  0%,
-  100% {
-    transform: translateX(-18px);
-  }
-  50% {
-    transform: translateX(18px);
-  }
-}
-
-.slide-arm-swing {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-  animation: slideArmSwing 2.6s ease-in-out infinite;
-}
-@keyframes slideArmSwing {
-  0%,
-  100% {
-    transform: rotate(-10deg);
-  }
-  50% {
-    transform: rotate(12deg);
-  }
-}
-
-.slide-cobot-wave {
-  transform-box: fill-box;
-  transform-origin: 18px 46px;
-  animation: slideCobotWave 3s ease-in-out infinite;
-}
-@keyframes slideCobotWave {
-  0%,
-  100% {
-    transform: rotate(-8deg);
-  }
-  50% {
-    transform: rotate(10deg);
-  }
-}
-
-.slide-spark {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: slideSpark 0.7s steps(2, jump-none) infinite;
-}
-@keyframes slideSpark {
-  50% {
-    opacity: 0.15;
-    transform: scale(0.7);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .slide-stage-enter,
   .slide-enter,
@@ -793,16 +944,18 @@ a:hover {
   .slide-check-pop,
   .slide-threat-block,
   .slide-shield-impact,
-  .slide-layer-build,
-  .slide-nozzle-bob,
-  .slide-sub-cut,
+  .slide-sub-top,
+  .slide-sub-pocket,
   .slide-mill-pass,
+  .slide-add-l0,
+  .slide-add-l1,
+  .slide-add-l2,
+  .slide-add-l3,
+  .slide-add-l4,
+  .slide-add-l5,
+  .slide-nozzle-gantry,
   .slide-step-pulse,
   .slide-row-scan,
-  .slide-agv-move,
-  .slide-arm-swing,
-  .slide-cobot-wave,
-  .slide-spark,
   .slide-hazard-h-anim,
   .slide-hazard-v-anim,
   .home-grid-bg,

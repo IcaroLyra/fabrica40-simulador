@@ -738,28 +738,35 @@ function Slide8DigitalMfg({ animated }: { animated: boolean }) {
 
 function Slide9Additive({ animated }: { animated: boolean }) {
   const additiveLayers = [
-    [54, 46, 72],
-    [44, 67, 92],
-    [34, 88, 112],
-    [24, 109, 132],
-    [14, 130, 152],
-    [6, 151, 168],
+    { x: 54, y: 46, w: 72, cls: "slide-add-l0" },
+    { x: 44, y: 67, w: 92, cls: "slide-add-l1" },
+    { x: 34, y: 88, w: 112, cls: "slide-add-l2" },
+    { x: 24, y: 109, w: 132, cls: "slide-add-l3" },
+    { x: 14, y: 130, w: 152, cls: "slide-add-l4" },
+    { x: 6, y: 151, w: 168, cls: "slide-add-l5" },
   ] as const;
   return (
     <LightFrame badge="ITEM 06/08" title="MANUFATURA ADITIVA" folha="09/13" animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
         <div className="grid grid-cols-2 gap-12">
-          {/* Subtrativa — bloco sendo usinado com fresa em movimento */}
+          {/* Subtrativa — fresa usinando o bloco de forma contínua e limpa */}
           <div className={`flex items-center gap-8 border border-[#1D2632] bg-[#E7E3D9] px-10 py-9 ${animated ? "slide-stagger" : ""}`} style={delay(120, animated)}>
-            <svg viewBox="0 0 180 180" className="h-[154px] w-[154px] shrink-0" aria-hidden="true">
-              <rect x="10" y="10" width="160" height="160" fill="none" stroke="#1D2632" strokeWidth="4" strokeDasharray="10 10" />
-              {/* Material removido animado */}
-              <polygon points="10,10 170,10 170,36 68,36 68,74 10,74" fill="#1D2632" className={animated ? "slide-sub-cut" : ""} opacity={animated ? undefined : 0} />
+            <svg viewBox="0 0 180 180" className="h-[154px] w-[154px] shrink-0 overflow-visible" aria-hidden="true">
+              {/* Contorno tracejado do bloco bruto original */}
+              <rect x="10" y="10" width="160" height="160" fill="none" stroke="#1D2632" strokeWidth="3.5" strokeDasharray="9 8" />
+              {/* Peça final usinada (sempre sólida) */}
               <polygon points="10,74 68,74 68,36 170,36 170,170 10,170" fill="#1D2632" />
-              {/* Cabeçote da fresa deslizando */}
-              <g className={animated ? "slide-mill-pass" : ""}>
-                <rect x="26" y="2" width="16" height="28" fill={YELLOW} stroke="#1D2632" strokeWidth="2" />
-              </g>
+              {/* Material removido em duas etapas sincronizadas com a fresa */}
+              {animated && (
+                <>
+                  <rect x="10" y="10" width="160" height="27" fill="#1D2632" className="slide-sub-top" />
+                  <rect x="10" y="36" width="59" height="39" fill="#1D2632" className="slide-sub-pocket" />
+                  <g className="slide-mill-pass">
+                    <rect x="6" y="4" width="12" height="14" fill="#5B6470" stroke="#1D2632" strokeWidth="1.5" />
+                    <rect x="8" y="18" width="8" height="22" fill={YELLOW} stroke="#1D2632" strokeWidth="1.8" />
+                  </g>
+                </>
+              )}
             </svg>
             <div className="flex flex-col gap-2.5">
               <div className="slide-disp text-[38px] font-bold tracking-[.02em] text-[#1D2632]">SUBTRATIVA</div>
@@ -769,22 +776,28 @@ function Slide9Additive({ animated }: { animated: boolean }) {
             </div>
           </div>
 
-          {/* Aditiva — 6 camadas construindo de baixo para cima + bico imprimindo */}
+          {/* Aditiva — extrusor percorrendo camada por camada sobre a mesa de impressão */}
           <div className={`flex items-center gap-8 border border-[#1D2632] bg-[#F0BC00] px-10 py-9 ${animated ? "slide-stagger" : ""}`} style={delay(240, animated)}>
-            <svg viewBox="0 0 180 180" className="h-[154px] w-[154px] shrink-0" aria-hidden="true">
-              <polygon points="75,8 105,8 90,28" fill="#1D2632" className={animated ? "slide-nozzle-bob" : ""} />
-              {additiveLayers.map(([x, y, w], idx) => (
+            <svg viewBox="0 0 180 180" className="h-[154px] w-[154px] shrink-0 overflow-visible" aria-hidden="true">
+              {/* Base da mesa de impressão */}
+              <rect x="4" y="170" width="172" height="5" fill="#1D2632" />
+              {/* Camadas sólidas depositadas de baixo para cima */}
+              {additiveLayers.map((layer) => (
                 <rect
-                  key={y}
-                  x={x}
-                  y={y}
-                  width={w}
+                  key={layer.y}
+                  x={layer.x}
+                  y={layer.y}
+                  width={layer.w}
                   height="15"
                   fill="#1D2632"
-                  className={animated ? "slide-layer-build" : ""}
-                  style={animated ? { animationDelay: `${(5 - idx) * 260}ms` } : undefined}
+                  className={animated ? layer.cls : ""}
                 />
               ))}
+              {/* Cabeçote extrusor acompanhando a camada ativa */}
+              <g className={animated ? "slide-nozzle-gantry" : ""}>
+                <rect x="82" y="4" width="16" height="11" fill="#1D2632" />
+                <polygon points="79,15 101,15 90,26" fill="#1D2632" />
+              </g>
             </svg>
             <div className="flex flex-col gap-2.5">
               <div className="slide-disp text-[38px] font-bold tracking-[.02em] text-[#1D2632]">ADITIVA</div>
@@ -866,87 +879,75 @@ function Slide10Vertical({ animated }: { animated: boolean }) {
   );
 }
 
-function RobotMiniIcon({ kind, animated }: { kind: "cobot" | "agv" | "arm" | "drone"; animated: boolean }) {
-  if (kind === "cobot") {
-    return (
-      <svg viewBox="0 0 56 56" className="h-12 w-12 shrink-0" aria-hidden="true">
-        <circle cx="28" cy="28" r="20" fill="none" stroke={YELLOW} strokeWidth="2" className={animated ? "slide-radar-ping" : ""} />
-        <rect x="12" y="42" width="32" height="6" fill="#1D2632" />
-        <g className={animated ? "slide-cobot-wave" : ""}>
-          <path d="M18 42 L26 24 L38 18" fill="none" stroke="#1D2632" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="38" cy="18" r="4" fill={YELLOW} stroke="#1D2632" strokeWidth="2" />
-        </g>
-      </svg>
-    );
-  }
-  if (kind === "agv") {
-    return (
-      <svg viewBox="0 0 64 56" className="h-12 w-14 shrink-0 overflow-hidden" aria-hidden="true">
-        <line x1="4" y1="45" x2="60" y2="45" stroke="#A8A397" strokeWidth="3" strokeDasharray="6 4" />
-        <g className={animated ? "slide-agv-move" : ""}>
-          <rect x="16" y="26" width="32" height="14" rx="2" fill="#1D2632" />
-          <rect x="22" y="18" width="20" height="8" fill={YELLOW} stroke="#1D2632" strokeWidth="1.5" />
-          <circle cx="22" cy="42" r="4" fill="#1D2632" />
-          <circle cx="42" cy="42" r="4" fill="#1D2632" />
-        </g>
-      </svg>
-    );
-  }
-  if (kind === "arm") {
-    return (
-      <svg viewBox="0 0 56 56" className="h-12 w-12 shrink-0" aria-hidden="true">
-        <rect x="14" y="42" width="28" height="6" fill="#1D2632" />
-        <g className={animated ? "slide-arm-swing" : ""}>
-          <path d="M28 42 L22 24 L36 14" fill="none" stroke="#1D2632" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="38" cy="14" r="3.5" fill={YELLOW} className={animated ? "slide-spark" : ""} />
-        </g>
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 56 56" className="h-12 w-12 shrink-0" aria-hidden="true">
-      <g className={animated ? "slide-float" : ""}>
-        <line x1="12" y1="22" x2="44" y2="22" stroke="#1D2632" strokeWidth="3" />
-        <line x1="8" y1="16" x2="20" y2="16" stroke="#1D2632" strokeWidth="3" />
-        <line x1="36" y1="16" x2="48" y2="16" stroke="#1D2632" strokeWidth="3" />
-        <rect x="21" y="20" width="14" height="9" fill="#1D2632" />
-        <polygon points="28,31 18,46 38,46" fill={YELLOW} opacity="0.55" className={animated ? "slide-pulse-dot" : ""} />
-      </g>
-    </svg>
-  );
-}
-
 function Slide11Robotics({ animated }: { animated: boolean }) {
   const rows = [
-    { tipo: "Cobot", desc: "Trabalha do lado do operador e para se encostar em alguém", kind: "cobot" as const },
-    { tipo: "AGV", desc: "Leva material entre setores sem motorista", kind: "agv" as const },
-    { tipo: "Manipulador", desc: "Solda, pinta e monta com precisão", kind: "arm" as const },
-    { tipo: "Drone", desc: "Inspeciona estruturas e estoques do alto", kind: "drone" as const },
+    ["01", "Cobot", "Trabalha do lado do operador e para se encostar em alguém"],
+    ["02", "AGV", "Leva material entre setores sem motorista"],
+    ["03", "Manipulador", "Solda, pinta e monta com precisão"],
+    ["04", "Drone", "Inspeciona estruturas e estoques do alto"],
   ];
   return (
     <LightFrame badge="ITEM 08/08" title="ROBÓTICA AVANÇADA" folha="11/13" animated={animated}>
-      <div className="mt-12 grid grow grid-cols-[0.78fr_1.22fr] items-start gap-[80px]">
-        <p className={`m-0 text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-          O robô antigo repete o mesmo movimento, preso numa grade. O avançado usa sensores para perceber o ambiente e se adaptar.
-        </p>
+      <div className="mt-10 grid grow grid-cols-[0.82fr_1.18fr] items-start gap-[76px]">
+        <div className="flex flex-col gap-8">
+          <p className={`m-0 text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
+            O robô antigo repete o mesmo movimento, preso numa grade. O avançado usa sensores para perceber o ambiente e se adaptar.
+          </p>
+
+          {/* Comparação visual limpa: Grade fixa vs. Sensores adaptativos */}
+          <div className={`border border-[#1D2632] bg-[#E4DFD3] px-6 py-5 ${animated ? "slide-stagger" : ""}`} style={delay(240, animated)}>
+            <svg viewBox="0 0 540 164" className="h-auto w-full" aria-hidden="true">
+              {/* Lado esquerdo: Robô tradicional em grade */}
+              <rect x="14" y="14" width="230" height="136" fill="none" stroke="#5B6470" strokeWidth="2.5" strokeDasharray="7 6" />
+              <text x="129" y="38" textAnchor="middle" fill="#5B6470" fontSize="14" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                ANTIGO · EM GRADE
+              </text>
+              <rect x="92" y="114" width="74" height="14" fill="#2E363E" />
+              <path d="M129 114 L106 82 L148 64" fill="none" stroke="#2E363E" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="148" cy="64" r="6" fill="#5B6470" />
+              <text x="129" y="142" textAnchor="middle" fill="#5B6470" fontSize="12" fontFamily="IBM Plex Mono, monospace">
+                Movimento fixo e isolado
+              </text>
+
+              {/* Lado direito: Robô avançado com sensores */}
+              <rect x="284" y="14" width="242" height="136" fill="#1D2632" />
+              <text x="405" y="38" textAnchor="middle" fill={YELLOW} fontSize="14" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                AVANÇADO · SENSORES
+              </text>
+              <circle cx="405" cy="84" r="32" fill="none" stroke={YELLOW} strokeWidth="2" className={animated ? "slide-radar-ping" : ""} />
+              <circle cx="405" cy="84" r="32" fill="none" stroke={YELLOW} strokeWidth="2" className={animated ? "slide-radar-ping" : ""} style={delay(950, animated)} />
+              <rect x="368" y="114" width="74" height="14" fill={YELLOW} />
+              <path d="M405 114 L386 86 L422 68" fill="none" stroke="#F1ECE1" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="422" cy="68" r="6" fill={YELLOW} />
+              <text x="405" y="142" textAnchor="middle" fill="#D7DDE5" fontSize="12" fontFamily="IBM Plex Mono, monospace">
+                Percebe o ambiente
+              </text>
+            </svg>
+          </div>
+        </div>
+
         <div className="overflow-hidden border border-[#A8A397]">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="bg-[#DDD8CE]">
-                <th className="slide-mono w-[38%] border-b border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">TIPO</th>
-                <th className="slide-mono w-[62%] border-b border-l border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">O QUE FAZ</th>
+                <th className="slide-mono w-[36%] border-b border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">TIPO</th>
+                <th className="slide-mono w-[64%] border-b border-l border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">O QUE FAZ</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, idx) => (
-                <tr key={row.tipo} className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-row-in" : ""}`} style={delay(180 + idx * 120, animated)}>
-                  <td className="px-7 py-4 text-[25px] font-medium text-[#1D2632]">
+              {rows.map(([num, tipo, desc], idx) => (
+                <tr
+                  key={tipo}
+                  className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-row-in slide-row-scan" : ""}`}
+                  style={animated ? { animationDelay: `${160 + idx * 110}ms, ${1000 + idx * 1400}ms` } : undefined}
+                >
+                  <td className="px-7 py-6 text-[25px] font-medium text-[#1D2632]">
                     <div className="flex items-center gap-4">
-                      <RobotMiniIcon kind={row.kind} animated={animated} />
-                      <span>{row.tipo}</span>
+                      <span className="slide-mono bg-[#F0BC00] px-2.5 py-0.5 text-[18px] font-bold text-[#1D2632]">{num}</span>
+                      <span>{tipo}</span>
                     </div>
                   </td>
-                  <td className="border-l border-[#C4BFB4] px-7 py-4 text-[25px] leading-[1.35] text-[#39424E]">{row.desc}</td>
+                  <td className="border-l border-[#C4BFB4] px-7 py-6 text-[25px] leading-[1.35] text-[#39424E]">{desc}</td>
                 </tr>
               ))}
             </tbody>

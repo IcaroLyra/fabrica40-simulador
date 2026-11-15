@@ -15,14 +15,59 @@ function delay(ms: number, animated: boolean): CSSProperties | undefined {
   return animated ? { animationDelay: `${ms}ms` } : undefined;
 }
 
-function GearDiagram({ animated }: { animated: boolean }) {
-  const cx = 270;
-  const cy = 292;
-  const teeth = 14;
-  const rOut = 204;
-  const rRoot = 160;
-  const step = (Math.PI * 2) / teeth;
+/** Contador numérico suave (renderiza valor final no SSR e quando animated=false). */
+function AnimatedNumber({
+  value,
+  suffix = "",
+  duration = 950,
+  startDelay = 240,
+  animated = true,
+}: {
+  value: number;
+  suffix?: string;
+  duration?: number;
+  startDelay?: number;
+  animated?: boolean;
+}) {
+  const [display, setDisplay] = useState(value);
 
+  useEffect(() => {
+    if (!animated || typeof window === "undefined") {
+      setDisplay(value);
+      return;
+    }
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setDisplay(value);
+      return;
+    }
+    setDisplay(0);
+    let raf = 0;
+    const timer = window.setTimeout(() => {
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        setDisplay(Math.round(value * eased));
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, startDelay);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, [value, duration, startDelay, animated]);
+
+  return (
+    <>
+      {display}
+      {suffix}
+    </>
+  );
+}
+
+function buildGearPoints(cx: number, cy: number, teeth: number, rOut: number, rRoot: number): string {
+  const step = (Math.PI * 2) / teeth;
   const pts: string[] = [];
   for (let i = 0; i < teeth; i++) {
     const a = -Math.PI / 2 + i * step;
@@ -34,47 +79,72 @@ function GearDiagram({ animated }: { animated: boolean }) {
       pts.push(`${(cx + Math.cos(ang) * r).toFixed(1)},${(cy + Math.sin(ang) * r).toFixed(1)}`);
     }
   }
+  return pts.join(" ");
+}
+
+function GearDiagram({ animated }: { animated: boolean }) {
+  const cx = 248;
+  const cy = 296;
+  const teeth = 14;
+  const rOut = 192;
+  const rRoot = 150;
+  const pts = buildGearPoints(cx, cy, teeth, rOut, rRoot);
+
+  // Pinhão acoplado (Z = 7 → gira 2× mais rápido no sentido inverso)
+  const pCx = 508;
+  const pCy = 196;
+  const pPts = buildGearPoints(pCx, pCy, 7, 102, 68);
 
   return (
-    <svg viewBox="0 0 600 560" className="h-auto w-[580px] shrink-0" role="img" aria-label="Desenho técnico de engrenagem com 14 dentes e diâmetro de 460">
-      {/* Cota Ø 460 fixa */}
-      <line x1={cx - rOut} y1={42} x2={cx - rOut} y2={236} stroke={YELLOW} strokeWidth="2" />
-      <line x1={cx + rOut} y1={42} x2={cx + rOut} y2={236} stroke={YELLOW} strokeWidth="2" />
-      <line x1={cx - rOut + 10} y1={56} x2={cx + rOut - 10} y2={56} stroke={YELLOW} strokeWidth="2.4" />
+    <svg viewBox="0 0 640 560" className="h-auto w-[610px] shrink-0" role="img" aria-label="Desenho técnico de engrenagem acoplada com 14 dentes e diâmetro de 460">
+      {/* Cota Ø 460 com traçado animado */}
+      <line x1={cx - rOut} y1={42} x2={cx - rOut} y2={240} stroke={YELLOW} strokeWidth="2" className={animated ? "slide-draw" : ""} />
+      <line x1={cx + rOut} y1={42} x2={cx + rOut} y2={240} stroke={YELLOW} strokeWidth="2" className={animated ? "slide-draw" : ""} style={delay(120, animated)} />
+      <line x1={cx - rOut + 10} y1={56} x2={cx + rOut - 10} y2={56} stroke={YELLOW} strokeWidth="2.4" className={animated ? "slide-draw" : ""} style={delay(180, animated)} />
       <polygon points={`${cx - rOut},56 ${cx - rOut + 15},49 ${cx - rOut + 15},63`} fill={YELLOW} />
       <polygon points={`${cx + rOut},56 ${cx + rOut - 15},49 ${cx + rOut - 15},63`} fill={YELLOW} />
       <text x={cx} y={32} textAnchor="middle" fill={YELLOW} fontSize="22" fontFamily="IBM Plex Mono, JetBrains Mono, monospace" fontWeight="500">
         Ø 460
       </text>
 
-      {/* Conjunto giratório da engrenagem em torno do eixo (cx, cy) */}
+      {/* Pinhão acoplado menor (Z = 7) */}
+      <g className={animated ? "slide-gear-spin-rev" : ""} style={{ transformOrigin: `${pCx}px ${pCy}px` }}>
+        <polygon points={pPts} fill="#252E38" stroke="#9EA8B4" strokeWidth="1.8" strokeLinejoin="miter" />
+        <circle cx={pCx} cy={pCy} r={40} fill="none" stroke="#9EA8B4" strokeWidth="1.5" strokeDasharray="6 5" />
+      </g>
+      <circle cx={pCx} cy={pCy} r={16} fill={YELLOW} />
+
+      {/* Conjunto giratório principal (Z = 14) */}
       <g className={animated ? "slide-gear-spin" : ""} style={{ transformOrigin: `${cx}px ${cy}px` }}>
-        <polygon points={pts.join(" ")} fill="#2E363E" stroke="#E4E1D8" strokeWidth="2" strokeLinejoin="miter" />
-        <circle cx={cx} cy={cy} r={108} fill="none" stroke="#E4E1D8" strokeWidth="1.5" strokeDasharray="9 7" />
+        <polygon points={pts} fill="#2E363E" stroke="#E4E1D8" strokeWidth="2" strokeLinejoin="miter" />
+        <circle cx={cx} cy={cy} r={102} fill="none" stroke="#E4E1D8" strokeWidth="1.5" strokeDasharray="9 7" />
         {[0, 90, 180, 270].map((deg) => {
           const rad = (deg * Math.PI) / 180;
-          return <circle key={deg} cx={cx + Math.cos(rad) * 108} cy={cy + Math.sin(rad) * 108} r={21} fill="#28313A" stroke="#E4E1D8" strokeWidth="1.6" />;
+          return <circle key={deg} cx={cx + Math.cos(rad) * 102} cy={cy + Math.sin(rad) * 102} r={20} fill="#28313A" stroke="#E4E1D8" strokeWidth="1.6" />;
         })}
-        <circle cx={cx} cy={cy} r={62} fill="none" stroke="#E4E1D8" strokeWidth="1.8" />
+        <circle cx={cx} cy={cy} r={58} fill="none" stroke="#E4E1D8" strokeWidth="1.8" />
       </g>
 
       {/* Cubo com chaveta e linhas de centro fixas */}
-      <circle cx={cx} cy={cy} r={33} fill={YELLOW} />
-      <rect x={cx - 8} y={cy - 41} width={16} height={14} fill={YELLOW} />
-      <line x1={cx - rOut - 46} y1={cy} x2={cx + rOut + 94} y2={cy} stroke={YELLOW} strokeWidth="1.8" strokeDasharray="18 7 4 7" />
-      <line x1={cx} y1={68} x2={cx} y2={cy + rOut + 46} stroke={YELLOW} strokeWidth="1.8" strokeDasharray="18 7 4 7" />
+      <circle cx={cx} cy={cy} r={31} fill={YELLOW} />
+      <rect x={cx - 8} y={cy - 39} width={16} height={14} fill={YELLOW} />
+      <line x1={cx - rOut - 38} y1={cy} x2={cx + rOut + 76} y2={cy} stroke={YELLOW} strokeWidth="1.8" strokeDasharray="18 7 4 7" />
+      <line x1={cx} y1={68} x2={cx} y2={cy + rOut + 42} stroke={YELLOW} strokeWidth="1.8" strokeDasharray="18 7 4 7" />
 
       {/* Z = 14 */}
-      <text x={cx + rOut + 18} y={cy - 10} fill="#C8D0D8" fontSize="21" fontFamily="IBM Plex Mono, JetBrains Mono, monospace" fontWeight="500">
+      <text x={cx + rOut + 18} y={cy - 12} fill="#C8D0D8" fontSize="21" fontFamily="IBM Plex Mono, JetBrains Mono, monospace" fontWeight="500">
         Z = 14
+      </text>
+      <text x={pCx + 10} y={pCy + 132} textAnchor="middle" fill="#9EA8B4" fontSize="18" fontFamily="IBM Plex Mono, JetBrains Mono, monospace">
+        Z = 7 · 2×
       </text>
     </svg>
   );
 }
 
-function SlideBadge({ children }: { children: string }) {
+function SlideBadge({ children, animated = true }: { children: string; animated?: boolean }) {
   return (
-    <span className="slide-mono inline-block self-start bg-[#F0BC00] px-[16px] py-[6px] text-[19px] font-bold tracking-[.06em] text-[#1D2632] uppercase">
+    <span className={`slide-mono inline-block self-start bg-[#F0BC00] px-[16px] py-[6px] text-[19px] font-bold tracking-[.06em] text-[#1D2632] uppercase ${animated ? "slide-badge-pop" : ""}`}>
       {children}
     </span>
   );
@@ -97,19 +167,30 @@ function LightFrame({
   animated?: boolean;
   children: ReactNode;
 }) {
+  const [cur, total] = folha.split("/").map(Number);
+  const pct = cur && total ? Math.round((cur / total) * 100) : 100;
+
   return (
-    <div className="slide-body relative box-border flex h-[1080px] w-[1920px] overflow-hidden select-none" style={{ background: LIGHT_BG, color: INK_DARK }}>
-      {hazardLeft && <div className="slide-hazard-v h-full w-[26px] shrink-0" aria-hidden="true" />}
+    <div
+      className={`slide-body relative box-border flex h-[1080px] w-[1920px] overflow-hidden select-none ${animated ? "slide-stage-enter" : ""}`}
+      style={{ background: LIGHT_BG, color: INK_DARK }}
+    >
+      {hazardLeft && <div className={`slide-hazard-v h-full w-[26px] shrink-0 ${animated ? "slide-hazard-v-anim" : ""}`} aria-hidden="true" />}
       <div className={`box-border flex h-full grow flex-col p-[42px] ${hazardLeft ? "pl-[38px]" : ""}`}>
         <div className="box-border flex h-full w-full flex-col overflow-hidden border border-[#1D2632] px-[84px] pb-[36px] pt-[56px]">
           <div className={animated ? "slide-enter" : ""}>
-            <SlideBadge>{badge}</SlideBadge>
+            <SlideBadge animated={animated}>{badge}</SlideBadge>
             <h1 className="slide-disp m-0 mt-[24px] text-[88px] font-bold uppercase leading-[0.96] tracking-[-0.005em] text-[#1D2632]">{title}</h1>
           </div>
           <div className="flex min-h-0 grow flex-col">{children}</div>
-          <footer className="slide-mono mt-auto flex items-center justify-between pt-3 text-[19px] text-[#5B6470]">
-            <span>{footerLeft}</span>
-            <span>FOLHA {folha}</span>
+          <footer className="slide-mono mt-auto flex flex-col gap-2.5 pt-3 text-[19px] text-[#5B6470]">
+            <div className="h-[3px] w-full bg-[#D5CFC2]">
+              <div className={`h-full bg-[#1D2632] ${animated ? "slide-bar-grow" : ""}`} style={{ width: `${pct}%`, ...(delay(120, animated) ?? {}) }} />
+            </div>
+            <div className="flex items-center justify-between">
+              <span>{footerLeft}</span>
+              <span>FOLHA {folha}</span>
+            </div>
           </footer>
         </div>
       </div>
@@ -130,17 +211,28 @@ function DarkFrame({
   animated?: boolean;
   children: ReactNode;
 }) {
+  const [cur, total] = folha.split("/").map(Number);
+  const pct = cur && total ? Math.round((cur / total) * 100) : 100;
+
   return (
-    <div className="slide-body box-border flex h-[1080px] w-[1920px] flex-col overflow-hidden p-[42px] select-none" style={{ background: DARK_BG, color: INK_LIGHT }}>
+    <div
+      className={`slide-body box-border flex h-[1080px] w-[1920px] flex-col overflow-hidden p-[42px] select-none ${animated ? "slide-stage-enter" : ""}`}
+      style={{ background: DARK_BG, color: INK_LIGHT }}
+    >
       <div className="box-border flex h-full w-full flex-col overflow-hidden border border-[#6E7884] px-[84px] pb-[36px] pt-[56px]">
         <div className={animated ? "slide-enter" : ""}>
-          <SlideBadge>{badge}</SlideBadge>
+          <SlideBadge animated={animated}>{badge}</SlideBadge>
           <h1 className="slide-disp m-0 mt-[24px] text-[88px] font-bold uppercase leading-[0.96] tracking-[-0.005em] text-[#F1ECE1]">{title}</h1>
         </div>
         <div className="flex min-h-0 grow flex-col">{children}</div>
-        <footer className="slide-mono mt-auto flex items-center justify-between pt-3 text-[19px] text-[#9EA8B4]">
-          <span>TECNOLOGIAS HABILITADORAS · INDÚSTRIA 4.0</span>
-          <span>FOLHA {folha}</span>
+        <footer className="slide-mono mt-auto flex flex-col gap-2.5 pt-3 text-[19px] text-[#9EA8B4]">
+          <div className="h-[3px] w-full bg-[#313D4C]">
+            <div className={`h-full bg-[#F0BC00] ${animated ? "slide-bar-grow" : ""}`} style={{ width: `${pct}%`, ...(delay(120, animated) ?? {}) }} />
+          </div>
+          <div className="flex items-center justify-between">
+            <span>TECNOLOGIAS HABILITADORAS · INDÚSTRIA 4.0</span>
+            <span>FOLHA {folha}</span>
+          </div>
         </footer>
       </div>
     </div>
@@ -149,12 +241,18 @@ function DarkFrame({
 
 function Slide1Cover({ animated }: { animated: boolean }) {
   return (
-    <div className="slide-body relative box-border flex h-[1080px] w-[1920px] flex-col overflow-hidden select-none" style={{ background: DARK_BG, color: INK_LIGHT }}>
+    <div
+      className={`slide-body relative box-border flex h-[1080px] w-[1920px] flex-col overflow-hidden select-none ${animated ? "slide-stage-enter" : ""}`}
+      style={{ background: DARK_BG, color: INK_LIGHT }}
+    >
       <div className="box-border flex min-h-0 grow flex-col px-[42px] pb-[28px] pt-[42px]">
         <div className="box-border flex h-full w-full flex-col justify-between border border-[#6E7884] px-[84px] pb-[44px] pt-[56px]">
           <div className="flex items-start justify-between gap-8">
             <div className={`flex max-w-[980px] flex-col ${animated ? "slide-enter" : ""}`}>
-              <div className="slide-mono text-[20px] font-semibold tracking-[.14em] text-[#F0BC00]">SENAI · ELETROMECÂNICA · AIT-ELM-02</div>
+              <div className="slide-mono flex items-center gap-3 text-[20px] font-semibold tracking-[.14em] text-[#F0BC00]">
+                <span className={`inline-block h-3 w-3 rounded-full bg-[#F0BC00] ${animated ? "slide-pulse-dot" : ""}`} aria-hidden="true" />
+                <span>SENAI · ELETROMECÂNICA · AIT-ELM-02</span>
+              </div>
               <h1 className="slide-disp m-0 mt-[26px] text-[112px] font-bold uppercase leading-[0.96] tracking-[-0.005em] text-[#F1ECE1]">
                 TECNOLOGIAS
                 <br />
@@ -162,12 +260,14 @@ function Slide1Cover({ animated }: { animated: boolean }) {
                 <br />
                 INDÚSTRIA 4.0
               </h1>
-              <p className="m-0 mt-[28px] text-[29px] font-normal text-[#A8B2BE]">As 8 tecnologias que fazem a fábrica inteligente funcionar.</p>
+              <p className={`m-0 mt-[28px] text-[29px] font-normal text-[#A8B2BE] ${animated ? "slide-stagger" : ""}`} style={delay(160, animated)}>
+                As 8 tecnologias que fazem a fábrica inteligente funcionar.
+              </p>
             </div>
             <GearDiagram animated={animated} />
           </div>
 
-          <div className={`grid grid-cols-[1.45fr_0.9fr_1.3fr] border border-[#6E7884] ${animated ? "slide-stagger" : ""}`} style={delay(180, animated)}>
+          <div className={`grid grid-cols-[1.45fr_0.9fr_1.3fr] border border-[#6E7884] ${animated ? "slide-stagger" : ""}`} style={delay(220, animated)}>
             {[
               { label: "EQUIPE", lines: ["Ícaro Lyra Rangel Tercio", "Victor Meirison Garcia", "Francisco Lopes"] },
               { label: "TURMA", lines: ["AIT-ELM-02"] },
@@ -175,10 +275,12 @@ function Slide1Cover({ animated }: { animated: boolean }) {
             ].map((col, idx) => (
               <div key={col.label} className={`flex flex-col px-6 py-4 ${idx > 0 ? "border-l border-[#6E7884]" : ""}`}>
                 <span className="slide-mono text-[18px] font-semibold tracking-[.06em] text-[#F0BC00]">{col.label}</span>
-                <div className={`mt-2 h-[5px] w-full bg-[#F0BC00] ${animated ? "slide-bar-grow" : ""}`} style={delay(260 + idx * 90, animated)} />
+                <div className={`mt-2 h-[5px] w-full bg-[#F0BC00] ${animated ? "slide-bar-grow slide-bar-shimmer" : ""}`} style={delay(280 + idx * 100, animated)} />
                 <div className="mt-3.5 flex flex-col gap-0.5 text-[24px] leading-[1.35] text-[#D7DDE5]">
-                  {col.lines.map((line) => (
-                    <span key={line}>{line}</span>
+                  {col.lines.map((line, lineIdx) => (
+                    <span key={line} className={animated ? "slide-row-in" : ""} style={delay(340 + idx * 100 + lineIdx * 70, animated)}>
+                      {line}
+                    </span>
                   ))}
                 </div>
               </div>
@@ -186,7 +288,7 @@ function Slide1Cover({ animated }: { animated: boolean }) {
           </div>
         </div>
       </div>
-      <div className="slide-hazard-h h-[38px] w-full shrink-0" aria-hidden="true" />
+      <div className={`slide-hazard-h h-[38px] w-full shrink-0 ${animated ? "slide-hazard-h-anim" : ""}`} aria-hidden="true" />
     </div>
   );
 }
@@ -223,22 +325,30 @@ function Slide2Intro({ animated }: { animated: boolean }) {
               <span className="slide-mono w-[68px] text-[22px] text-[#4C5662]">2016</span>
               <div className="flex grow items-start gap-5">
                 <div className={`h-[64px] w-[48%] shrink-0 bg-[#1D2632] ${animated ? "slide-bar-grow" : ""}`} style={delay(240, animated)} />
-                <div className={`flex grow flex-col items-start ${animated ? "slide-stagger" : ""}`} style={delay(420, animated)}>
+                <div className={`flex grow flex-col items-start ${animated ? "slide-stagger" : ""}`} style={delay(360, animated)}>
                   <div className="mb-1.5 h-[4px] w-full bg-[#F0BC00]" />
-                  <span className="slide-disp text-[52px] font-bold leading-none text-[#1D2632]">48%</span>
+                  <span className="slide-disp text-[52px] font-bold leading-none text-[#1D2632]">
+                    <AnimatedNumber value={48} suffix="%" startDelay={240} animated={animated} />
+                  </span>
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-6">
               <span className="slide-mono w-[68px] text-[22px] text-[#4C5662]">2021</span>
               <div className="flex grow items-start gap-5">
-                <div className={`h-[64px] w-[69%] shrink-0 bg-[#F0BC00] ${animated ? "slide-bar-grow" : ""}`} style={delay(420, animated)} />
-                <div className={`flex grow flex-col items-start ${animated ? "slide-stagger" : ""}`} style={delay(620, animated)}>
+                <div className={`h-[64px] w-[69%] shrink-0 bg-[#F0BC00] ${animated ? "slide-bar-grow slide-bar-shimmer" : ""}`} style={delay(420, animated)} />
+                <div className={`flex grow flex-col items-start ${animated ? "slide-stagger" : ""}`} style={delay(560, animated)}>
                   <div className="mb-1.5 h-[4px] w-full bg-[#F0BC00]" />
-                  <span className="slide-disp text-[52px] font-bold leading-none text-[#1D2632]">69%</span>
+                  <span className="slide-disp text-[52px] font-bold leading-none text-[#1D2632]">
+                    <AnimatedNumber value={69} suffix="%" startDelay={420} duration={1100} animated={animated} />
+                  </span>
                 </div>
               </div>
             </div>
+          </div>
+          <div className={`slide-mono inline-flex self-start items-center gap-2.5 border border-[#1D2632] bg-[#E3DFD3] px-4 py-2 text-[20px] font-bold text-[#1D2632] ${animated ? "slide-pop-in" : ""}`} style={delay(880, animated)}>
+            <span className={animated ? "slide-arrow-pulse" : ""} aria-hidden="true">↑</span>
+            <span>+21 pontos percentuais em 5 anos</span>
           </div>
         </div>
       </div>
@@ -272,11 +382,13 @@ function Slide3List({ animated }: { animated: boolean }) {
             {rows.map(([num, tech, desc], idx) => (
               <tr
                 key={num}
-                className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-stagger" : ""}`}
-                style={delay(100 + idx * 55, animated)}
+                className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-row-in slide-row-scan" : ""}`}
+                style={animated ? { animationDelay: `${90 + idx * 55}ms, ${1000 + idx * 950}ms` } : undefined}
               >
-                <td className="slide-mono px-6 py-[13px] text-[22px] text-[#39424E]">{num}</td>
-                <td className="border-l border-[#C4BFB4] px-6 py-[13px] text-[23px] text-[#1D2632]">{tech}</td>
+                <td className="slide-mono px-6 py-[13px] text-[22px] font-bold text-[#39424E]">
+                  <span className="inline-block bg-[#F0BC00] px-2.5 py-0.5 text-[19px] text-[#1D2632]">{num}</span>
+                </td>
+                <td className="border-l border-[#C4BFB4] px-6 py-[13px] text-[23px] font-medium text-[#1D2632]">{tech}</td>
                 <td className="border-l border-[#C4BFB4] px-6 py-[13px] text-[23px] text-[#39424E]">{desc}</td>
               </tr>
             ))}
@@ -295,17 +407,53 @@ function Slide4Cloud({ animated }: { animated: boolean }) {
   ];
   return (
     <LightFrame badge="ITEM 01/08" title="COMPUTAÇÃO EM NUVEM" folha="04/13" animated={animated}>
-      <div className="mt-12 grid grow grid-cols-[0.95fr_1.05fr] items-start gap-[90px]">
-        <div className={`flex flex-col gap-8 ${animated ? "slide-stagger" : ""}`} style={delay(120, animated)}>
+      <div className="mt-10 grid grow grid-cols-[0.95fr_1.05fr] items-start gap-[90px]">
+        <div className={`flex flex-col gap-7 ${animated ? "slide-stagger" : ""}`} style={delay(120, animated)}>
           <p className="m-0 text-[34px] leading-[1.38] text-[#1D2632]">
             Em vez de guardar tudo em servidores dentro da fábrica, os dados ficam em servidores de outra empresa e são acessados pela internet.
           </p>
           <p className="m-0 text-[26px] leading-[1.45] text-[#5B6470]">A empresa paga pelo que usa e aumenta a capacidade quando precisa.</p>
+
+          {/* Diagrama animado Fábrica -> Nuvem -> Dispositivos */}
+          <div className="mt-2 border border-[#1D2632] bg-[#E4DFD3] px-6 py-4">
+            <svg viewBox="0 0 640 155" className="h-auto w-full" aria-hidden="true">
+              {/* Fábrica */}
+              <rect x="14" y="54" width="136" height="72" fill="#1D2632" />
+              <text x="82" y="88" textAnchor="middle" fill={YELLOW} fontSize="17" fontFamily="IBM Plex Mono, monospace" fontWeight="700">FÁBRICA</text>
+              <text x="82" y="111" textAnchor="middle" fill="#D7DDE5" fontSize="14" fontFamily="IBM Plex Mono, monospace">Sensores</text>
+
+              {/* Fluxo ida para nuvem */}
+              <line x1="156" y1="88" x2="246" y2="88" stroke="#1D2632" strokeWidth="3" className={animated ? "slide-flow-dash" : ""} />
+              <circle cx="195" cy="88" r="5" fill={YELLOW} className={animated ? "slide-data-packet" : ""} />
+
+              {/* Nuvem flutuante */}
+              <g className={animated ? "slide-float" : ""}>
+                <path
+                  d="M275 112h110a24 24 0 0 0 4-47 34 34 0 0 0-65-11 26 26 0 0 0-49 17 22 22 0 0 0 0 41z"
+                  fill={YELLOW}
+                  stroke="#1D2632"
+                  strokeWidth="3"
+                />
+                <text x="330" y="92" textAnchor="middle" fill="#1D2632" fontSize="18" fontFamily="IBM Plex Mono, monospace" fontWeight="700">NUVEM</text>
+                <circle cx="304" cy="64" r="4" fill="#1D2632" className={animated ? "slide-pulse-dot" : ""} />
+                <circle cx="358" cy="68" r="4" fill="#1D2632" className={animated ? "slide-pulse-dot" : ""} style={delay(400, animated)} />
+              </g>
+
+              {/* Fluxo nuvem -> acesso remoto */}
+              <line x1="414" y1="88" x2="496" y2="88" stroke="#1D2632" strokeWidth="3" className={animated ? "slide-flow-dash" : ""} />
+              <circle cx="452" cy="88" r="5" fill="#1D2632" className={animated ? "slide-data-packet" : ""} style={delay(700, animated)} />
+
+              {/* Celular / Escritório */}
+              <rect x="502" y="54" width="124" height="72" fill="#1D2632" />
+              <text x="564" y="88" textAnchor="middle" fill={YELLOW} fontSize="17" fontFamily="IBM Plex Mono, monospace" fontWeight="700">ACESSO</text>
+              <text x="564" y="111" textAnchor="middle" fill="#D7DDE5" fontSize="14" fontFamily="IBM Plex Mono, monospace">Celular / PC</text>
+            </svg>
+          </div>
         </div>
         <div className="flex flex-col">
           {items.map(([n, txt], idx) => (
-            <div key={n} className={`flex items-start gap-7 border-t border-[#1D2632] py-6 ${animated ? "slide-stagger" : ""}`} style={delay(180 + idx * 120, animated)}>
-              <span className="slide-mono shrink-0 pt-1 text-[23px] font-bold text-[#1D2632]">{n}</span>
+            <div key={n} className={`flex items-start gap-7 border-t border-[#1D2632] py-6 ${animated ? "slide-row-in" : ""}`} style={delay(200 + idx * 130, animated)}>
+              <span className="slide-mono shrink-0 bg-[#F0BC00] px-3 py-1 text-[22px] font-bold text-[#1D2632]">{n}</span>
               <p className="m-0 text-[27px] leading-[1.42] text-[#39424E]">{txt}</p>
             </div>
           ))}
@@ -317,37 +465,52 @@ function Slide4Cloud({ animated }: { animated: boolean }) {
 
 function Slide5Iot({ animated }: { animated: boolean }) {
   const steps = [
-    { label: "MOTOR", accent: false },
-    { label: "SENSOR DE VIBRAÇÃO", accent: false },
-    { label: "REDE", accent: false },
-    { label: "SISTEMA", accent: false },
-    { label: "ALERTA", accent: true },
+    { label: "MOTOR", kind: "motor" as const },
+    { label: "SENSOR DE VIBRAÇÃO", kind: "sensor" as const },
+    { label: "REDE", kind: "net" as const },
+    { label: "SISTEMA", kind: "sys" as const },
+    { label: "ALERTA", kind: "alert" as const },
   ];
   return (
     <LightFrame badge="ITEM 02/08" title="INTERNET DAS COISAS (IOT)" folha="05/13" animated={animated}>
-      <div className="mt-10 flex flex-col gap-14">
+      <div className="mt-10 flex flex-col gap-12">
         <p className={`m-0 max-w-[1220px] text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           Máquinas e sensores ligados à rede, mandando informação para os sistemas em tempo real.
         </p>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {steps.map((s, idx) => (
-            <div key={s.label} className={`flex items-center gap-4 ${animated ? "slide-stagger" : ""}`} style={delay(180 + idx * 110, animated)}>
+            <div key={s.label} className={`flex items-center gap-3 ${animated ? "slide-pop-in" : ""}`} style={delay(160 + idx * 110, animated)}>
               {idx > 0 && (
-                <span
-                  className={`slide-mono text-[26px] font-bold text-[#1D2632] ${animated ? "slide-arrow-pulse" : ""}`}
-                  style={delay(idx * 220, animated)}
-                  aria-hidden="true"
-                >
-                  →
-                </span>
+                <div className="relative flex w-12 items-center justify-center" aria-hidden="true">
+                  <svg viewBox="0 0 48 24" className="h-6 w-12 overflow-visible">
+                    <line x1="2" y1="12" x2="36" y2="12" stroke="#1D2632" strokeWidth="2.5" className={animated ? "slide-flow-dash" : ""} />
+                    <polygon points="34,6 45,12 34,18" fill="#1D2632" />
+                    {animated && <circle cx="16" cy="12" r="4" fill={YELLOW} stroke="#1D2632" strokeWidth="1.5" className="slide-data-packet" style={delay(idx * 240, animated)} />}
+                  </svg>
+                </div>
               )}
               <div
-                className={`slide-disp flex h-[88px] items-center justify-center whitespace-nowrap border border-[#1D2632] px-7 text-[28px] font-bold tracking-[.03em] ${
-                  s.accent ? `bg-[#F0BC00] text-[#1D2632] ${animated ? "slide-alert-pulse" : ""}` : "bg-[#E7E3D9] text-[#1D2632]"
+                className={`slide-disp flex h-[96px] items-center justify-center gap-3 whitespace-nowrap border border-[#1D2632] px-6 text-[27px] font-bold tracking-[.03em] ${
+                  s.kind === "alert" ? `bg-[#F0BC00] text-[#1D2632] ${animated ? "slide-alert-pulse" : ""}` : "bg-[#E7E3D9] text-[#1D2632]"
                 }`}
               >
-                {s.label}
+                {s.kind === "sensor" && (
+                  <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0" aria-hidden="true">
+                    <circle cx="14" cy="14" r="4" fill="#1D2632" />
+                    <circle cx="14" cy="14" r="9" fill="none" stroke="#1D2632" strokeWidth="2" className={animated ? "slide-radar-ping" : ""} />
+                  </svg>
+                )}
+                {s.kind === "motor" && (
+                  <svg viewBox="0 0 28 28" className={`h-7 w-7 shrink-0 ${animated ? "slide-gear-spin" : ""}`} aria-hidden="true">
+                    <circle cx="14" cy="14" r="9" fill="none" stroke="#1D2632" strokeWidth="2.5" strokeDasharray="5 3" />
+                    <circle cx="14" cy="14" r="3" fill={YELLOW} stroke="#1D2632" strokeWidth="1.5" />
+                  </svg>
+                )}
+                {s.kind === "alert" && (
+                  <span className={`inline-block h-3.5 w-3.5 rounded-full bg-[#1D2632] ${animated ? "slide-pulse-dot" : ""}`} aria-hidden="true" />
+                )}
+                <span>{s.label}</span>
               </div>
             </div>
           ))}
@@ -361,24 +524,77 @@ function Slide5Iot({ animated }: { animated: boolean }) {
   );
 }
 
+function BigDataViz({ kind, animated }: { kind: "volume" | "speed" | "variety"; animated: boolean }) {
+  if (kind === "volume") {
+    return (
+      <svg viewBox="0 0 120 52" className="mb-4 h-[52px] w-[120px]" aria-hidden="true">
+        {[12, 32, 52, 72, 92].map((x, idx) => (
+          <rect
+            key={x}
+            x={x}
+            y={10}
+            width={12}
+            height={38}
+            fill={idx % 2 === 0 ? YELLOW : "#F1ECE1"}
+            className={animated ? "slide-eq-bar" : ""}
+            style={animated ? { animationDelay: `${idx * 180}ms`, animationDuration: `${1.1 + idx * 0.15}s` } : undefined}
+          />
+        ))}
+      </svg>
+    );
+  }
+  if (kind === "speed") {
+    return (
+      <svg viewBox="0 0 160 52" className="mb-4 h-[52px] w-[160px] overflow-hidden" aria-hidden="true">
+        {[12, 26, 40].map((y, idx) => (
+          <g key={y}>
+            <line x1="4" y1={y} x2="156" y2={y} stroke="#445263" strokeWidth="2" />
+            <rect
+              x="24"
+              y={y - 3}
+              width="34"
+              height="6"
+              fill={idx === 1 ? YELLOW : "#F1ECE1"}
+              className={animated ? "slide-speed-streak" : ""}
+              style={delay(idx * 320, animated)}
+            />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 120 52" className="mb-4 h-[52px] w-[120px]" aria-hidden="true">
+      <g className={animated ? "slide-orbit-slow" : ""} style={{ transformOrigin: "30px 26px" }}>
+        <rect x="16" y="12" width="10" height="10" fill={YELLOW} />
+        <circle cx="42" cy="17" r="5" fill="#F1ECE1" />
+        <polygon points="30,32 36,42 24,42" fill={YELLOW} />
+      </g>
+      <text x="64" y="23" fill="#F1ECE1" fontSize="13" fontFamily="IBM Plex Mono, monospace">JSON · IMG</text>
+      <text x="64" y="40" fill={YELLOW} fontSize="13" fontFamily="IBM Plex Mono, monospace">LOG · CSV</text>
+    </svg>
+  );
+}
+
 function Slide6BigData({ animated }: { animated: boolean }) {
   const cols = [
-    ["VOLUME", "Muita informação, de todas as máquinas"],
-    ["VELOCIDADE", "Dados chegando a cada segundo"],
-    ["VARIEDADE", "Números, imagens, registros, textos"],
+    { h: "VOLUME", body: "Muita informação, de todas as máquinas", kind: "volume" as const },
+    { h: "VELOCIDADE", body: "Dados chegando a cada segundo", kind: "speed" as const },
+    { h: "VARIEDADE", body: "Números, imagens, registros, textos", kind: "variety" as const },
   ];
   return (
     <DarkFrame badge="ITEM 03/08" title="BIG DATA" folha="06/13" animated={animated}>
-      <div className="mt-10 flex flex-col gap-14">
+      <div className="mt-10 flex flex-col gap-12">
         <p className={`m-0 max-w-[1340px] text-[34px] leading-[1.38] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           Uma fábrica conectada gera dados demais para alguém olhar um por um. Big Data é analisar esse volume todo para achar padrões e tomar decisões.
         </p>
         <div className="grid grid-cols-3 gap-9">
-          {cols.map(([h, body], idx) => (
-            <div key={h} className={`flex flex-col ${animated ? "slide-stagger" : ""}`} style={delay(200 + idx * 140, animated)}>
-              <div className={`mb-5 h-[5px] w-full bg-[#F0BC00] ${animated ? "slide-bar-grow" : ""}`} style={delay(240 + idx * 140, animated)} />
-              <div className="slide-disp text-[38px] font-bold tracking-[.02em] text-[#F1ECE1]">{h}</div>
-              <p className="m-0 mt-2 text-[25px] leading-[1.4] text-[#A8B2BE]">{body}</p>
+          {cols.map((col, idx) => (
+            <div key={col.h} className={`flex flex-col border border-[#445263] bg-[#242F3D] p-7 ${animated ? "slide-stagger" : ""}`} style={delay(200 + idx * 140, animated)}>
+              <div className={`mb-5 h-[5px] w-full bg-[#F0BC00] ${animated ? "slide-bar-grow slide-bar-shimmer" : ""}`} style={delay(240 + idx * 140, animated)} />
+              <BigDataViz kind={col.kind} animated={animated} />
+              <div className="slide-disp text-[38px] font-bold tracking-[.02em] text-[#F1ECE1]">{col.h}</div>
+              <p className="m-0 mt-2 text-[25px] leading-[1.4] text-[#A8B2BE]">{col.body}</p>
             </div>
           ))}
         </div>
@@ -399,18 +615,46 @@ function Slide7Security({ animated }: { animated: boolean }) {
   ];
   return (
     <LightFrame badge="ITEM 04/08" title="SEGURANÇA DIGITAL" folha="07/13" hazardLeft animated={animated}>
-      <div className="mt-12 grid grow grid-cols-[0.88fr_1.12fr] items-start gap-[84px]">
-        <p className={`m-0 text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-          Quanto mais coisa conectada, mais portas para um ataque. Uma invasão pode parar a produção inteira ou vazar projetos da empresa.
-        </p>
+      <div className="mt-10 grid grow grid-cols-[0.88fr_1.12fr] items-start gap-[84px]">
+        <div className="flex flex-col gap-7">
+          <p className={`m-0 text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
+            Quanto mais coisa conectada, mais portas para um ataque. Uma invasão pode parar a produção inteira ou vazar projetos da empresa.
+          </p>
+
+          {/* Barreira de segmentação / firewall animada */}
+          <div className={`border border-[#1D2632] bg-[#E4DFD3] px-6 py-4 ${animated ? "slide-stagger" : ""}`} style={delay(260, animated)}>
+            <svg viewBox="0 0 560 120" className="h-auto w-full" aria-hidden="true">
+              <rect x="12" y="28" width="150" height="64" fill="#2E363E" />
+              <text x="87" y="56" textAnchor="middle" fill="#F1ECE1" fontSize="15" fontFamily="IBM Plex Mono, monospace" fontWeight="700">REDE EXTERNA</text>
+              <text x="87" y="77" textAnchor="middle" fill="#A8B2BE" fontSize="13" fontFamily="IBM Plex Mono, monospace">Escritório / Web</text>
+
+              {/* Pacote de ameaça bloqueado */}
+              <polygon points="175,60 191,50 191,70" fill="#DC2626" className={animated ? "slide-threat-block" : ""} />
+
+              {/* Barreira / Escudo */}
+              <rect x="252" y="14" width="56" height="92" fill={YELLOW} stroke="#1D2632" strokeWidth="3" className={animated ? "slide-pulse-dot" : ""} />
+              <text x="280" y="66" textAnchor="middle" fill="#1D2632" fontSize="22" fontFamily="IBM Plex Mono, monospace" fontWeight="700">✕</text>
+
+              {/* Rede da fábrica protegida */}
+              <rect x="380" y="28" width="168" height="64" fill="#1D2632" />
+              <text x="464" y="56" textAnchor="middle" fill={YELLOW} fontSize="15" fontFamily="IBM Plex Mono, monospace" fontWeight="700">REDE FÁBRICA</text>
+              <text x="464" y="77" textAnchor="middle" fill="#D7DDE5" fontSize="13" fontFamily="IBM Plex Mono, monospace">CLPs isolados</text>
+            </svg>
+          </div>
+        </div>
         <div className="flex flex-col">
           {checks.map((item, idx) => (
             <div
               key={item}
-              className={`flex items-baseline gap-6 border-b border-dashed border-[#C4BFB4] py-5 first:pt-1 ${animated ? "slide-stagger" : ""}`}
+              className={`flex items-baseline gap-6 border-b border-dashed border-[#C4BFB4] py-5 first:pt-1 ${animated ? "slide-row-in" : ""}`}
               style={delay(180 + idx * 120, animated)}
             >
-              <span className="slide-mono shrink-0 text-[24px] font-bold text-[#1D2632]">[✓]</span>
+              <span
+                className={`slide-mono shrink-0 bg-[#F0BC00] px-2.5 py-0.5 text-[22px] font-bold text-[#1D2632] ${animated ? "slide-check-pop" : ""}`}
+                style={delay(400 + idx * 450, animated)}
+              >
+                [✓]
+              </span>
               <span className="text-[28px] leading-[1.35] text-[#39424E]">{item}</span>
             </div>
           ))}
@@ -429,24 +673,38 @@ function Slide8DigitalMfg({ animated }: { animated: boolean }) {
   return (
     <LightFrame badge="ITEM 05/08" title="MANUFATURA DIGITAL" folha="08/13" animated={animated}>
       <div className="mt-8 flex flex-col gap-10">
-        <p className={`m-0 max-w-[1440px] text-[32px] leading-[1.38] text-[#39424E] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-          Usar software e simulação para testar e acompanhar a produção no computador antes de mexer na fábrica de verdade.
-        </p>
+        <div className={`flex items-center justify-between gap-8 ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
+          <p className="m-0 max-w-[1280px] text-[32px] leading-[1.38] text-[#39424E]">
+            Usar software e simulação para testar e acompanhar a produção no computador antes de mexer na fábrica de verdade.
+          </p>
+          {/* Mini indicador animado de Gêmeo Digital sincronizado */}
+          <div className="flex shrink-0 items-center gap-3 border border-[#1D2632] bg-[#E4DFD3] px-5 py-3">
+            <svg viewBox="0 0 44 44" className="h-11 w-11" aria-hidden="true">
+              <rect x="6" y="10" width="22" height="22" fill="#1D2632" />
+              <rect x="16" y="14" width="22" height="22" fill="none" stroke={YELLOW} strokeWidth="2.5" strokeDasharray="5 3" className={animated ? "slide-flow-dash" : ""} />
+            </svg>
+            <div className="slide-mono text-[16px] font-bold leading-tight text-[#1D2632]">
+              GÊMEO
+              <br />
+              DIGITAL
+            </div>
+          </div>
+        </div>
         <div className="overflow-hidden border border-[#A8A397]">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="bg-[#DDD8CE]">
                 <th className="slide-mono w-[25%] border-b border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">SITUAÇÃO</th>
                 <th className="slide-mono w-[36%] border-b border-l border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">JEITO TRADICIONAL</th>
-                <th className="slide-mono w-[39%] border-b border-l border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">COM MANUFATURA DIGITAL</th>
+                <th className="slide-mono w-[39%] border-b border-l border-[#A8A397] bg-[#F0BC00]/35 px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">COM MANUFATURA DIGITAL</th>
               </tr>
             </thead>
             <tbody>
               {rows.map(([sit, trad, dig], idx) => (
-                <tr key={sit} className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-stagger" : ""}`} style={delay(180 + idx * 120, animated)}>
+                <tr key={sit} className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-row-in" : ""}`} style={delay(180 + idx * 130, animated)}>
                   <td className="px-7 py-6 text-[25px] font-medium text-[#1D2632]">{sit}</td>
-                  <td className="border-l border-[#C4BFB4] px-7 py-6 text-[25px] leading-[1.35] text-[#39424E]">{trad}</td>
-                  <td className="border-l border-[#C4BFB4] px-7 py-6 text-[25px] leading-[1.35] text-[#39424E]">{dig}</td>
+                  <td className="border-l border-[#C4BFB4] px-7 py-6 text-[25px] leading-[1.35] text-[#5B6470]">{trad}</td>
+                  <td className="border-l border-[#C4BFB4] bg-[#F0BC00]/15 px-7 py-6 text-[25px] font-medium leading-[1.35] text-[#1D2632]">{dig}</td>
                 </tr>
               ))}
             </tbody>
@@ -470,13 +728,17 @@ function Slide9Additive({ animated }: { animated: boolean }) {
     <LightFrame badge="ITEM 06/08" title="MANUFATURA ADITIVA" folha="09/13" animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
         <div className="grid grid-cols-2 gap-12">
-          {/* Subtrativa — bloco sendo usinado */}
+          {/* Subtrativa — bloco sendo usinado com fresa em movimento */}
           <div className={`flex items-center gap-8 border border-[#1D2632] bg-[#E7E3D9] px-10 py-9 ${animated ? "slide-stagger" : ""}`} style={delay(120, animated)}>
             <svg viewBox="0 0 180 180" className="h-[154px] w-[154px] shrink-0" aria-hidden="true">
               <rect x="10" y="10" width="160" height="160" fill="none" stroke="#1D2632" strokeWidth="4" strokeDasharray="10 10" />
               {/* Material removido animado */}
               <polygon points="10,10 170,10 170,36 68,36 68,74 10,74" fill="#1D2632" className={animated ? "slide-sub-cut" : ""} opacity={animated ? undefined : 0} />
               <polygon points="10,74 68,74 68,36 170,36 170,170 10,170" fill="#1D2632" />
+              {/* Cabeçote da fresa deslizando */}
+              <g className={animated ? "slide-mill-pass" : ""}>
+                <rect x="26" y="2" width="16" height="28" fill={YELLOW} stroke="#1D2632" strokeWidth="2" />
+              </g>
             </svg>
             <div className="flex flex-col gap-2.5">
               <div className="slide-disp text-[38px] font-bold tracking-[.02em] text-[#1D2632]">SUBTRATIVA</div>
@@ -486,7 +748,7 @@ function Slide9Additive({ animated }: { animated: boolean }) {
             </div>
           </div>
 
-          {/* Aditiva — 6 camadas construindo de baixo para cima + bico oscilando */}
+          {/* Aditiva — 6 camadas construindo de baixo para cima + bico imprimindo */}
           <div className={`flex items-center gap-8 border border-[#1D2632] bg-[#F0BC00] px-10 py-9 ${animated ? "slide-stagger" : ""}`} style={delay(240, animated)}>
             <svg viewBox="0 0 180 180" className="h-[154px] w-[154px] shrink-0" aria-hidden="true">
               <polygon points="75,8 105,8 90,28" fill="#1D2632" className={animated ? "slide-nozzle-bob" : ""} />
@@ -549,37 +811,96 @@ function Slide10Vertical({ animated }: { animated: boolean }) {
           <p className="m-0 text-[26px] leading-[1.45] text-[#5B6470]">Ex.: um pedido de venda vira ordem de produção automaticamente.</p>
         </div>
 
-        <div className="flex flex-col items-center gap-3.5">
-          {levels.map((lv, idx) => (
-            <div
-              key={lv.name}
-              className={`flex h-[74px] items-center justify-between px-7 ${animated ? "slide-stagger" : ""}`}
-              style={{
-                width: lv.w,
-                background: lv.dark ? DARK_BG : YELLOW,
-                color: lv.dark ? INK_LIGHT : INK_DARK,
-                // Sobe do chão de fábrica (CLP) até a gestão (ERP)
-                ...(animated ? { animationDelay: `${160 + (3 - idx) * 130}ms` } : {}),
-              }}
-            >
-              <span className="slide-disp text-[28px] font-bold tracking-[.04em]" style={{ color: lv.dark ? YELLOW : INK_DARK }}>
-                {lv.name}
-              </span>
-              <span className="text-[24px] font-normal">{lv.desc}</span>
-            </div>
-          ))}
+        <div className="flex items-center gap-6">
+          <div className="flex grow flex-col items-center gap-3.5">
+            {levels.map((lv, idx) => (
+              <div
+                key={lv.name}
+                className={`flex h-[74px] items-center justify-between px-7 ${animated ? "slide-stagger slide-step-pulse" : ""}`}
+                style={{
+                  width: lv.w,
+                  background: lv.dark ? DARK_BG : YELLOW,
+                  color: lv.dark ? INK_LIGHT : INK_DARK,
+                  // Sobe do chão de fábrica (CLP) até a gestão (ERP) em cascata e pulso contínuo
+                  ...(animated ? { animationDelay: `${160 + (3 - idx) * 130}ms, ${900 + (3 - idx) * 900}ms` } : {}),
+                }}
+              >
+                <span className="slide-disp text-[28px] font-bold tracking-[.04em]" style={{ color: lv.dark ? YELLOW : INK_DARK }}>
+                  {lv.name}
+                </span>
+                <span className="text-[24px] font-normal">{lv.desc}</span>
+              </div>
+            ))}
+          </div>
+          {/* Indicador vertical bidirecional */}
+          <svg viewBox="0 0 36 320" className="h-[320px] w-9 shrink-0" aria-hidden="true">
+            <line x1="12" y1="304" x2="12" y2="18" stroke="#1D2632" strokeWidth="3" className={animated ? "slide-flow-dash" : ""} />
+            <polygon points="12,8 5,22 19,22" fill="#1D2632" />
+            <line x1="26" y1="18" x2="26" y2="304" stroke={YELLOW} strokeWidth="3" className={animated ? "slide-flow-dash-rev" : ""} />
+            <polygon points="26,312 19,298 33,298" fill={YELLOW} stroke="#1D2632" strokeWidth="1" />
+          </svg>
         </div>
       </div>
     </LightFrame>
   );
 }
 
+function RobotMiniIcon({ kind, animated }: { kind: "cobot" | "agv" | "arm" | "drone"; animated: boolean }) {
+  if (kind === "cobot") {
+    return (
+      <svg viewBox="0 0 56 56" className="h-12 w-12 shrink-0" aria-hidden="true">
+        <circle cx="28" cy="28" r="20" fill="none" stroke={YELLOW} strokeWidth="2" className={animated ? "slide-radar-ping" : ""} />
+        <rect x="12" y="42" width="32" height="6" fill="#1D2632" />
+        <g className={animated ? "slide-cobot-wave" : ""}>
+          <path d="M18 42 L26 24 L38 18" fill="none" stroke="#1D2632" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="38" cy="18" r="4" fill={YELLOW} stroke="#1D2632" strokeWidth="2" />
+        </g>
+      </svg>
+    );
+  }
+  if (kind === "agv") {
+    return (
+      <svg viewBox="0 0 64 56" className="h-12 w-14 shrink-0 overflow-hidden" aria-hidden="true">
+        <line x1="4" y1="45" x2="60" y2="45" stroke="#A8A397" strokeWidth="3" strokeDasharray="6 4" />
+        <g className={animated ? "slide-agv-move" : ""}>
+          <rect x="16" y="26" width="32" height="14" rx="2" fill="#1D2632" />
+          <rect x="22" y="18" width="20" height="8" fill={YELLOW} stroke="#1D2632" strokeWidth="1.5" />
+          <circle cx="22" cy="42" r="4" fill="#1D2632" />
+          <circle cx="42" cy="42" r="4" fill="#1D2632" />
+        </g>
+      </svg>
+    );
+  }
+  if (kind === "arm") {
+    return (
+      <svg viewBox="0 0 56 56" className="h-12 w-12 shrink-0" aria-hidden="true">
+        <rect x="14" y="42" width="28" height="6" fill="#1D2632" />
+        <g className={animated ? "slide-arm-swing" : ""}>
+          <path d="M28 42 L22 24 L36 14" fill="none" stroke="#1D2632" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="38" cy="14" r="3.5" fill={YELLOW} className={animated ? "slide-spark" : ""} />
+        </g>
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 56 56" className="h-12 w-12 shrink-0" aria-hidden="true">
+      <g className={animated ? "slide-float" : ""}>
+        <line x1="12" y1="22" x2="44" y2="22" stroke="#1D2632" strokeWidth="3" />
+        <line x1="8" y1="16" x2="20" y2="16" stroke="#1D2632" strokeWidth="3" />
+        <line x1="36" y1="16" x2="48" y2="16" stroke="#1D2632" strokeWidth="3" />
+        <rect x="21" y="20" width="14" height="9" fill="#1D2632" />
+        <polygon points="28,31 18,46 38,46" fill={YELLOW} opacity="0.55" className={animated ? "slide-pulse-dot" : ""} />
+      </g>
+    </svg>
+  );
+}
+
 function Slide11Robotics({ animated }: { animated: boolean }) {
   const rows = [
-    ["Cobot", "Trabalha do lado do operador e para se encostar em alguém"],
-    ["AGV", "Leva material entre setores sem motorista"],
-    ["Manipulador", "Solda, pinta e monta com precisão"],
-    ["Drone", "Inspeciona estruturas e estoques do alto"],
+    { tipo: "Cobot", desc: "Trabalha do lado do operador e para se encostar em alguém", kind: "cobot" as const },
+    { tipo: "AGV", desc: "Leva material entre setores sem motorista", kind: "agv" as const },
+    { tipo: "Manipulador", desc: "Solda, pinta e monta com precisão", kind: "arm" as const },
+    { tipo: "Drone", desc: "Inspeciona estruturas e estoques do alto", kind: "drone" as const },
   ];
   return (
     <LightFrame badge="ITEM 08/08" title="ROBÓTICA AVANÇADA" folha="11/13" animated={animated}>
@@ -591,15 +912,20 @@ function Slide11Robotics({ animated }: { animated: boolean }) {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="bg-[#DDD8CE]">
-                <th className="slide-mono w-[36%] border-b border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">TIPO</th>
-                <th className="slide-mono w-[64%] border-b border-l border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">O QUE FAZ</th>
+                <th className="slide-mono w-[38%] border-b border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">TIPO</th>
+                <th className="slide-mono w-[62%] border-b border-l border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">O QUE FAZ</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map(([tipo, desc], idx) => (
-                <tr key={tipo} className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-stagger" : ""}`} style={delay(180 + idx * 110, animated)}>
-                  <td className="px-7 py-6 text-[25px] font-medium text-[#1D2632]">{tipo}</td>
-                  <td className="border-l border-[#C4BFB4] px-7 py-6 text-[25px] leading-[1.35] text-[#39424E]">{desc}</td>
+              {rows.map((row, idx) => (
+                <tr key={row.tipo} className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-row-in" : ""}`} style={delay(180 + idx * 120, animated)}>
+                  <td className="px-7 py-4 text-[25px] font-medium text-[#1D2632]">
+                    <div className="flex items-center gap-4">
+                      <RobotMiniIcon kind={row.kind} animated={animated} />
+                      <span>{row.tipo}</span>
+                    </div>
+                  </td>
+                  <td className="border-l border-[#C4BFB4] px-7 py-4 text-[25px] leading-[1.35] text-[#39424E]">{row.desc}</td>
                 </tr>
               ))}
             </tbody>
@@ -620,18 +946,22 @@ function Slide12Conclusion({ animated }: { animated: boolean }) {
   ];
   return (
     <DarkFrame badge="CONCLUSÃO" title="UMA DEPENDE DA OUTRA" folha="12/13" animated={animated}>
-      <div className="mt-10 flex flex-col gap-14">
+      <div className="mt-10 flex flex-col gap-12">
         <p className={`m-0 max-w-[1380px] text-[34px] leading-[1.38] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           Nenhuma delas funciona bem sozinha. O caminho de um dado dentro da fábrica passa por quase todas:
         </p>
         <div className="flex flex-col">
-          <div className={`mb-8 h-[4px] w-full bg-[#F0BC00] ${animated ? "slide-bar-grow" : ""}`} style={delay(180, animated)} />
-          <div className="grid grid-cols-5 gap-8">
+          <div className={`mb-8 h-[4px] w-full bg-[#F0BC00] ${animated ? "slide-bar-grow slide-bar-shimmer" : ""}`} style={delay(180, animated)} />
+          <div className="grid grid-cols-5 gap-6">
             {steps.map(([n, title, sub], idx) => (
-              <div key={n} className={`flex flex-col gap-2 ${animated ? "slide-stagger" : ""}`} style={delay(240 + idx * 120, animated)}>
-                <span className="slide-mono text-[21px] font-bold text-[#F0BC00]">{n}</span>
-                <div className="slide-disp text-[31px] font-bold leading-tight text-[#F1ECE1]">{title}</div>
-                <div className="text-[23px] leading-[1.35] text-[#A8B2BE]">{sub}</div>
+              <div
+                key={n}
+                className={`flex flex-col gap-2 border border-[#445263] bg-[#242F3D] p-5 ${animated ? "slide-stagger slide-step-pulse" : ""}`}
+                style={animated ? { animationDelay: `${220 + idx * 120}ms, ${1100 + idx * 950}ms` } : undefined}
+              >
+                <span className="slide-mono inline-block self-start bg-[#F0BC00] px-2.5 py-0.5 text-[19px] font-bold text-[#1D2632]">{n}</span>
+                <div className="slide-disp mt-1 text-[30px] font-bold leading-tight text-[#F1ECE1]">{title}</div>
+                <div className="text-[22px] leading-[1.35] text-[#A8B2BE]">{sub}</div>
               </div>
             ))}
           </div>
@@ -666,11 +996,14 @@ function Slide13Sources({ animated }: { animated: boolean }) {
         {refs.map((r, idx) => (
           <div
             key={r.main}
-            className={`flex flex-col gap-1.5 border-b border-[#CFCAC0] py-5 first:pt-1 ${animated ? "slide-stagger" : ""}`}
-            style={delay(120 + idx * 100, animated)}
+            className={`flex items-start gap-6 border-b border-[#CFCAC0] py-5 first:pt-1 ${animated ? "slide-row-in" : ""}`}
+            style={delay(120 + idx * 110, animated)}
           >
-            <div className="text-[25px] leading-[1.35] text-[#1D2632]">{r.main}</div>
-            {r.url && <div className="slide-mono break-all text-[20px] text-[#5B6470]">{r.url}</div>}
+            <span className="slide-mono shrink-0 bg-[#F0BC00] px-2.5 py-0.5 text-[19px] font-bold text-[#1D2632]">0{idx + 1}</span>
+            <div className="flex flex-col gap-1.5">
+              <div className="text-[25px] leading-[1.35] text-[#1D2632]">{r.main}</div>
+              {r.url && <div className="slide-mono break-all text-[20px] text-[#5B6470]">{r.url}</div>}
+            </div>
           </div>
         ))}
       </div>

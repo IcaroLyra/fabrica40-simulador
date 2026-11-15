@@ -15,6 +15,7 @@ const msgId = z.string().min(1).max(64);
 export const commandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("startSession") }),
   z.object({ type: z.literal("setSlide"), slide: z.number().int().min(0).max(SLIDE_COUNT - 1).nullable() }),
+  z.object({ type: z.literal("stepSlide"), delta: z.union([z.literal(1), z.literal(-1)]) }),
   z.object({ type: z.literal("selectScenario"), scenario: z.number().int().min(0).max(4) }),
   z.object({ type: z.literal("start") }),
   z.object({ type: z.literal("pause") }),

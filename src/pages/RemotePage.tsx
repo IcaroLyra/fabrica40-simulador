@@ -118,14 +118,14 @@ function Remote({ code }: { code: string }) {
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <button
-                onClick={() => void run({ type: "setSlide", slide: Math.max(0, slideIdx - 1) })}
+                onClick={() => void run({ type: "stepSlide", delta: -1 })}
                 disabled={slideIdx <= 0}
                 className="min-h-[54px] rounded-xl border border-line-4 bg-panel px-3 text-base font-bold text-ink"
               >
                 ← Anterior
               </button>
               <button
-                onClick={() => void run({ type: "setSlide", slide: Math.min(SLIDE_COUNT - 1, slideIdx + 1) })}
+                onClick={() => void run({ type: "stepSlide", delta: 1 })}
                 disabled={slideIdx >= SLIDE_COUNT - 1}
                 className="min-h-[54px] rounded-xl border border-info bg-info px-3 text-base font-bold text-white"
               >

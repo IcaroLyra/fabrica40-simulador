@@ -82,6 +82,7 @@ export interface RoomState {
 export type Command =
   | { type: "startSession" }
   | { type: "setSlide"; slide: number | null }
+  | { type: "stepSlide"; delta: 1 | -1 }
   | { type: "selectScenario"; scenario: number }
   | { type: "start" }
   | { type: "pause" }
@@ -339,6 +340,13 @@ export class RoomCore {
           fail("invalid", "Slide inválido.");
         }
         s.slide = cmd.slide;
+        break;
+      }
+      case "stepSlide": {
+        // Relativo ao slide atual do servidor: cliques rápidos (ou painel e celular ao mesmo tempo) não se anulam.
+        if (cmd.delta !== 1 && cmd.delta !== -1) fail("invalid", "Passo de slide inválido.");
+        if (s.slide == null) fail("invalid_transition", "Os slides não estão no telão.");
+        s.slide = Math.min(SLIDE_COUNT - 1, Math.max(0, s.slide + cmd.delta));
         break;
       }
       case "selectScenario": {

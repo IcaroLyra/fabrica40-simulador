@@ -52,6 +52,32 @@ describe("apresentação de slides integrada ao telão", () => {
     expect(commandSchema.safeParse({ type: "setSlide", slide: -1 }).success).toBe(false);
   });
 
+  it("stepSlide avança a partir do slide do servidor: cliques rápidos não se perdem", () => {
+    const { core } = makeRoom(true);
+    // dois cliques enviados antes de a tela receber a atualização
+    core.command({ type: "stepSlide", delta: 1 });
+    core.command({ type: "stepSlide", delta: 1 });
+    expect(core.state.slide).toBe(2);
+    core.command({ type: "stepSlide", delta: -1 });
+    expect(core.state.slide).toBe(1);
+
+    // limites: não passa do primeiro nem do último
+    core.command({ type: "setSlide", slide: 0 });
+    core.command({ type: "stepSlide", delta: -1 });
+    expect(core.state.slide).toBe(0);
+    core.command({ type: "setSlide", slide: SLIDE_COUNT - 1 });
+    core.command({ type: "stepSlide", delta: 1 });
+    expect(core.state.slide).toBe(SLIDE_COUNT - 1);
+
+    // sem slides no telão, o passo é recusado em vez de reabrir os slides
+    core.command({ type: "setSlide", slide: null });
+    expect(() => core.command({ type: "stepSlide", delta: 1 })).toThrow(RoomError);
+    expect(core.state.slide).toBeNull();
+
+    expect(commandSchema.safeParse({ type: "stepSlide", delta: 1 }).success).toBe(true);
+    expect(commandSchema.safeParse({ type: "stepSlide", delta: 2 }).success).toBe(false);
+  });
+
   it("renderiza todas as 13 folhas sem erro e alterna com a tela prática do telão", () => {
     expect(SLIDES).toHaveLength(13);
     for (const s of SLIDES) {

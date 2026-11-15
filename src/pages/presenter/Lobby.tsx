@@ -56,10 +56,10 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
       if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "ArrowRight" && slideIdx < SLIDE_COUNT - 1) {
         e.preventDefault();
-        void run({ type: "setSlide", slide: slideIdx + 1 });
+        void run({ type: "stepSlide", delta: 1 });
       } else if (e.key === "ArrowLeft" && slideIdx > 0) {
         e.preventDefault();
-        void run({ type: "setSlide", slide: slideIdx - 1 });
+        void run({ type: "stepSlide", delta: -1 });
       }
     };
     window.addEventListener("keydown", onKey);
@@ -162,14 +162,14 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
-                  onClick={() => run({ type: "setSlide", slide: Math.max(0, slideIdx - 1) })}
+                  onClick={() => run({ type: "stepSlide", delta: -1 })}
                   disabled={slideIdx <= 0}
                   className="min-h-10 rounded-lg border border-line-4 bg-panel-2 px-3.5 text-sm font-semibold text-ink"
                 >
                   ← Anterior
                 </button>
                 <button
-                  onClick={() => run({ type: "setSlide", slide: Math.min(SLIDE_COUNT - 1, slideIdx + 1) })}
+                  onClick={() => run({ type: "stepSlide", delta: 1 })}
                   disabled={slideIdx >= SLIDE_COUNT - 1}
                   className="min-h-10 rounded-lg border border-info bg-info px-4 text-sm font-bold text-white"
                 >

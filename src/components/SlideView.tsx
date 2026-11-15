@@ -982,10 +982,6 @@ function Slide13Sources({ animated }: { animated: boolean }) {
       main: "CORREIO BRAZILIENSE. CNI: 69% das indústrias brasileiras utilizam tecnologia digital no Brasil. Abr. 2022.",
       url: "correiobraziliense.com.br/economia/2022/04/5003298",
     },
-    {
-      main: "[AUTOR. Título do livro ou apostila indicada pelo professor. Editora, ano.]",
-      url: "",
-    },
   ];
   return (
     <LightFrame badge="REFERÊNCIAS" title="FONTES" folha="13/13" footerLeft="Acesso em 13 nov. 2026" animated={animated}>

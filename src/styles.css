@@ -380,6 +380,8 @@ a:hover {
 }
 
 .slide-pulse-dot {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: slidePulseDot 1.6s ease-in-out infinite;
 }
 @keyframes slidePulseDot {
@@ -552,27 +554,52 @@ a:hover {
 }
 
 .slide-threat-block {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: slideThreatBlock 2.4s ease-in-out infinite;
 }
 @keyframes slideThreatBlock {
   0% {
-    transform: translateX(0);
+    transform: translateX(0) scale(0.8);
     opacity: 0;
   }
-  20% {
+  18% {
+    transform: translateX(8px) scale(1);
     opacity: 1;
   }
-  52% {
-    transform: translateX(62px);
+  58% {
+    transform: translateX(66px) scale(1);
     opacity: 1;
   }
-  65% {
-    transform: translateX(52px) scale(1.25);
+  68% {
+    transform: translateX(68px) scale(1.3);
     opacity: 0.9;
   }
-  80%,
+  82%,
   100% {
-    transform: translateX(46px) scale(0.4);
+    transform: translateX(68px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+.slide-shield-impact {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: slideShieldImpact 2.4s ease-out infinite;
+}
+@keyframes slideShieldImpact {
+  0%,
+  56% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  64% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  92%,
+  100% {
+    transform: scale(1.65);
     opacity: 0;
   }
 }
@@ -728,6 +755,8 @@ a:hover {
 }
 
 .slide-spark {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: slideSpark 0.7s steps(2, jump-none) infinite;
 }
 @keyframes slideSpark {
@@ -763,6 +792,7 @@ a:hover {
   .slide-orbit-slow,
   .slide-check-pop,
   .slide-threat-block,
+  .slide-shield-impact,
   .slide-layer-build,
   .slide-nozzle-bob,
   .slide-sub-cut,

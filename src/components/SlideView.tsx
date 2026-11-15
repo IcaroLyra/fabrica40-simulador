@@ -620,22 +620,46 @@ function Slide7Security({ animated }: { animated: boolean }) {
 
           {/* Barreira de segmentação / firewall animada */}
           <div className={`border border-[#1D2632] bg-[#E4DFD3] px-6 py-4 ${animated ? "slide-stagger" : ""}`} style={delay(260, animated)}>
-            <svg viewBox="0 0 560 120" className="h-auto w-full" aria-hidden="true">
-              <rect x="12" y="28" width="150" height="64" fill="#2E363E" />
-              <text x="87" y="56" textAnchor="middle" fill="#F1ECE1" fontSize="15" fontFamily="IBM Plex Mono, monospace" fontWeight="700">REDE EXTERNA</text>
-              <text x="87" y="77" textAnchor="middle" fill="#A8B2BE" fontSize="13" fontFamily="IBM Plex Mono, monospace">Escritório / Web</text>
+            <svg viewBox="0 0 560 132" className="h-auto w-full" aria-hidden="true">
+              {/* Linha de entrada (ameaça) e linha protegida */}
+              <line x1="164" y1="62" x2="250" y2="62" stroke="#8C95A0" strokeWidth="2.5" strokeDasharray="6 6" />
+              <line x1="312" y1="62" x2="396" y2="62" stroke="#16A34A" strokeWidth="3" />
+              <circle cx="354" cy="62" r="10" fill="#16A34A" />
+              <path d="M349 62 l3.5 3.5 l6.5 -7" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
 
-              {/* Pacote de ameaça bloqueado */}
-              <polygon points="175,60 191,50 191,70" fill="#DC2626" className={animated ? "slide-threat-block" : ""} />
+              {/* Rede Externa */}
+              <rect x="12" y="28" width="152" height="68" fill="#2E363E" />
+              <text x="88" y="57" textAnchor="middle" fill="#F1ECE1" fontSize="15" fontFamily="IBM Plex Mono, monospace" fontWeight="700">REDE EXTERNA</text>
+              <text x="88" y="79" textAnchor="middle" fill="#A8B2BE" fontSize="13" fontFamily="IBM Plex Mono, monospace">Escritório / Web</text>
 
-              {/* Barreira / Escudo */}
-              <rect x="252" y="14" width="56" height="92" fill={YELLOW} stroke="#1D2632" strokeWidth="3" className={animated ? "slide-pulse-dot" : ""} />
-              <text x="280" y="66" textAnchor="middle" fill="#1D2632" fontSize="22" fontFamily="IBM Plex Mono, monospace" fontWeight="700">✕</text>
+              {/* Pacote de ameaça apontando para a direita (▶) e bloqueado no escudo */}
+              <polygon points="170,54 188,62 170,70" fill="#DC2626" className={animated ? "slide-threat-block" : ""} />
+
+              {/* Anel de impacto quando o escudo bloqueia */}
+              {animated && (
+                <circle cx="280" cy="62" r="34" fill="none" stroke="#DC2626" strokeWidth="3" className="slide-shield-impact" />
+              )}
+
+              {/* Linha de segmentação e Escudo Firewall */}
+              <line x1="280" y1="10" x2="280" y2="112" stroke="#1D2632" strokeWidth="2" strokeDasharray="4 4" />
+              <path
+                d="M280 24 L310 35 V61 C310 82 296 95 280 102 C264 95 250 82 250 61 V35 Z"
+                fill={YELLOW}
+                stroke="#1D2632"
+                strokeWidth="3"
+              />
+              {/* Cadeado dentro do escudo */}
+              <path d="M273 57 V51 A7 7 0 0 1 287 51 V57" fill="none" stroke="#1D2632" strokeWidth="2.6" strokeLinecap="round" />
+              <rect x="269" y="57" width="22" height="16" rx="2" fill="#1D2632" />
+              <circle cx="280" cy="65" r="2.5" fill={YELLOW} />
+              <text x="280" y="124" textAnchor="middle" fill="#1D2632" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                FIREWALL
+              </text>
 
               {/* Rede da fábrica protegida */}
-              <rect x="380" y="28" width="168" height="64" fill="#1D2632" />
-              <text x="464" y="56" textAnchor="middle" fill={YELLOW} fontSize="15" fontFamily="IBM Plex Mono, monospace" fontWeight="700">REDE FÁBRICA</text>
-              <text x="464" y="77" textAnchor="middle" fill="#D7DDE5" fontSize="13" fontFamily="IBM Plex Mono, monospace">CLPs isolados</text>
+              <rect x="396" y="28" width="152" height="68" fill="#1D2632" />
+              <text x="472" y="57" textAnchor="middle" fill={YELLOW} fontSize="15" fontFamily="IBM Plex Mono, monospace" fontWeight="700">REDE FÁBRICA</text>
+              <text x="472" y="79" textAnchor="middle" fill="#D7DDE5" fontSize="13" fontFamily="IBM Plex Mono, monospace">CLPs isolados</text>
             </svg>
           </div>
         </div>

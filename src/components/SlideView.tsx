@@ -598,9 +598,6 @@ function Slide6BigData({ animated }: { animated: boolean }) {
             </div>
           ))}
         </div>
-        <p className={`m-0 text-[25px] leading-[1.45] text-[#A8B2BE] ${animated ? "slide-stagger" : ""}`} style={delay(620, animated)}>
-          Ferramentas citadas pelo SENAI: inteligência artificial, aprendizado de máquina e mineração de dados.
-        </p>
       </div>
     </DarkFrame>
   );

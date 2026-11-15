@@ -45,12 +45,16 @@ Uma fábrica inteligente opera ao vivo no telão, falhas evoluem progressivament
 Cada rodada segue uma máquina de estados determinística sincronizada entre o **Telão**, a **Central do Apresentador** (ou controle remoto no celular) e os **celulares das equipes**:
 
 ```mermaid
-flowchart LR
-    A["1. Fábrica operando<br/>(Telão ao vivo)"] --> B["2. Alerta preventivo<br/>(Sensores sobem)"]
-    B --> C["3. Limite crítico<br/>(Pausa automática via Alarm)"]
-    C --> D["4. Votação aberta<br/>(Equipes votam no celular)"]
-    D --> E["5. Revelação com suspense<br/>(Contagem + decisão coletiva)"]
-    E --> F["6. Consequências & Placar<br/>(Recuperação e ranking)"]
+flowchart TB
+    subgraph S1["Operação e Alerta"]
+        direction LR
+        A["1. Fábrica operando<br/>Telão ao vivo"] --> B["2. Alerta preventivo<br/>Sensores sobem"] --> C["3. Limite crítico<br/>Pausa via Alarm"]
+    end
+    subgraph S2["Decisão e Resultado"]
+        direction LR
+        D["4. Votação aberta<br/>Celulares"] --> E["5. Revelação<br/>Contagem + decisão"] --> F["6. Consequências<br/>Placar e ranking"]
+    end
+    S1 --> S2
 ```
 
 ### Destaques da experiência

@@ -26,7 +26,7 @@ export function CreateRoomPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ className, mode: "live", startWithSlides }),
       });
-      const data = (await res.json()) as { code?: string; presenterToken?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { code?: string; presenterToken?: string; error?: string };
       if (!res.ok || !data.code || !data.presenterToken) throw new Error(data.error ?? "Não foi possível criar a sala.");
       save(presenterKey(data.code), data.presenterToken);
       save(LAST_PRESENTER_ROOM, data.code);

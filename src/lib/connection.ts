@@ -82,6 +82,27 @@ export class RoomConnection {
     }
   };
 
+  /** Descarta o socket anterior (sem disparar reconexão) e o timer de reconexão pendente. */
+  private detach(): void {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+    const old = this.ws;
+    if (old) {
+      old.onopen = old.onmessage = old.onclose = old.onerror = null;
+      try {
+        old.close();
+      } catch {
+        // já encerrado
+      }
+    }
+    if (this.pingTimer) {
+      clearInterval(this.pingTimer);
+      this.pingTimer = null;
+    }
+  }
+
   private hello(): ClientMessage {
     const token = this.getToken();
     return { type: "hello", v: PROTOCOL_VERSION, role: this.role, ...(token ? { token } : {}) };
@@ -89,6 +110,7 @@ export class RoomConnection {
 
   private open(): void {
     if (this.disposed) return;
+    this.detach();
     this.h.onStatus(this.attempts === 0 ? "connecting" : "reconnecting");
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     const ws = new WebSocket(`${proto}//${location.host}/api/rooms/${encodeURIComponent(this.code)}/ws`);

@@ -16,8 +16,9 @@ import { aggregate, metricLevel } from "../lib/aggregate";
 import { useLiveRoom, useMirrorRoom } from "../lib/controller";
 import type { ConnStatus } from "../lib/connection";
 import { fmt, METRIC_META, metricText, RISK_COLOR, TONE } from "../lib/format";
+import { GAME_STEPS, INTRO_SCORE_EXAMPLE } from "../lib/howto";
 import { screenVotingFooter, statusChip } from "../lib/phases";
-import { decisionsPlan, finalPlan, podiumSlot, scoreboardPlan, scoreboardSlot, useElapsed } from "../lib/reveal";
+import { decisionsPlan, finalPlan, podiumSlot, revealKey, scoreboardPlan, scoreboardSlot, useElapsed } from "../lib/reveal";
 import { displayHost, getPublicOrigin, joinUrl as buildJoinUrl } from "../lib/publicUrl";
 import { snapshot, useNow, type SimSnapshot } from "../lib/sim";
 
@@ -50,7 +51,7 @@ interface JoinInfo {
 }
 
 /** Exportado também para os testes de renderização do telão (tests/unit/screen-voting.test.ts). */
-export function Screen({ v, offset, status, join }: { v: PublicView; offset: number; status: ConnStatus; join: JoinInfo | null }) {
+export function Screen({ v, offset, status, join, contained = false }: { v: PublicView; offset: number; status: ConnStatus; join: JoinInfo | null; contained?: boolean }) {
   const animated = v.sim.startedAt != null || v.phase === "VOTING_OPEN";
   const now = useNow(offset, animated, v.sim.startedAt != null ? 8 : 2);
   const snap = snapshot(v, now);
@@ -64,24 +65,26 @@ export function Screen({ v, offset, status, join }: { v: PublicView; offset: num
 
   if (v.slide != null) {
     return (
-      <ScaledStage width={1920} height={1080}>
+      <ScaledStage width={1920} height={1080} contained={contained}>
         <div className="relative h-[1080px] w-[1920px] overflow-hidden">
-          <SlideView slide={v.slide} />
+          <SlideView slide={v.slide} join={join && v.mode === "live" ? { ...join, code: v.code } : null} />
           {status !== "open" && (
             <div className="absolute right-6 top-6 rounded-xl border border-line bg-panel/90 px-3.5 py-2 shadow-lg">
               <ConnectionBadge status={status} />
             </div>
           )}
-          <div className="absolute bottom-3 right-3 opacity-0 transition-opacity focus-within:opacity-100 hover:opacity-100">
-            <FullscreenButton />
-          </div>
+          {!contained && (
+            <div className="absolute bottom-3 right-3 opacity-0 transition-opacity focus-within:opacity-100 hover:opacity-100">
+              <FullscreenButton />
+            </div>
+          )}
         </div>
       </ScaledStage>
     );
   }
 
   return (
-    <ScaledStage width={1920} height={1080}>
+    <ScaledStage width={1920} height={1080} contained={contained}>
       <div className="telao flex h-[1080px] w-[1920px] flex-col overflow-hidden bg-bg text-ink">
         <header className="flex h-[92px] shrink-0 items-center gap-6 border-b border-line-2 px-12">
           <Logo size={48} />
@@ -114,26 +117,15 @@ export function Screen({ v, offset, status, join }: { v: PublicView; offset: num
           {ph === "SCENARIO_COMPLETED" && <Scoreboard v={v} />}
           {ph === "SESSION_COMPLETED" && <FinalRanking v={v} />}
         </main>
-        <div className="absolute bottom-3 right-3 opacity-0 transition-opacity focus-within:opacity-100 hover:opacity-100">
-          <FullscreenButton />
-        </div>
+        {!contained && (
+          <div className="absolute bottom-3 right-3 opacity-0 transition-opacity focus-within:opacity-100 hover:opacity-100">
+            <FullscreenButton />
+          </div>
+        )}
       </div>
     </ScaledStage>
   );
 }
-
-const GAME_STEPS = [
-  ["Observe o alerta", "Quando a fábrica pausar, veja no telão o que mudou nos indicadores."],
-  ["Discuta e confirme o voto", "Cada equipe confirma um voto pelo celular. O último voto encerra a votação."],
-  ["Compare os resultados", "Na revelação, cada equipe vê o efeito da sua escolha e os pontos da rodada."],
-] as const;
-
-const INTRO_SCORE_EXAMPLE = [
-  { label: "Produtividade", desc: "Manter ou recuperar a produção", points: 18 },
-  { label: "Custo", desc: "Controlar gastos e desperdício", points: 20 },
-  { label: "Qualidade", desc: "Evitar defeitos nas entregas", points: 22 },
-  { label: "Segurança", desc: "Reduzir riscos da operação", points: 24 },
-] as const;
 
 function LobbyScreen({ v, join }: { v: PublicView; join: JoinInfo | null }) {
   const live = v.mode === "live";
@@ -526,7 +518,7 @@ function DecisionsScreen({ v }: { v: PublicView }) {
   const cols = n <= 3 ? 3 : n <= 4 ? 4 : n <= 8 ? 4 : 6;
   const compact = n > 4;
   const plan = decisionsPlan(n);
-  const el = useElapsed(`${v.code}-${v.scenario}-results`, plan.total);
+  const el = useElapsed(revealKey(v.code, v.scenario, v.votingOpenedAt, "results"), plan.total);
   const counting = el < plan.intro;
   const countNum = 3 - Math.floor(el / (plan.intro / 3));
   const flippedCount = ds.filter((_, i) => el >= plan.flipAt(i)).length;
@@ -570,14 +562,14 @@ function DecisionsScreen({ v }: { v: PublicView }) {
           );
         })}
       </div>
-      <div className="mt-auto flex flex-col gap-3.5" style={{ opacity: barsOn ? 1 : 0.25, transition: "opacity .6s" }}>
+      <div className="reveal-fade mt-auto flex flex-col gap-3.5" style={{ opacity: barsOn ? 1 : 0.25 }}>
         {sc.options.map((o) => {
           const c = ds.filter((d) => d.letter === o.letter).length;
           return (
             <div key={o.letter} className="flex items-center gap-5 text-[26px]">
               <span className="w-10 font-bold">{o.letter}</span>
               <div className="h-[22px] grow overflow-hidden rounded-xl bg-panel">
-                <div className="h-[22px] bg-[#8B5CF6]" style={{ width: barsOn && n ? `${(c / n) * 100}%` : "0%", transition: "width 1.4s cubic-bezier(.2,.8,.2,1)" }} />
+                <div className="reveal-fill h-[22px] bg-[#8B5CF6]" style={{ width: barsOn && n ? `${(c / n) * 100}%` : "0%" }} />
               </div>
               <span className="mono w-[130px] text-right">{barsOn ? `${c} ${c === 1 ? "voto" : "votos"}` : "…"}</span>
             </div>
@@ -738,10 +730,11 @@ function Scoreboard({ v }: { v: PublicView }) {
   const agg = useMemo(() => aggregate(v), [v]);
   const rounds = v.history.length;
   const list = v.teams.slice(0, 6);
-  // grupos de posição (empates juntos), do último colocado ao primeiro
-  const positions = [...new Set(list.map((t) => t.pos))].sort((a, b) => b - a);
+  // grupos de posição (empates juntos), do último colocado ao primeiro. Usa TODAS as equipes, como o celular,
+  // para que as duas telas revelem o líder no mesmo instante mesmo quando só 6 linhas cabem no telão.
+  const positions = [...new Set(v.teams.map((t) => t.pos))].sort((a, b) => b - a);
   const plan = scoreboardPlan(positions.length);
-  const el = useElapsed(`${v.code}-${v.scenario}-placar`, plan.total);
+  const el = useElapsed(revealKey(v.code, v.scenario, v.votingOpenedAt, "placar"), plan.total);
   const revealAt = (pos: number) => plan.groupAt(positions.indexOf(pos));
   const lastRound = v.history.find((h) => h.scenario === v.scenario);
   const leaderPos = positions[positions.length - 1] ?? 1;
@@ -858,7 +851,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
     return o.risk === "baixo" ? { bg: "#14532D", ink: "#86EFAC" } : o.risk === "médio" ? { bg: "#422006", ink: "#FCD34D" } : { bg: "#450A0A", ink: "#FCA5A5" };
   };
   const plan = finalPlan();
-  const el = useElapsed(`${v.code}-final-${v.history.length}`, plan.total);
+  const el = useElapsed(revealKey(v.code, v.scenario, v.votingOpenedAt, "final", `-${v.history.length}`), plan.total);
   // Revelação por posição (3º, 2º, 1º); empatados aparecem juntos e já com o total final.
   const drumming = el >= plan.drum && el < plan.first;
   const champions = top.filter((t) => t.pos === 1);

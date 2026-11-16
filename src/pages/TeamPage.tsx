@@ -3,27 +3,33 @@
  * pelo servidor) fica salva no aparelho e vinculada à ABA (src/lib/teamIdentity.ts):
  * recarregar a aba recupera a mesma equipe; uma aba nova pede confirmação explícita.
  */
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { metricsAfter, metricsAtPause } from "../../shared/engine";
 import { normalizeRoomCode, ROOM_CODE_RE } from "../../shared/codes";
 import { getScenario } from "../../shared/scenarios";
 import type { Letter } from "../../shared/types";
 import type { TeamView } from "../../shared/views";
+import { FactoryScene } from "../components/FactoryScene";
 import { ConnectionBadge, Logo } from "../components/ui";
-import { metricLevel } from "../lib/aggregate";
+import { snapshot, useNow } from "../lib/sim";
+import { aggregate, metricLevel } from "../lib/aggregate";
 import { useLiveTeam } from "../lib/controller";
 import { fmt, METRIC_META, metricText, TONE } from "../lib/format";
+import { GAME_STEPS, INTRO_SCORE_EXAMPLE } from "../lib/howto";
 import { TEAM_STAGE_TEXT, teamStage } from "../lib/phases";
-import { decisionsPlan, useElapsed } from "../lib/reveal";
+import { decisionsPlan, revealKey, scoreboardPlan, scoreboardSlot, useElapsed } from "../lib/reveal";
 import { LAST_TEAM_ROOM, load, save } from "../lib/storage";
+
+/** Réplica do telão (visão pública) em tela cheia no celular. Carregada só quando pedida. */
+const ScreenMirror = lazy(() => import("./ScreenPage").then((m) => ({ default: m.Screen })));
 
 const BTN_MAIN = "h-[58px] rounded-[14px] border-none text-[17px] font-bold";
 const INPUT = "rounded-xl bg-panel px-4 text-ink";
 
 function Shell({ children, header }: { children: ReactNode; header?: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-[100dvh] max-w-[480px] flex-col bg-bg text-ink">
+    <div className="team-shell mx-auto flex min-h-[100dvh] max-w-[480px] flex-col bg-bg text-ink">
       {header}
       <main className="box-border flex grow flex-col gap-4 px-[18px] pt-[22px] pb-[max(22px,env(safe-area-inset-bottom))]">{children}</main>
     </div>
@@ -124,6 +130,25 @@ function EnterCode() {
 function TeamRoom({ code }: { code: string }) {
   const room = useLiveTeam(code);
   const v = room.view;
+  const [telao, setTelao] = useState(false);
+  // Slides do apresentador: abrem sozinhos no celular (tela cheia). Fechar vale até o próximo slide sair do ar.
+  const [slideDismissed, setSlideDismissed] = useState(false);
+  const slideOn = v?.slide != null;
+  useEffect(() => {
+    if (!slideOn) setSlideDismissed(false);
+  }, [slideOn]);
+  const showMirror = telao || (slideOn && !slideDismissed);
+  useEffect(() => {
+    if (!showMirror) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setTelao(false);
+        setSlideDismissed(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showMirror]);
   const [info, setInfo] = useState<{ className: string } | null>(null);
   useEffect(() => {
     fetch(`/api/rooms/${encodeURIComponent(code)}`)
@@ -178,7 +203,39 @@ function TeamRoom({ code }: { code: string }) {
   if (!v.me) return <JoinForm code={code} room={room} className={info?.className ?? v.className} header={header} closed={v.phase === "SESSION_COMPLETED"} />;
   return (
     <Shell header={header}>
-      <TeamState v={v} vote={room.vote} />
+      <button type="button" onClick={() => setTelao(true)} className="min-h-[44px] self-start rounded-[10px] border border-line-3 bg-panel px-3 text-[13px] font-semibold text-info">
+        Ver o telão completo
+      </button>
+      {showMirror && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-bg" role="dialog" aria-modal="true" aria-label="Telão da apresentação">
+          <div className="flex shrink-0 items-center gap-3 px-2 pb-1" style={{ paddingTop: "max(8px, env(safe-area-inset-top))", paddingLeft: "max(8px, env(safe-area-inset-left))", paddingRight: "max(8px, env(safe-area-inset-right))" }}>
+          <button
+            type="button"
+            onClick={() => {
+              setTelao(false);
+              setSlideDismissed(true);
+            }}
+            autoFocus
+            className="min-h-[44px] shrink-0 rounded-full border border-line-3 bg-panel px-4 text-[13px] font-bold text-ink"
+          >
+            ✕ {slideOn ? "Fechar slide" : v.phase === "VOTING_OPEN" && !v.me?.vote ? "Voltar para votar" : "Voltar"}
+          </button>
+          <span className="hidden text-[12px] text-muted portrait:inline">Gire o celular para ver maior</span>
+          </div>
+          <div className="flex min-h-0 grow">
+            <Suspense
+              fallback={
+                <div className="flex grow items-center justify-center">
+                  <Notice title="Abrindo o telão…" text="Aguarde um instante." />
+                </div>
+              }
+            >
+              <ScreenMirror v={v} offset={room.offset} status={room.status} join={null} contained />
+            </Suspense>
+          </div>
+        </div>
+      )}
+      <TeamState v={v} vote={room.vote} offset={room.offset} />
       <button
         type="button"
         onClick={() => {
@@ -309,18 +366,398 @@ function JoinForm({ code, room, className, header, closed }: { code: string; roo
   );
 }
 
+/** Mesmo conteúdo educativo do telão ("O que aprendemos nesta rodada"), em coluna para o celular. */
+function LearnPanel({ v, mine }: { v: TeamView; mine: Letter | null }) {
+  const sc = getScenario(v.scenario);
+  const pause = metricsAtPause(v.scenario);
+  const money = (k: number) => (k >= 1000 ? `R$ ${fmt(k / 1000, 1)} mi` : `R$ ${fmt(k)} mil`);
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="rounded-[14px] border border-[#1E40AF] bg-[rgba(59,130,246,.1)] px-4 py-3.5">
+        <div className="mb-1.5 text-xs font-bold tracking-[.08em] text-[#4ADE80]">O QUE APRENDEMOS NESTA RODADA</div>
+        <p className="m-0 text-[15px] font-semibold leading-[1.35]">{sc.learnHeadline}</p>
+      </div>
+      {sc.tech.map((t) => (
+        <div key={t.name} className="rounded-[14px] border border-line-3 bg-panel px-4 py-3">
+          <div className="text-[11px] font-bold tracking-[.1em] text-[#93C5FD]">{t.role}</div>
+          <div className="disp text-[19px] font-bold">{t.name}</div>
+          <p className="m-0 mt-1 text-[13px] leading-normal text-ink-2">{t.screenText}</p>
+        </div>
+      ))}
+      <details className="rounded-[14px] border border-line-3 bg-panel px-4 py-3" open>
+        <summary className="flex min-h-[44px] cursor-pointer items-center text-[12px] font-bold tracking-[.08em] text-muted">COMPARAÇÃO DAS ALTERNATIVAS · {sc.focus.short.toUpperCase()} E CUSTO</summary>
+        <div className="mt-3 flex flex-col gap-2.5">
+          {sc.options.map((o) => {
+            const after = metricsAfter(v.scenario, o.letter);
+            const c = TONE[o.status.tone].color;
+            const rec = o.letter === sc.recommended;
+            return (
+              <div key={o.letter} className="relative flex flex-col gap-1.5 rounded-xl border-2 px-3.5 py-3" style={{ borderColor: rec ? "#22C55E" : c, background: rec ? "rgba(34,197,94,.10)" : undefined }}>
+                {rec && <span className="absolute -top-2.5 right-3 rounded-md bg-[#22C55E] px-2 py-0.5 text-[10px] font-bold tracking-[.08em] text-[#052E16]">RECOMENDADA</span>}
+                <div className="flex items-center gap-2.5">
+                  <span className="disp flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-bg text-lg font-bold">{o.letter}</span>
+                  <span className="text-[14px] font-bold leading-tight" style={{ color: c }}>
+                    {o.status.icon} {o.status.label}
+                  </span>
+                  {o.letter === mine && <span className="ml-auto shrink-0 whitespace-nowrap rounded-md bg-[#172554] px-2 py-0.5 text-[10px] font-bold text-[#BFDBFE]">SUA ESCOLHA</span>}
+                </div>
+                <div className="mono flex justify-between gap-2 text-[13px]">
+                  <span>
+                    {metricText(sc.focus.key, pause[sc.focus.key])} → <span style={{ color: c }}>{metricText(sc.focus.key, after[sc.focus.key])}</span>
+                  </span>
+                  <span className="font-bold">{money(o.costK)}</span>
+                </div>
+                <p className="m-0 text-[13px] leading-[1.35] text-ink-2">
+                  <b className="text-ink">Se escolhesse {o.letter}:</b> {o.fx}
+                </p>
+                <p className="m-0 text-[13px] leading-[1.35] text-ink-2">
+                  <b style={{ color: rec ? "#4ADE80" : c }}>{rec ? "Por que é a melhor:" : "Por que não:"}</b> {o.why}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+/** Revelação das decisões em coluna (celular em pé): contagem, cartas virando e barras de votos. */
+function PhoneDecisions({ v }: { v: TeamView }) {
+  const sc = getScenario(v.scenario);
+  const ds = v.decisions ?? [];
+  const n = ds.length;
+  const plan = decisionsPlan(n);
+  const el = useElapsed(revealKey(v.code, v.scenario, v.votingOpenedAt, "results"), plan.total);
+  const counting = el < plan.intro;
+  const countNum = 3 - Math.floor(el / (plan.intro / 3));
+  const flippedCount = ds.filter((_, i) => el >= plan.flipAt(i)).length;
+  const nextIdx = flippedCount < n && !counting ? flippedCount : -1;
+  const barsOn = el >= plan.barsAt;
+  const allOut = flippedCount === n;
+  const name = (id: string) => v.teams.find((t) => t.id === id)?.name ?? "Equipe";
+  return (
+    <div className="relative flex min-h-[70dvh] flex-col gap-4">
+      <div className="flex items-center gap-2.5">
+        <span className="text-xs font-bold tracking-[.1em] text-[#C4B5FD]">{allOut ? "DECISÕES REVELADAS" : "REVELANDO AS DECISÕES…"}</span>
+        {!allOut && <span className="blink h-2.5 w-2.5 rounded-full bg-violet" />}
+        <span className="mono ml-auto text-[13px] text-muted">
+          {flippedCount}/{n}
+        </span>
+      </div>
+      <div className="flex flex-col gap-3">
+        {ds.map((d, i) => {
+          const o = d.letter ? sc.options.find((x) => x.letter === d.letter) : null;
+          const flipped = el >= plan.flipAt(i);
+          const mineCard = d.teamId === v.me?.id;
+          return (
+            <div key={d.teamId} className={`flip pop ${i === nextIdx ? "suspense-shake" : ""}`} style={{ animationDelay: `${i * 0.1}s` }}>
+              <div className={`flip-inner ${flipped ? "flipped" : ""}`}>
+                <div aria-hidden={flipped} className="flip-face shimmer flex items-center gap-3.5 rounded-[16px] border-2 border-[#3B2F6B] px-4 py-3.5">
+                  <span className="disp flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-[14px] border-2 border-dashed border-[#6D28D9] bg-[#1E1336] text-[30px] font-bold text-[#A78BFA]">?</span>
+                  <div className="min-w-0">
+                    <div className="flex items-baseline gap-1.5 text-[17px] font-bold">
+                      <span className="truncate">{name(d.teamId)}</span>
+                      {mineCard && <span className="shrink-0 text-[13px] text-muted">(você)</span>}
+                    </div>
+                    <div className="text-[13px] text-muted">Decisão guardada a sete chaves…</div>
+                  </div>
+                </div>
+                <div aria-hidden={!flipped} className="flip-face flip-back flex items-center gap-3.5 rounded-[16px] border-2 bg-panel px-4 py-3.5" style={{ borderColor: "#7C3AED", boxShadow: flipped ? "0 0 30px -8px #7C3AED" : "none" }}>
+                  <span className="disp flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-[14px] bg-[#2E1065] text-[30px] font-bold text-[#DDD6FE]">{d.letter ?? "—"}</span>
+                  <div className="min-w-0">
+                    <div className="flex items-baseline gap-1.5 text-[17px] font-bold">
+                      <span className="truncate">{name(d.teamId)}</span>
+                      {mineCard && <span className="shrink-0 text-[13px] text-muted">(você)</span>}
+                    </div>
+                    <div className="text-[14px] leading-[1.3] text-ink-2">{o ? o.text : "Sem voto registrado"}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="reveal-fade mt-auto flex flex-col gap-2.5" style={{ opacity: barsOn ? 1 : 0.25 }}>
+        {sc.options.map((o) => {
+          const c = ds.filter((d) => d.letter === o.letter).length;
+          return (
+            <div key={o.letter} className="flex items-center gap-3 text-sm">
+              <span className="w-5 font-bold">{o.letter}</span>
+              <div className="h-2.5 grow overflow-hidden rounded-md bg-panel">
+                <div className="reveal-fill h-2.5 bg-[#8B5CF6]" style={{ width: barsOn && n ? `${(c / n) * 100}%` : "0%" }} />
+              </div>
+              <span className="mono w-[64px] shrink-0 text-right">{barsOn ? `${c} ${c === 1 ? "voto" : "votos"}` : "…"}</span>
+            </div>
+          );
+        })}
+      </div>
+      {counting && (
+        <div role="status" aria-live="polite" className="pointer-events-none fixed inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-[rgba(11,17,32,.92)]">
+          <div className="text-center text-[14px] font-bold tracking-[.14em] text-[#C4B5FD]">O QUE CADA EQUIPE DECIDIU?</div>
+          <div key={countNum} className="count-pop disp text-[120px] font-bold leading-none text-ink">
+            {Math.max(1, countNum)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Placar entre rodadas em coluna (celular em pé), com a mesma revelação do telão. */
+function PhoneScoreboard({ v }: { v: TeamView }) {
+  const agg = useMemo(() => aggregate(v), [v]);
+  const rounds = v.history.length;
+  const positions = [...new Set(v.teams.map((t) => t.pos))].sort((a, b) => b - a);
+  const plan = scoreboardPlan(positions.length);
+  const el = useElapsed(revealKey(v.code, v.scenario, v.votingOpenedAt, "placar"), plan.total);
+  const revealAt = (pos: number) => plan.groupAt(positions.indexOf(pos));
+  const lastRound = v.history.find((h) => h.scenario === v.scenario);
+  const leaderPos = positions[positions.length - 1] ?? 1;
+  const suspense = positions.length > 1 && el >= plan.suspenseFrom && el < revealAt(leaderPos);
+  return (
+    <div className="relative flex flex-col gap-3">
+      <div>
+        <div className="text-xs font-bold tracking-[.1em] text-[#93C5FD]">
+          PLACAR · APÓS {rounds} {rounds === 1 ? "RODADA" : "RODADAS"}
+        </div>
+        <h2 className="disp m-0 mt-1 text-[26px] font-bold">Ranking das fábricas</h2>
+        <p className="m-0 mt-1 text-[12px] leading-normal text-muted">Cada critério vale até 25 pontos por rodada. O número à direita é a soma de todos eles.</p>
+      </div>
+      {el < plan.intro && <div className="count-pop disp text-center text-[22px] font-bold text-[#93C5FD]">Quem está liderando?</div>}
+      {v.teams.map((t) => {
+        const a = agg[t.id];
+        if (!a) return null;
+        const max = Math.max(1, a.rounds) * 25;
+        const parts = [
+          { label: "Produtividade", score: a.parts.produtividade, color: "#3B82F6" },
+          { label: "Custo", score: a.parts.custo, color: "#A78BFA" },
+          { label: "Qualidade", score: a.parts.qualidade, color: "#22C55E" },
+          { label: "Segurança", score: a.parts.seguranca, color: "#F59E0B" },
+        ];
+        const at = revealAt(t.pos);
+        const { shown, points } = scoreboardSlot(t, positions, el);
+        const leader = t.pos === leaderPos;
+        if (!shown)
+          return (
+            <div
+              key={t.id}
+              className={`shimmer flex items-center gap-3 rounded-[16px] border-2 border-dashed px-4 py-4 ${leader && suspense ? "drumroll" : ""}`}
+              style={{ borderColor: leader && suspense ? "#FCD34D" : "#33466A" }}
+            >
+              <span className="disp w-10 shrink-0 text-[28px] font-bold text-dim">?º</span>
+              <span className="grow text-[16px] font-bold text-dim">{leader && suspense ? "E na liderança…" : "Aguardando…"}</span>
+              <span className="mono text-[24px] font-bold text-dim">???</span>
+            </div>
+          );
+        const gained = lastRound?.points[t.id] ?? 0;
+        const mineCard = t.id === v.me?.id;
+        return (
+          <div key={t.id} className={`slam relative flex flex-col gap-2.5 rounded-[16px] border-2 bg-panel px-4 py-3.5 ${leader && el >= at ? "winner-glow" : ""}`} style={{ borderColor: leader ? "#FCD34D" : mineCard ? "#3B82F6" : "#26354F" }}>
+            {gained > 0 && el < at + 2600 && <span className="mono absolute -top-3 right-3 rounded-md bg-ok px-2 py-0.5 text-[13px] font-bold text-[#052E16]">+{gained}</span>}
+            <div className="flex items-center gap-3">
+              <span className="disp w-10 shrink-0 text-[28px] font-bold" style={{ color: t.pos === 1 ? "#FCD34D" : "#CBD5E1" }}>
+                {t.pos}º
+              </span>
+              <span className="flex min-w-0 grow items-center gap-1.5 text-[18px] font-bold">
+                <span className="truncate">{t.name}</span>
+                {mineCard && <span className="shrink-0 text-[13px] text-muted">(você)</span>}
+                {t.tied && <span className="shrink-0 rounded-md bg-[#172554] px-1.5 py-0.5 text-[11px] text-[#BFDBFE]">empate</span>}
+              </span>
+              <span className="mono shrink-0 text-[28px] font-bold" style={{ color: leader ? "#FCD34D" : "#F8FAFC" }}>
+                {points ?? t.total}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+              {parts.map((p) => (
+                <div key={p.label}>
+                  <div className="flex justify-between text-[11px] text-muted">
+                    <span>{p.label}</span>
+                    <span className="mono text-ink-2">
+                      {p.score}/{max}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-2 overflow-hidden rounded-md bg-bg">
+                    <div className="bar h-2" style={{ width: `${(p.score / max) * 100}%`, background: p.color }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Tela "Como jogar" do lobby, em coluna para o celular (mesmo conteúdo do telão). */
+function PhoneLobby({ v }: { v: TeamView }) {
+  const me = v.me!;
+  const exampleTotal = INTRO_SCORE_EXAMPLE.reduce((sum, item) => sum + item.points, 0);
+  const online = v.teams.filter((t) => t.online);
+  return (
+    <div className="flex flex-col gap-3.5">
+      <div>
+        <span role="status" className="text-xs font-bold tracking-[.1em] text-[#93C5FD]">
+          ENTRADA DAS EQUIPES
+        </span>
+        <h1 className="disp m-0 mt-1 text-[32px] font-bold leading-none">Como jogar</h1>
+        <p className="m-0 mt-2 text-[15px] text-ink-2">Cada equipe administra uma fábrica virtual em 5 rodadas.</p>
+      </div>
+      <div className="rounded-[14px] border border-line bg-panel px-4 py-3 text-[14px]">
+        Você está na sala como <b className="disp text-[16px]">{me.name}</b>
+      </div>
+      <section className="rounded-2xl border border-line-3 bg-panel p-4">
+        <h2 className="disp m-0 text-[20px] font-bold">Em cada rodada</h2>
+        <ol className="m-0 mt-3 flex list-none flex-col gap-3.5 p-0">
+          {GAME_STEPS.map(([title, desc], i) => (
+            <li key={title} className="flex gap-3">
+              <span className="mono flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#172554] text-[16px] font-bold text-[#93C5FD]" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <h3 className="m-0 text-[16px] font-bold">{title}</h3>
+                <p className="m-0 mt-0.5 text-[14px] leading-[1.35] text-ink-2">{desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="rounded-2xl border border-[#26457A] bg-panel p-4">
+        <h2 className="disp m-0 text-[20px] font-bold">Como funciona a pontuação</h2>
+        <p className="m-0 mt-1.5 text-[14px] leading-snug text-ink-2">
+          Cada escolha vale até <b className="text-ink">100 pontos</b>. São até 25 em cada critério.
+        </p>
+        <ul role="list" className="m-0 mt-2 list-none p-0">
+          {INTRO_SCORE_EXAMPLE.map(({ label, desc, points }) => (
+            <li key={label} className="flex items-center justify-between gap-3 border-b border-line-2 py-2">
+              <div>
+                <span className="block text-[15px] font-bold">{label}</span>
+                <span className="text-[13px] text-muted">{desc}</span>
+              </div>
+              <span className="mono text-[15px] text-[#BFDBFE]">{points}/25</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#166534] bg-[#14532D]/30 px-3.5 py-2.5">
+          <span className="text-[14px] text-ink-2">Total deste exemplo</span>
+          <strong className="mono text-[18px] text-[#86EFAC]">{exampleTotal} pontos</strong>
+        </div>
+        <p className="m-0 mt-2.5 text-[13px] text-ink-2">Vence quem somar mais pontos ao longo do jogo.</p>
+      </section>
+      <section className="rounded-2xl border border-line-3 bg-panel p-4">
+        <div className="flex justify-between text-[14px]">
+          <span className="text-muted">Equipes conectadas</span>
+          <span className="mono font-bold">{online.length}</span>
+        </div>
+        <ul role="list" className="m-0 mt-2 grid list-none grid-cols-2 gap-x-3 gap-y-1.5 p-0">
+          {v.teams.map((t) => (
+            <li key={t.id} className="flex min-w-0 items-center gap-2 text-[14px] font-semibold">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2" style={{ background: t.online ? "#22C55E" : "transparent", borderColor: t.online ? "#22C55E" : "#64748B" }} aria-hidden="true" />
+              <span className="truncate">{t.name}</span>
+              <span className="sr-only">{t.online ? "online" : "offline"}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="m-0 text-center text-[14px] text-muted">Aguarde o apresentador iniciar a simulação.</p>
+    </div>
+  );
+}
+
 function StatRow({ k, v, color }: { k: string; v: ReactNode; color?: string }) {
   return (
-    <div className="flex justify-between rounded-xl border border-line bg-panel px-4 py-3.5 text-[15px]">
+    <div className="flex justify-between gap-2 rounded-xl border border-line bg-panel px-4 py-3.5 text-[15px]">
       <span className="text-muted">{k}</span>
-      <span className="font-semibold" style={color ? { color } : undefined}>
+      <span className="shrink-0 whitespace-nowrap font-semibold" style={color ? { color } : undefined}>
         {v}
       </span>
     </div>
   );
 }
 
-function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => Promise<{ ok: boolean; message?: string }> }) {
+type VoteFn = (s: number, l: Letter) => Promise<{ ok: boolean; message?: string }>;
+
+const FACTORY_KEY = "f4-team-factory";
+// A fábrica fica grande enquanto roda e na pausa crítica; na hora de votar ela sai e a votação ocupa a tela.
+const FACTORY_PHASES = ["READY", "RUNNING", "WARNING", "CRITICAL_PAUSED"];
+
+function readFactoryPref(): boolean {
+  try {
+    return localStorage.getItem(FACTORY_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+/** Fábrica ao vivo compacta (mesma visão pública do telão) para acompanhar e votar no celular. */
+function MiniFactory({ v, offset, onHide }: { v: TeamView; offset: number; onHide: () => void }) {
+  const frozen = v.phase === "CRITICAL_PAUSED";
+  const animated = v.sim.startedAt != null && !frozen;
+  const now = useNow(offset, animated, 6);
+  const snap = snapshot(v, now);
+  return (
+    <div className="overflow-hidden rounded-[14px] border bg-panel" style={{ borderColor: frozen ? "#7F1D1D" : "#23314A" }}>
+      <div className="flex items-center justify-between gap-2 px-3 py-2 text-[12px]">
+        <span className="font-bold tracking-[.06em]" style={{ color: frozen ? "#FCA5A5" : "#93C5FD" }}>
+          {frozen ? "■ FÁBRICA CONGELADA" : "● FÁBRICA AO VIVO"}
+        </span>
+        <button type="button" onClick={onHide} className="min-h-[44px] border-none bg-transparent px-2.5 text-muted underline">
+          Ocultar
+        </button>
+      </div>
+      <div className="team-factory">
+        <FactoryScene
+          scenario={v.scenario}
+          sev={snap.sev}
+          t={snap.t}
+          ctx={snap.ctx}
+          states={snap.states}
+          m={snap.m}
+          running={animated && snap.running}
+          ready={snap.ready}
+          highlight={frozen}
+          height="100%"
+          labelScale={1.35}
+        />
+      </div>
+    </div>
+  );
+}
+
+function TeamState({ v, vote, offset }: { v: TeamView; vote: VoteFn; offset: number }) {
+  const [show, setShow] = useState(readFactoryPref);
+  const set = (on: boolean) => {
+    setShow(on);
+    try {
+      localStorage.setItem(FACTORY_KEY, on ? "on" : "off");
+    } catch {
+      /* preferência é só uma conveniência */
+    }
+  };
+  if (!FACTORY_PHASES.includes(v.phase)) return <TeamContent v={v} vote={vote} />;
+  if (!show)
+    return (
+      <>
+        <button type="button" onClick={() => set(true)} className="min-h-[44px] self-start rounded-[10px] border border-line-3 bg-transparent px-3 text-[13px] text-info">
+          Mostrar fábrica
+        </button>
+        <TeamContent v={v} vote={vote} />
+      </>
+    );
+  return (
+    <div className="team-split flex flex-col gap-4">
+      <div className="team-split-side">
+        <MiniFactory v={v} offset={offset} onHide={() => set(false)} />
+      </div>
+      <div className="min-w-0">
+        <TeamContent v={v} vote={vote} withFactory />
+      </div>
+    </div>
+  );
+}
+
+function TeamContent({ v, vote, withFactory = false }: { v: TeamView; vote: VoteFn; withFactory?: boolean }) {
   const sc = getScenario(v.scenario);
   const me = v.me!;
   const myTeam = v.teams.find((t) => t.id === me.id);
@@ -334,14 +771,29 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
   }, [v.scenario, ph]);
   const pause = useMemo(() => metricsAtPause(v.scenario), [v.scenario]);
   const total = v.teams.length;
-  // Sincroniza com a coreografia do telão para não estragar a surpresa.
-  const plan = decisionsPlan(v.decisions?.length ?? total);
-  const revealEl = useElapsed(`${v.code}-${v.scenario}-${ph === "RESULTS" ? "results" : "idle"}`, plan.total);
 
   const stage = teamStage(ph, { voted: !!me.vote, manualPause: v.sim.manualPause });
   const stageText = stage ? TEAM_STAGE_TEXT[stage] : null;
 
-  if (ph === "LOBBY" || ph === "READY" || ph === "RUNNING" || ph === "WARNING") {
+  if (withFactory && (ph === "READY" || ph === "RUNNING" || ph === "WARNING")) {
+    // Fábrica grande acima: aqui só um resumo curto.
+    return (
+      <div className="flex flex-col gap-2.5">
+        <span role="status" className="text-xs font-bold tracking-[.1em]" style={{ color: ph === "WARNING" ? "#FBBF24" : "#93C5FD" }}>
+          {stageText?.tag}
+        </span>
+        <div className="grid grid-cols-2 gap-2">
+          <StatRow k="Rodada" v={`${v.scenario + 1} de 5`} />
+          <StatRow k="Pontos" v={<span className="mono">{myTeam?.total ?? 0}</span>} />
+        </div>
+        <p className="m-0 text-[14px] leading-normal text-ink-2">{stageText?.text}</p>
+      </div>
+    );
+  }
+
+  if (ph === "LOBBY") return <PhoneLobby v={v} />;
+
+  if (ph === "READY" || ph === "RUNNING" || ph === "WARNING") {
     return (
       <div className="flex grow flex-col items-center justify-center gap-[18px] text-center">
         <span role="status" className="text-xs font-bold tracking-[.1em]" style={{ color: ph === "WARNING" ? "#FBBF24" : "#93C5FD" }}>
@@ -361,7 +813,7 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
           <div className="disp text-[30px] font-bold">{me.name}</div>
         </div>
         <div className="flex w-full flex-col gap-2.5 text-left">
-          <StatRow k="Rodada atual" v={ph === "LOBBY" ? "Aguardando início" : `${v.scenario + 1} de 5 · ${sc.short}`} />
+          <StatRow k="Rodada atual" v={`${v.scenario + 1} de 5 · ${sc.short}`} />
           <StatRow k="Sua pontuação" v={<span className="mono">{myTeam?.total ?? 0} pts</span>} />
           {ph === "WARNING" && <StatRow k="Fábrica" v="▲ Alerta preventivo" color="#FBBF24" />}
         </div>
@@ -504,46 +956,13 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
     );
   }
 
-  if (ph === "RESULTS" && revealEl < plan.barsAt) {
-    return (
-      <div className="flex grow flex-col items-center justify-center gap-5 text-center">
-        <div className="drumroll disp flex h-[120px] w-[120px] items-center justify-center rounded-full border-2 border-dashed border-[#7C3AED] bg-[#1E1336] text-[64px] font-bold text-[#A78BFA]">?</div>
-        <div className="disp text-[28px] font-bold">Revelando as decisões…</div>
-        <p className="m-0 text-[16px] leading-normal text-ink-2">Olhe para o telão! As escolhas de cada equipe estão sendo reveladas agora.</p>
-      </div>
-    );
-  }
-
   if (ph === "RESULTS") {
-    const mine = v.decisions?.find((d) => d.teamId === me.id)?.letter ?? null;
-    const o = mine ? sc.options.find((x) => x.letter === mine) : null;
     return (
       <div className="flex flex-col gap-3.5">
-        <span className="text-xs font-bold tracking-[.1em] text-[#C4B5FD]">DECISÕES REVELADAS · RODADA {v.scenario + 1}</span>
-        <div className="rounded-2xl border-2 border-[#3B2F6B] bg-panel p-[18px]">
-          <div className="text-[13px] text-muted">Decisão da sua equipe</div>
-          <div className="mt-2 flex items-center gap-3">
-            <span className="disp flex h-[42px] w-[42px] items-center justify-center rounded-[10px] bg-[#2E1065] text-xl font-bold text-[#DDD6FE]">{mine ?? "—"}</span>
-            <span className="text-[15px] font-semibold">{o?.text ?? "Sem voto nesta rodada"}</span>
-          </div>
-        </div>
-        {sc.options.map((op) => {
-          const c = v.decisions?.filter((d) => d.letter === op.letter).length ?? 0;
-          return (
-            <div key={op.letter} className="flex items-center gap-3 text-sm">
-              <span className="w-5 font-bold">{op.letter}</span>
-              <div className="h-2.5 grow overflow-hidden rounded-md bg-panel">
-                <div className="bar h-2.5 bg-[#8B5CF6]" style={{ width: `${total ? (c / total) * 100 : 0}%` }} />
-              </div>
-              <span className="mono shrink-0 whitespace-nowrap text-right">
-                {c} {c === 1 ? "voto" : "votos"}
-              </span>
-            </div>
-          );
-        })}
+        <PhoneDecisions v={v} />
         <div className="flex items-center justify-center gap-2.5 rounded-xl border border-dashed border-line-3 p-3.5 text-sm text-muted">
           <span className="h-2 w-2 rounded-full bg-info" />
-          Aguarde as consequências no telão
+          Aguarde as consequências
         </div>
       </div>
     );
@@ -595,6 +1014,7 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
   const afterM = letter ? metricsAfter(v.scenario, letter) : null;
   return (
     <div className="flex flex-col gap-3.5">
+      {ph === "SCENARIO_COMPLETED" && <PhoneScoreboard v={v} />}
       <span className="text-xs font-bold tracking-[.1em] text-[#C4B5FD]">RESULTADO DA RODADA {v.scenario + 1}</span>
       <div className="flex flex-col gap-3 rounded-2xl border-2 bg-panel p-[18px]" style={{ borderColor: color }}>
         <div className="flex items-center gap-3">
@@ -638,10 +1058,7 @@ function TeamState({ v, vote }: { v: TeamView; vote: (s: number, l: Letter) => P
         ))}
       </div>
       {(ph === "EXPLANATION" || ph === "RESUMING" || ph === "SCENARIO_COMPLETED") && (
-        <div className="rounded-[14px] border border-[#1E40AF] bg-[rgba(59,130,246,.1)] px-4 py-3.5">
-          <div className="mb-1.5 text-xs font-bold tracking-[.08em] text-[#93C5FD]">APRENDIZADO DA RODADA</div>
-          <p className="m-0 text-sm leading-normal">{sc.script.summary}</p>
-        </div>
+        <LearnPanel v={v} mine={letter} />
       )}
       <div className="flex items-center justify-center gap-2.5 rounded-xl border border-dashed border-line-3 p-3.5 text-sm text-muted">
         <span className="h-2 w-2 rounded-full bg-info" />

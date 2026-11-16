@@ -1,5 +1,5 @@
 /**
- * Apresentação direta dos 13 slides teóricos em tela cheia (1920×1080 escalado),
+ * Apresentação direta dos 14 slides teóricos em tela cheia (1920×1080 escalado),
  * com navegação por teclado/toque, grade de visão geral e transição para a parte prática (/sala).
  */
 import { useCallback, useEffect, useState } from "react";
@@ -94,7 +94,7 @@ export function SlidesPage() {
 
       <button
         onClick={() => setGrid(true)}
-        title="Ver todas as 13 folhas (tecla G)"
+        title="Ver todas as 14 folhas (tecla G)"
         className="mono inline-flex h-10 items-center gap-2 rounded-xl border border-line-3 bg-panel-2 px-3.5 text-sm font-bold text-ink hover:border-info"
       >
         <Grid2x2 size={15} aria-hidden="true" />
@@ -160,7 +160,7 @@ export function SlidesPage() {
         <footer className="z-20 shrink-0 border-t border-line-2 bg-panel px-4 py-2.5">{toolbar}</footer>
       )}
 
-      {/* Modal grade com os 13 slides */}
+      {/* Modal grade com os 14 slides */}
       {grid && (
         <div
           role="dialog"

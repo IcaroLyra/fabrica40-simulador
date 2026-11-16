@@ -1,5 +1,5 @@
 /**
- * Metadados dos 13 slides teóricos ("Tecnologias Habilitadoras da Indústria 4.0").
+ * Metadados dos 14 slides teóricos ("Tecnologias Habilitadoras da Indústria 4.0").
  * Compartilhados entre o telão, a Central do apresentador, o controle remoto e /slides.
  */
 
@@ -17,6 +17,15 @@ export const SLIDES: readonly SlideMeta[] = [
   {
     index: 0,
     num: "01",
+    badge: "ENTRADA",
+    title: "Entre na sala",
+    subtitle: "QR Code e código para as equipes entrarem",
+    speakerNote: "Deixe este slide no telão enquanto as equipes entram pelo QR Code. Quando todas estiverem conectadas, avance para a capa.",
+    theme: "dark",
+  },
+  {
+    index: 1,
+    num: "02",
     badge: "CAPA",
     title: "Tecnologias Habilitadoras da Indústria 4.0",
     subtitle: "SENAI · Eletromecânica · AIT-ELM-02",
@@ -24,8 +33,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "dark",
   },
   {
-    index: 1,
-    num: "02",
+    index: 2,
+    num: "03",
     badge: "INTRODUÇÃO",
     title: "O que é Indústria 4.0",
     subtitle: "Fábrica conectada e dados da CNI (48% → 69%)",
@@ -33,8 +42,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "light",
   },
   {
-    index: 2,
-    num: "03",
+    index: 3,
+    num: "04",
     badge: "VISÃO GERAL",
     title: "Oito tecnologias da apresentação",
     subtitle: "Para que serve cada tecnologia abordada",
@@ -42,8 +51,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "light",
   },
   {
-    index: 3,
-    num: "04",
+    index: 4,
+    num: "05",
     badge: "ITEM 01/08",
     title: "Computação em nuvem",
     subtitle: "Armazenar e processar dados sob demanda pela rede",
@@ -51,8 +60,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "light",
   },
   {
-    index: 4,
-    num: "05",
+    index: 5,
+    num: "06",
     badge: "ITEM 02/08",
     title: "Internet das Coisas (IoT)",
     subtitle: "Motor → Sensor de vibração → Rede → Sistema → Alerta",
@@ -60,8 +69,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "light",
   },
   {
-    index: 5,
-    num: "06",
+    index: 6,
+    num: "07",
     badge: "ITEM 03/08",
     title: "Big Data",
     subtitle: "Volume, Velocidade e Variedade na fábrica",
@@ -69,8 +78,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "dark",
   },
   {
-    index: 6,
-    num: "07",
+    index: 7,
+    num: "08",
     badge: "ITEM 04/08",
     title: "Segurança digital",
     subtitle: "Proteção de redes, acessos, backups e pessoas",
@@ -78,8 +87,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "light",
   },
   {
-    index: 7,
-    num: "08",
+    index: 8,
+    num: "09",
     badge: "ITEM 05/08",
     title: "Manufatura digital",
     subtitle: "Gêmeo digital, comissionamento virtual e RA",
@@ -87,8 +96,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "light",
   },
   {
-    index: 8,
-    num: "09",
+    index: 9,
+    num: "10",
     badge: "ITEM 06/08",
     title: "Manufatura aditiva",
     subtitle: "Subtrativa vs. Aditiva (impressão 3D)",
@@ -96,8 +105,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "light",
   },
   {
-    index: 9,
-    num: "10",
+    index: 10,
+    num: "11",
     badge: "ITEM 07/08",
     title: "Integração vertical",
     subtitle: "Do CLP e sensores até SCADA, MES e ERP",
@@ -105,8 +114,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "light",
   },
   {
-    index: 10,
-    num: "11",
+    index: 11,
+    num: "12",
     badge: "ITEM 08/08",
     title: "Robótica avançada",
     subtitle: "Cobot, AGV, Manipulador e Drone",
@@ -114,8 +123,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "light",
   },
   {
-    index: 11,
-    num: "12",
+    index: 12,
+    num: "13",
     badge: "CONCLUSÃO",
     title: "Tecnologias trabalhando juntas",
     subtitle: "Da medição da vibração ao planejamento da manutenção",
@@ -123,8 +132,8 @@ export const SLIDES: readonly SlideMeta[] = [
     theme: "dark",
   },
   {
-    index: 12,
-    num: "13",
+    index: 13,
+    num: "14",
     badge: "REFERÊNCIAS",
     title: "Fontes",
     subtitle: "Sondagem original da CNI, entrevista e reportagens",

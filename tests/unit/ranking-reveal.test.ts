@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { createRoomState, type RoomState } from "../../shared/room";
 import { publicView } from "../../shared/views";
-import { finalPlan, podiumRevealAt, podiumSlot, scoreboardPlan, scoreboardSlot } from "../../src/lib/reveal";
+import { finalPlan, podiumRevealAt, podiumSlot, revealKey, scoreboardPlan, scoreboardSlot } from "../../src/lib/reveal";
 
 /** Sala finalizada com as pontuações por rodada informadas (mesmo cálculo de totais/posições do servidor). */
 function finishedRoom(points: Record<string, number[]>): RoomState {
@@ -102,6 +102,31 @@ describe("revelação do ranking final (BUG-004)", () => {
       for (const s of slots) if (s.shown) expect(s.points).toBe(s.total);
       if (slots[0]!.shown) expect(slots.every((s) => s.shown)).toBe(true);
       expect(slots[1]!.shown).toBe(slots[2]!.shown);
+    }
+  });
+});
+
+describe("revelação compartilhada entre telão e celular", () => {
+  it("a chave é igual para as duas telas e muda quando a rodada é repetida (nova votação)", () => {
+    const first = revealKey("F4-TEST", 1, 1000, "results");
+    expect(revealKey("F4-TEST", 1, 1000, "results")).toBe(first);
+    expect(revealKey("F4-TEST", 1, 2000, "results")).not.toBe(first);
+    expect(revealKey("F4-TEST", 1, 1000, "placar")).not.toBe(first);
+    expect(revealKey("F4-TEST", 2, 1000, "results")).not.toBe(first);
+    expect(revealKey("F4-OUTRA", 1, 1000, "results")).not.toBe(first);
+    expect(revealKey("F4-TEST", 1, null, "results")).toBe(revealKey("F4-TEST", 1, null, "results"));
+  });
+
+  it("com 7 a 12 posições distintas o líder só aparece depois de todos os outros, no mesmo instante para qualquer lista exibida", () => {
+    for (let groups = 7; groups <= 12; groups++) {
+      const positions = Array.from({ length: groups }, (_, i) => groups - i); // do último ao primeiro
+      const plan = scoreboardPlan(groups);
+      const leaderAt = plan.groupAt(groups - 1);
+      for (let g = 0; g < groups - 1; g++) expect(plan.groupAt(g)).toBeLessThan(leaderAt);
+      // o telão exibe só 6 linhas, mas a revelação do líder usa o mesmo plano completo
+      const leader = { pos: 1, total: 100 };
+      expect(scoreboardSlot(leader, positions, leaderAt - 1).shown).toBe(false);
+      expect(scoreboardSlot(leader, positions, leaderAt).shown).toBe(true);
     }
   });
 });

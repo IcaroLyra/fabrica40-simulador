@@ -1,9 +1,10 @@
 /**
- * Renderizador fiel dos 13 slides ("Tecnologias Habilitadoras da Indústria 4.0")
+ * Renderizador fiel dos 14 slides ("Tecnologias Habilitadoras da Indústria 4.0")
  * em palco nativo 1920×1080 com animações técnicas para projeção no telão e em /slides.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { SLIDE_COUNT } from "../../shared/slides";
+import { JoinQr } from "./ui";
 
 const DARK_BG = "#1D2632";
 const LIGHT_BG = "#ECE8DD";
@@ -251,6 +252,79 @@ function DarkFrame({
   );
 }
 
+/** Dados para o QR Code de entrada na sala, exibido na capa quando há sala ao vivo. */
+export interface SlideJoin {
+  url: string;
+  host: string;
+  loopback: boolean;
+  code: string;
+}
+
+function Slide0Join({ animated, join = null }: { animated: boolean; join?: SlideJoin | null }) {
+  return (
+    <div
+      className={`slide-body relative box-border flex h-[1080px] w-[1920px] flex-col overflow-hidden select-none ${animated ? "slide-stage-enter" : ""}`}
+      style={{ background: DARK_BG, color: INK_LIGHT }}
+      data-testid="slide-join"
+    >
+      <div className="box-border flex min-h-0 grow flex-col px-[42px] pb-[28px] pt-[42px]">
+        <div className="box-border flex h-full w-full items-center justify-between gap-[80px] border border-[#6E7884] px-[110px]">
+          <div className={`flex max-w-[860px] flex-col ${animated ? "slide-enter" : ""}`}>
+            <div className="slide-mono flex items-center gap-3 text-[20px] font-semibold tracking-[.14em] text-[#F0BC00]">
+              <span className={`inline-block h-3 w-3 rounded-full bg-[#F0BC00] ${animated ? "slide-pulse-dot" : ""}`} aria-hidden="true" />
+              <span>FÁBRICA 4.0 · SIMULADOR</span>
+            </div>
+            <h1 className="slide-disp m-0 mt-[26px] text-[128px] font-bold uppercase leading-[0.94] tracking-[-0.005em] text-[#F1ECE1]">
+              ENTRE
+              <br />
+              NA SALA
+            </h1>
+            <ol className={`slide-mono m-0 mt-[44px] flex list-none flex-col gap-5 p-0 text-[28px] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(160, animated)}>
+              <li className="flex items-center gap-4">
+                <span className="flex h-[44px] w-[44px] items-center justify-center bg-[#F0BC00] text-[24px] font-bold text-[#1D2632]">1</span>
+                Aponte a câmera do celular para o QR Code
+              </li>
+              <li className="flex items-center gap-4">
+                <span className="flex h-[44px] w-[44px] items-center justify-center bg-[#F0BC00] text-[24px] font-bold text-[#1D2632]">2</span>
+                Digite o nome da sua equipe
+              </li>
+              <li className="flex items-center gap-4">
+                <span className="flex h-[44px] w-[44px] items-center justify-center bg-[#F0BC00] text-[24px] font-bold text-[#1D2632]">3</span>
+                Aguarde o início da apresentação
+              </li>
+            </ol>
+            <div className={`mt-[40px] max-w-[820px] border-l-[6px] border-[#F0BC00] pl-6 ${animated ? "slide-stagger" : ""}`} style={delay(300, animated)}>
+              <div className="slide-disp text-[46px] font-bold uppercase leading-none text-[#F0BC00]">Vai ter simulação no final!</div>
+              <p className="m-0 mt-3 text-[26px] leading-[1.4] text-[#F1ECE1]">
+                Entre agora pelo celular para participar: as equipes vão tomar decisões numa fábrica virtual e comparar os resultados.
+              </p>
+            </div>
+          </div>
+          <div className={`flex shrink-0 flex-col items-center gap-6 ${animated ? "slide-stagger" : ""}`} style={delay(220, animated)}>
+            {join ? (
+              <>
+                <div className={join.loopback ? "" : "bg-[#F1ECE1] p-6"}>
+                  <JoinQr url={join.url} loopback={join.loopback} size={440} label={`QR Code de acesso à sala ${join.code}`} />
+                </div>
+                <div className="flex flex-col items-center gap-1">
+                  <span className="text-[22px] text-[#A8B2BE]">Código da sala</span>
+                  <span className="slide-mono text-[72px] font-bold leading-none tracking-[.14em] text-[#F1ECE1]">{join.code}</span>
+                  <span className="slide-mono text-[22px] text-[#A8B2BE]">{join.host}</span>
+                </div>
+              </>
+            ) : (
+              <div className="flex h-[440px] w-[440px] items-center justify-center border-2 border-dashed border-[#6E7884] p-10 text-center text-[26px] leading-[1.4] text-[#A8B2BE]">
+                O QR Code aparece aqui quando o telão está ligado a uma sala ao vivo.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className={`slide-hazard-h h-[38px] w-full shrink-0 ${animated ? "slide-hazard-h-anim" : ""}`} aria-hidden="true" />
+    </div>
+  );
+}
+
 function Slide1Cover({ animated }: { animated: boolean }) {
   return (
     <div
@@ -316,7 +390,7 @@ function Slide2Intro({ animated }: { animated: boolean }) {
           4.0
         </>
       }
-      folha="02/13"
+      folha="03/14"
       footerLeft={<SlideSource href={CNI_SURVEY}>CNI · Sondagem Especial 83 (2022)</SlideSource>}
       animated={animated}
     >
@@ -383,7 +457,7 @@ function Slide3List({ animated }: { animated: boolean }) {
     ["08", "Robótica avançada", "Automatizar tarefas com robôs e sensores"],
   ];
   return (
-    <LightFrame badge="VISÃO GERAL" title="OITO TECNOLOGIAS DA APRESENTAÇÃO" folha="03/13" footerLeft="" animated={animated}>
+    <LightFrame badge="VISÃO GERAL" title="OITO TECNOLOGIAS DA APRESENTAÇÃO" folha="04/14" footerLeft="" animated={animated}>
       <div className="mt-8 overflow-hidden border border-[#A8A397]">
         <table className="w-full border-collapse text-left">
           <thead>
@@ -421,7 +495,7 @@ function Slide4Cloud({ animated }: { animated: boolean }) {
     ["03", "Histórico de produção disponível para comparar turnos e máquinas."],
   ];
   return (
-    <LightFrame badge="ITEM 01/08" title="COMPUTAÇÃO EM NUVEM" folha="04/13" footerLeft={<SlideSource href="https://csrc.nist.gov/pubs/sp/800/145/final">NIST · Definição de computação em nuvem</SlideSource>} animated={animated}>
+    <LightFrame badge="ITEM 01/08" title="COMPUTAÇÃO EM NUVEM" folha="05/14" footerLeft={<SlideSource href="https://csrc.nist.gov/pubs/sp/800/145/final">NIST · Definição de computação em nuvem</SlideSource>} animated={animated}>
       <div className="mt-10 grid grow grid-cols-[0.95fr_1.05fr] items-start gap-[90px]">
         <div className={`flex flex-col gap-7 ${animated ? "slide-stagger" : ""}`} style={delay(120, animated)}>
           <p className="m-0 text-[34px] leading-[1.38] text-[#1D2632]">
@@ -489,7 +563,7 @@ function Slide5Iot({ animated }: { animated: boolean }) {
     { label: "ALERTA", kind: "alert" as const },
   ];
   return (
-    <LightFrame badge="ITEM 02/08" title="INTERNET DAS COISAS (IOT)" folha="05/13" footerLeft={<SlideSource href="https://www.energy.gov/sites/default/files/2020/04/f74/omguide_complete_w-eo-disclaimer.pdf">Departamento de Energia dos EUA · Análise de vibração</SlideSource>} animated={animated}>
+    <LightFrame badge="ITEM 02/08" title="INTERNET DAS COISAS (IOT)" folha="06/14" footerLeft={<SlideSource href="https://www.energy.gov/sites/default/files/2020/04/f74/omguide_complete_w-eo-disclaimer.pdf">Departamento de Energia dos EUA · Análise de vibração</SlideSource>} animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
         <p className={`m-0 max-w-[1220px] text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           Máquinas e sensores ligados à rede enviam dados para que os sistemas acompanhem a operação.
@@ -600,7 +674,7 @@ function Slide6BigData({ animated }: { animated: boolean }) {
     { h: "VARIEDADE", body: "Leituras, fotos e registros de manutenção do mesmo motor", kind: "variety" as const },
   ];
   return (
-    <DarkFrame badge="ITEM 03/08" title="BIG DATA" folha="06/13" footerLeft={<SlideSource href="https://www.nist.gov/publications/nist-big-data-interoperability-framework-volume-1-big-data-definitions-version-2">NIST · Definições de Big Data</SlideSource>} animated={animated}>
+    <DarkFrame badge="ITEM 03/08" title="BIG DATA" folha="07/14" footerLeft={<SlideSource href="https://www.nist.gov/publications/nist-big-data-interoperability-framework-volume-1-big-data-definitions-version-2">NIST · Definições de Big Data</SlideSource>} animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
         <p className={`m-0 max-w-[1340px] text-[34px] leading-[1.38] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           A fábrica gera muitos dados, de vários tipos e em ritmos diferentes. Big Data envolve tratar e analisar esses dados em escala para encontrar padrões.
@@ -629,7 +703,7 @@ function Slide7Security({ animated }: { animated: boolean }) {
     "Treinar as pessoas contra golpes e e-mails falsos",
   ];
   return (
-    <LightFrame badge="ITEM 04/08" title="SEGURANÇA DIGITAL" folha="07/13" footerLeft={<SlideSource href="https://www.cisa.gov/sites/default/files/publications/Cybersecurity_Best_Practices_for_Industrial_Control_Systems.pdf">CISA · Boas práticas de segurança industrial</SlideSource>} hazardLeft animated={animated}>
+    <LightFrame badge="ITEM 04/08" title="SEGURANÇA DIGITAL" folha="08/14" footerLeft={<SlideSource href="https://www.cisa.gov/sites/default/files/publications/Cybersecurity_Best_Practices_for_Industrial_Control_Systems.pdf">CISA · Boas práticas de segurança industrial</SlideSource>} hazardLeft animated={animated}>
       <div className="mt-10 grid grow grid-cols-[0.88fr_1.12fr] items-start gap-[84px]">
         <div className="flex flex-col gap-7">
           <p className={`m-0 text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
@@ -710,7 +784,7 @@ function Slide8DigitalMfg({ animated }: { animated: boolean }) {
     ["Manutenção", "Consulta o manual em papel", "Realidade aumentada mostra o passo a passo"],
   ];
   return (
-    <LightFrame badge="ITEM 05/08" title="MANUFATURA DIGITAL" folha="08/13" footerLeft={<SlideSource href="https://www.nist.gov/digital-twins">NIST · Gêmeos digitais na manufatura</SlideSource>} animated={animated}>
+    <LightFrame badge="ITEM 05/08" title="MANUFATURA DIGITAL" folha="09/14" footerLeft={<SlideSource href="https://www.nist.gov/digital-twins">NIST · Gêmeos digitais na manufatura</SlideSource>} animated={animated}>
       <div className="mt-8 flex flex-col gap-10">
         <div className={`flex items-center justify-between gap-8 ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           <p className="m-0 max-w-[1280px] text-[32px] leading-[1.38] text-[#39424E]">
@@ -764,7 +838,7 @@ function Slide9Additive({ animated }: { animated: boolean }) {
     { x: 6, y: 151, w: 168, cls: "slide-add-l5" },
   ] as const;
   return (
-    <LightFrame badge="ITEM 06/08" title="MANUFATURA ADITIVA" folha="09/13" footerLeft={<SlideSource href="https://www.nist.gov/programs-projects/measurement-science-additive-manufacturing-program">NIST · Manufatura aditiva</SlideSource>} animated={animated}>
+    <LightFrame badge="ITEM 06/08" title="MANUFATURA ADITIVA" folha="10/14" footerLeft={<SlideSource href="https://www.nist.gov/programs-projects/measurement-science-additive-manufacturing-program">NIST · Manufatura aditiva</SlideSource>} animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
         <div className="grid grid-cols-2 gap-12">
           {/* Subtrativa — fresa usinando o bloco de forma contínua e limpa */}
@@ -846,7 +920,7 @@ function Slide10Vertical({ animated }: { animated: boolean }) {
     <LightFrame
       badge="ITEM 07/08"
       title="INTEGRAÇÃO VERTICAL"
-      folha="10/13"
+      folha="11/14"
       footerLeft={<SlideSource href="https://www.isa.org/standards-and-publications/isa-standards/isa-95-standard">ISA-95 · Integração entre fábrica e gestão</SlideSource>}
       animated={animated}
     >
@@ -900,7 +974,7 @@ function Slide11Robotics({ animated }: { animated: boolean }) {
     ["04", "Drone", "Inspeciona estruturas e estoques do alto"],
   ];
   return (
-    <LightFrame badge="ITEM 08/08" title="ROBÓTICA AVANÇADA" folha="11/13" footerLeft={<>
+    <LightFrame badge="ITEM 08/08" title="ROBÓTICA AVANÇADA" folha="12/14" footerLeft={<>
       <SlideSource href="https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-notas-tecnicas/nt_31_2018_cgnor_dsst_sit.pdf">Ministério do Trabalho · Robôs colaborativos</SlideSource>
       {" · "}
       <SlideSource href="https://ifr.org/img/worldrobotics/Sources___Methods_WR_2025_Service_Robots.pdf">IFR · Veículos guiados (AGV)</SlideSource>
@@ -984,7 +1058,7 @@ function Slide12Conclusion({ animated }: { animated: boolean }) {
     ["05", "EQUIPE AGE", "A manutenção inspeciona o motor e planeja a intervenção"],
   ];
   return (
-    <DarkFrame badge="CONCLUSÃO" title="TECNOLOGIAS TRABALHANDO JUNTAS" folha="12/13" animated={animated}>
+    <DarkFrame badge="CONCLUSÃO" title="TECNOLOGIAS TRABALHANDO JUNTAS" folha="13/14" animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
         <p className={`m-0 max-w-[1380px] text-[34px] leading-[1.38] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           Neste exemplo, a fábrica usa os dados de vibração do motor para decidir quando fazer a manutenção.
@@ -1034,7 +1108,7 @@ function Slide13Sources({ animated }: { animated: boolean }) {
     },
   ];
   return (
-    <LightFrame badge="REFERÊNCIAS" title="FONTES" folha="13/13" footerLeft="Acesso em 15 nov. 2026" animated={animated}>
+    <LightFrame badge="REFERÊNCIAS" title="FONTES" folha="14/14" footerLeft="Acesso em 15 nov. 2026" animated={animated}>
       <div className="mt-8 flex flex-col">
         {refs.map((r, idx) => (
           <div
@@ -1057,6 +1131,7 @@ function Slide13Sources({ animated }: { animated: boolean }) {
 }
 
 const SLIDE_COMPONENTS = [
+  Slide0Join,
   Slide1Cover,
   Slide2Intro,
   Slide3List,
@@ -1072,9 +1147,10 @@ const SLIDE_COMPONENTS = [
   Slide13Sources,
 ] as const;
 
-export function SlideView({ slide, animated = true }: { slide: number; animated?: boolean }) {
+export function SlideView({ slide, animated = true, join = null }: { slide: number; animated?: boolean; join?: SlideJoin | null }) {
   const idx = Math.max(0, Math.min(SLIDE_COUNT - 1, slide));
-  const Comp = SLIDE_COMPONENTS[idx] ?? Slide1Cover;
+  if (idx === 0) return <Slide0Join key={idx} animated={animated} join={join} />;
+  const Comp = SLIDE_COMPONENTS[idx] ?? Slide0Join;
   // key={idx} garante que as animações de entrada reiniciem ao trocar de folha.
   return <Comp key={idx} animated={animated} />;
 }

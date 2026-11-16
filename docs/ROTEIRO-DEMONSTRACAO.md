@@ -22,12 +22,12 @@ Tempo estimado: 15 minutos (modo ensaio) + 15 minutos (sala real com celulares).
 5. Leia as abas **Visão geral → Roteiro** (tudo que vai falar está lá).
 6. **Abrir votação** → registre votos com A/B/C de cada equipe ou **Gerar votos simulados**.
    - [ ] O telão mostra apenas “x de 3 equipes já votaram” (sem as escolhas).
-7. **Encerrar votação** → a aba **Resultados** mostra as escolhas no painel; o telão ainda não.
+7. O último voto encerra a votação. A aba **Resultados** mostra as escolhas no painel, e o telão aguarda a revelação.
 8. **Revelar decisões** → **Mostrar consequências** → **Exibir explicação**.
    - [ ] Valores antes/depois iguais no telão, no painel e no monitor.
-9. Na explicação, a fábrica já aplica a decisão mais votada → **Mostrar placar** → o placar aparece no telão.
-10. Para as simulações 2–5 use **⏩ Avançar ao crítico** para ganhar tempo e repita os passos 6–9.
-11. Após a 5ª: **Finalizar e ranking** → confira o ranking final no telão.
+9. Na explicação, a fábrica já aplica a decisão mais votada. Nas quatro primeiras rodadas, use **Mostrar placar** e avance.
+10. Para as simulações 2–5 use **⏩ Avançar ao crítico** para ganhar tempo e repita a votação e a revelação.
+11. Na explicação da 5ª rodada, clique em **Finalizar e ranking** para abrir o placar final.
 12. **Reiniciar experiência** volta à sala com pontuação zerada.
 
 ## 2. Sala real (1 apresentador, 1 telão, 3 celulares)
@@ -42,10 +42,10 @@ Tempo estimado: 15 minutos (modo ensaio) + 15 minutos (sala real com celulares).
    - [ ] Cada celular mostra “Voto registrado”.
    - [ ] O painel mostra “Voto recebido” para cada equipe (sem a letra).
    - [ ] Tentar votar de novo não altera o voto.
-7. **Encerrar votação** → **Revelar decisões** → **Mostrar consequências**.
+7. Confira se a votação encerra assim que a última equipe confirma. Clique em **Revelar decisões** e **Mostrar consequências**.
    - [ ] Cada celular mostra a própria consequência, os pontos, o acumulado e a posição.
-8. **Exibir explicação** → **Mostrar placar** → **Próxima simulação**. Repita até a 5ª rodada.
-9. **Finalizar e ranking** → celulares mostram o resultado final.
+8. Nas primeiras quatro rodadas, clique em **Exibir explicação**, **Mostrar placar** e **Próxima simulação**.
+9. Na quinta, depois de **Exibir explicação**, clique em **Finalizar e ranking**. Os celulares mostram o resultado final.
 10. Teste a troca de celular: em **Gerenciar equipes → Trocar celular**, use o código de 6 dígitos em
     outro aparelho (“Minha equipe já entrou em outro celular”).
 11. **Reiniciar experiência** para deixar a sala pronta para a turma.

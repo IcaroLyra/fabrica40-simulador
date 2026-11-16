@@ -275,9 +275,7 @@ export class RoomCore {
         continue;
       }
       if (s.phase === "RESUMING" && rt >= RESUME_TICKS) {
-        s.sim = { ...s.sim, rt0: RESUME_TICKS, startedAt: null, manualPause: false };
-        s.phase = "SCENARIO_COMPLETED";
-        if (!s.completed.includes(s.scenario)) s.completed.push(s.scenario);
+        this.completeScenario();
         changed = true;
         continue;
       }
@@ -309,6 +307,31 @@ export class RoomCore {
     if (!phases.includes(this.state.phase)) {
       fail("invalid_transition", `Ação indisponível na etapa atual (${this.state.phase}).`);
     }
+  }
+
+  private closeVotingIfComplete(): void {
+    const s = this.state;
+    if (s.phase === "VOTING_OPEN" && s.teams.length > 0 && s.teams.every((team) => s.votes[team.id] != null)) {
+      s.phase = "VOTING_CLOSED";
+    }
+  }
+
+  private completeScenario(): void {
+    const s = this.state;
+    if (!s.completed.includes(s.scenario)) s.completed.push(s.scenario);
+    if (s.completed.length === SCENARIO_COUNT) {
+      this.finishSession();
+      return;
+    }
+    s.sim = { ...s.sim, rt0: RESUME_TICKS, startedAt: null, manualPause: false };
+    s.phase = "SCENARIO_COMPLETED";
+  }
+
+  private finishSession(): void {
+    const s = this.state;
+    s.phase = "SESSION_COMPLETED";
+    s.sim = { ...s.sim, rt0: RESUME_TICKS, startedAt: null, manualPause: false };
+    s.votes = {};
   }
 
   private resetRound(scenario: number): void {
@@ -436,9 +459,7 @@ export class RoomCore {
       }
       case "completeScenario":
         this.requirePhase("EXPLANATION", "RESUMING");
-        s.sim = { ...s.sim, rt0: RESUME_TICKS, startedAt: null, manualPause: false };
-        s.phase = "SCENARIO_COMPLETED";
-        if (!s.completed.includes(s.scenario)) s.completed.push(s.scenario);
+        this.completeScenario();
         break;
       case "next": {
         this.requirePhase("EXPLANATION", "RESUMING", "SCENARIO_COMPLETED");
@@ -446,9 +467,7 @@ export class RoomCore {
         const pending = [...Array(SCENARIO_COUNT).keys()].filter((i) => !s.completed.includes(i));
         const after = pending.find((i) => i > s.scenario) ?? pending[0];
         if (after === undefined) {
-          s.phase = "SESSION_COMPLETED";
-          s.sim = { ...s.sim, startedAt: null };
-          s.votes = {};
+          this.finishSession();
         } else {
           this.resetRound(after);
         }
@@ -479,6 +498,7 @@ export class RoomCore {
         if (idx < 0) fail("not_found", "Equipe não encontrada.");
         s.teams.splice(idx, 1);
         delete s.votes[cmd.teamId];
+        this.closeVotingIfComplete();
         break;
       }
       case "issueReconnect": {
@@ -513,6 +533,7 @@ export class RoomCore {
           .forEach((t, i) => {
             s.votes[t.id] = { letter: pattern[i % pattern.length] ?? "A", at: now };
           });
+        this.closeVotingIfComplete();
         break;
       }
       default: {
@@ -587,14 +608,16 @@ export class RoomCore {
     const s = this.state;
     if (!LETTERS.includes(letter)) fail("invalid", "Alternativa inválida.");
     if (!s.teams.some((t) => t.id === teamId)) fail("not_found", "Equipe não encontrada nesta sala.");
+    const prev = s.votes[teamId];
+    if (s.phase === "VOTING_CLOSED" && scenario === s.scenario && prev?.letter === letter) return "duplicate";
     if (s.phase !== "VOTING_OPEN") fail("voting_closed", "A votação não está aberta.");
     if (scenario !== s.scenario) fail("stale_round", "Este voto pertence a outra rodada.");
-    const prev = s.votes[teamId];
     if (prev) {
       if (prev.letter === letter) return "duplicate";
       fail("already_voted", "Sua equipe já votou nesta rodada. O voto não pode ser alterado.");
     }
     s.votes[teamId] = { letter, at: this.deps.now() };
+    this.closeVotingIfComplete();
     this.bump();
     return "accepted";
   }

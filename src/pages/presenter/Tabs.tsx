@@ -413,7 +413,7 @@ export function TabResults({ v, run, teamName }: { v: PresenterView; run: Run; t
             </div>
           ))}
           <div className="text-xs leading-[1.45] text-muted">
-            Produtividade, custo, qualidade e segurança valem até 25 pontos cada. Decisões perigosas zeram o componente de segurança. Equipe sem voto recebe 0 ponto.
+            A decisão pode render até 25 pontos por critério. O total da rodada é a soma de produtividade, custo, qualidade e segurança. Equipe sem voto recebe 0 ponto.
           </div>
         </div>
       </div>

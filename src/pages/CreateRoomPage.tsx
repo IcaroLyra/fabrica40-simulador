@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Logo } from "../components/ui";
 import { LAST_PRESENTER_ROOM, load, presenterKey, save } from "../lib/storage";
 
 export function CreateRoomPage() {
   const nav = useNavigate();
+  const [searchParams] = useSearchParams();
   const [live, setLive] = useState(true);
-  const [startWithSlides, setStartWithSlides] = useState(true);
+  const [startWithSlides, setStartWithSlides] = useState(() => searchParams.get("slides") !== "0");
   const [className, setClassName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

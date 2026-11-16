@@ -88,10 +88,12 @@ describe("apresentação de slides integrada ao telão", () => {
     const { core, now } = makeRoom(true);
     const onSlide = renderToStaticMarkup(createElement(Screen, { v: publicView(core.state, new Set(), now()), offset: 0, status: "open", join: null }));
     expect(onSlide).toContain("SENAI · ELETROMECÂNICA · AIT-ELM-02");
-    expect(onSlide).not.toContain("Simulador da fábrica inteligente");
+    expect(onSlide).not.toContain("Como jogar");
 
     core.command({ type: "setSlide", slide: null });
     const onLobby = renderToStaticMarkup(createElement(Screen, { v: publicView(core.state, new Set(), now()), offset: 0, status: "open", join: null }));
-    expect(onLobby).toContain("Simulador da fábrica inteligente");
+    expect(onLobby).toContain("Como jogar");
+    expect(onLobby).toContain("Como funciona a pontuação");
+    expect(onLobby).toContain("84 pontos");
   });
 });

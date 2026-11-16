@@ -60,7 +60,7 @@ export function Screen({ v, offset, status, join }: { v: PublicView; offset: num
   const ph = v.phase;
   const factoryPhases = ["READY", "RUNNING", "WARNING", "RESUMING"];
   const headSub =
-    ph === "LOBBY" ? "Simulador industrial interativo" : ph === "SESSION_COMPLETED" ? "Encerramento da apresentação" : `Simulação ${v.scenario + 1} de 5 · ${sc.name}`;
+    ph === "LOBBY" ? "Simulador da fábrica inteligente" : ph === "SESSION_COMPLETED" ? "Encerramento da apresentação" : `Simulação ${v.scenario + 1} de 5 · ${sc.name}`;
 
   if (v.slide != null) {
     return (
@@ -122,51 +122,99 @@ export function Screen({ v, offset, status, join }: { v: PublicView; offset: num
   );
 }
 
+const GAME_STEPS = [
+  ["Observe o alerta", "Quando a fábrica pausar, veja no telão o que mudou nos indicadores."],
+  ["Discuta e confirme o voto", "Cada equipe confirma um voto pelo celular. O último voto encerra a votação."],
+  ["Compare os resultados", "Na revelação, cada equipe vê o efeito da sua escolha e os pontos da rodada."],
+] as const;
+
+const INTRO_SCORE_EXAMPLE = [
+  { label: "Produtividade", desc: "Manter ou recuperar a produção", points: 18 },
+  { label: "Custo", desc: "Controlar gastos e desperdício", points: 20 },
+  { label: "Qualidade", desc: "Evitar defeitos nas entregas", points: 22 },
+  { label: "Segurança", desc: "Reduzir riscos da operação", points: 24 },
+] as const;
+
 function LobbyScreen({ v, join }: { v: PublicView; join: JoinInfo | null }) {
-  const host = join?.host ?? "";
-  const showQr = v.showQr && v.mode === "live" && !!join;
+  const live = v.mode === "live";
+  const exampleTotal = INTRO_SCORE_EXAMPLE.reduce((sum, item) => sum + item.points, 0);
   return (
-    <div className="enter-up flex h-full items-center gap-[72px]">
-      <div className="flex flex-[1.1] flex-col gap-7">
-        <div className="text-[22px] font-bold tracking-[.12em] text-[#93C5FD]">{v.mode === "live" ? "ENTRE COM O CELULAR DA SUA EQUIPE" : "ENSAIO DA APRESENTAÇÃO"}</div>
-        <h1 className="disp m-0 text-[80px] font-bold leading-[1.02] tracking-[-0.02em]">Simulador da fábrica inteligente</h1>
-        <p className="m-0 max-w-[880px] text-[28px] leading-[1.45] text-ink-2">
-          Cada equipe administra uma fábrica virtual. Problemas vão surgir, e as decisões de vocês vão mudar a produção, os custos, a qualidade e a segurança.
-        </p>
-        {v.mode === "live" && (
-          <div className="flex items-center gap-[18px]">
-            <div className="rounded-2xl border border-line-3 bg-panel px-[26px] py-[18px]">
-              <div className="text-[18px] text-muted">Código da sala</div>
-              <div className="mono text-[68px] font-bold tracking-[.14em]">{v.code}</div>
-            </div>
-            <div className="text-[22px] leading-normal text-muted">
-              Acesse
-              <br />
-              <span className="mono text-[26px] text-ink">{host}</span>
-            </div>
-          </div>
-        )}
+    <div className="enter-up flex h-full flex-col gap-8">
+      <div>
+        <h1 className="disp m-0 text-[68px] font-bold leading-none">Como jogar</h1>
+        <p className="m-0 mt-3 text-[27px] text-ink-2">Cada equipe administra uma fábrica virtual em {SCENARIOS.length} rodadas.</p>
       </div>
-      <div className="flex flex-col items-center gap-[22px]">
-        {showQr && (
-          <div className={join.loopback ? "" : "rounded-[20px] bg-ink p-[22px]"}>
-            <JoinQr url={join.url} loopback={join.loopback} size={380} label={`QR Code de acesso à sala ${v.code}`} />
+      <div className="grid min-h-0 grow grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)_420px] gap-6">
+        <section className="rounded-2xl border border-line-3 bg-panel p-7">
+          <h2 className="disp m-0 text-[34px] font-bold">Em cada rodada</h2>
+          <ol className="m-0 mt-8 flex list-none flex-col gap-9 p-0">
+            {GAME_STEPS.map(([title, desc], index) => (
+              <li key={title} className="flex gap-5">
+                <span className="mono flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#172554] text-[25px] font-bold text-[#93C5FD]" aria-hidden="true">{index + 1}</span>
+                <div>
+                  <h3 className="m-0 text-[27px] font-bold">{title}</h3>
+                  <p className="m-0 mt-1 text-[23px] leading-[1.35] text-ink-2">{desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="flex flex-col rounded-2xl border border-[#26457A] bg-panel p-7">
+          <h2 className="disp m-0 text-[34px] font-bold">Como funciona a pontuação</h2>
+          <p className="m-0 mt-3 text-[23px] leading-snug text-ink-2">Cada escolha vale até <b className="text-ink">100 pontos</b>. São até 25 em cada critério.</p>
+          <ul role="list" className="m-0 mt-5 list-none p-0">
+            {INTRO_SCORE_EXAMPLE.map(({ label, desc, points }) => (
+              <li key={label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-line-2 py-3">
+                <div>
+                  <span className="block text-[24px] font-bold">{label}</span>
+                  <span className="text-[20px] text-muted">{desc}</span>
+                </div>
+                <span className="mono text-[24px] text-[#BFDBFE]">{points}/25</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-[#166534] bg-[#14532D]/30 px-5 py-4">
+            <span className="text-[22px] text-ink-2">Total deste exemplo</span>
+            <strong className="mono text-[30px] text-[#86EFAC]">{exampleTotal} pontos</strong>
           </div>
-        )}
-        <div className="box-border flex w-[460px] flex-col gap-3 rounded-2xl border border-line-3 bg-panel px-[22px] py-[18px]">
-          <div className="flex justify-between text-[20px]">
-            <span className="text-muted">Equipes conectadas</span>
-            <span className="mono font-bold">{v.teams.length}</span>
-          </div>
-          {v.teams.slice(0, 8).map((t) => (
-            <div key={t.id} className="pop flex items-center gap-3 text-[24px] font-semibold">
-              <span className="h-3 w-3 rounded-full" style={{ background: t.online ? "#22C55E" : "#64748B" }} />
-              {t.name}
+          <p className="m-0 mt-5 text-[22px] leading-snug text-ink-2">Vence quem somar mais pontos ao longo do jogo.</p>
+        </section>
+
+        <aside className="flex min-w-0 flex-col gap-4 rounded-2xl border border-line-3 bg-panel p-6">
+          <h2 className="disp m-0 text-[32px] font-bold">{live ? "Entre na sala" : "Equipes do ensaio"}</h2>
+          {live && (
+            <div>
+              <span className="text-[20px] text-muted">Código da sala</span>
+              <div className="mono text-[48px] font-bold leading-tight tracking-[.12em]">{v.code}</div>
+              {join && <div className="mono break-all text-[19px] text-ink-2">{join.host}</div>}
             </div>
-          ))}
-          {v.teams.length > 8 && <div className="text-[18px] text-muted">+ {v.teams.length - 8} equipes</div>}
-          {v.teams.length === 0 && <div className="text-[20px] text-dim">Aguardando equipes…</div>}
-        </div>
+          )}
+          {live && v.showQr && join && (
+            <div className={join.loopback ? "self-center" : "self-center rounded-2xl bg-ink p-4"}>
+              <JoinQr url={join.url} loopback={join.loopback} size={270} label={`QR Code de acesso à sala ${v.code}`} />
+            </div>
+          )}
+          {!live && <p className="m-0 text-[22px] leading-snug text-ink-2">Use o painel para registrar os votos das equipes simuladas.</p>}
+          <div className="flex flex-col gap-2 border-t border-line-2 pt-3">
+            <div className="flex justify-between text-[20px]">
+              <span className="text-muted">{live ? "Equipes conectadas" : "Equipes simuladas"}</span>
+              <span className="mono font-bold">{v.teams.filter((team) => team.online).length}</span>
+            </div>
+            {v.teams.length > 0 && (
+              <ul role="list" className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-1.5 p-0">
+                {v.teams.slice(0, 8).map((t) => (
+                  <li key={t.id} className="pop flex min-w-0 items-center gap-2 text-[19px] font-semibold">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: t.online ? "#22C55E" : "#64748B" }} />
+                    <span className="truncate">{t.name}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {v.teams.length > 8 && <div className="text-[18px] text-muted">+ {v.teams.length - 8} equipes</div>}
+            {v.teams.length === 0 && <div className="text-[20px] text-dim">Aguardando equipes…</div>}
+          </div>
+        </aside>
       </div>
     </div>
   );
@@ -405,7 +453,8 @@ function VotingScreen({ v, snap, now }: { v: PublicView; snap: SimSnapshot; now:
         <div className="flex items-end justify-between gap-10">
           <div>
             <div className={`${H} ${open ? "text-[#93C5FD]" : "text-[#C4B5FD]"}`}>{open ? "VOTE PELO CELULAR DA SUA EQUIPE" : "VOTAÇÃO ENCERRADA · AGUARDANDO REVELAÇÃO"}</div>
-            <h1 className="disp m-0 mt-2 text-[54px] font-bold leading-[1.08]">{sc.question}</h1>
+            <h1 className="disp m-0 mt-2 text-[48px] font-bold leading-[1.08]">{sc.question}</h1>
+            <p className="m-0 mt-3 max-w-[900px] text-[22px] leading-[1.3] text-ink-2">{sc.phoneIntro}</p>
           </div>
           {open && (
             <div className="shrink-0 text-right">
@@ -707,7 +756,7 @@ function Scoreboard({ v }: { v: PublicView }) {
           <h1 className="disp m-0 mt-2 text-[60px] font-bold">Ranking das fábricas</h1>
         </div>
         <div className="max-w-[640px] text-right text-[21px] leading-[1.4] text-muted">
-          A pontuação equilibra produtividade, custo, qualidade e segurança. Manter a produção a qualquer custo não vence.
+          Cada critério vale até 25 pontos por rodada. As barras mostram os pontos acumulados por critério, e o número à direita é a soma de todos eles.
         </div>
       </div>
       <div className="flex flex-col gap-4">
@@ -715,10 +764,10 @@ function Scoreboard({ v }: { v: PublicView }) {
           const a = agg[t.id]!;
           const max = Math.max(1, a.rounds) * 25;
           const parts = [
-            { label: "Produtividade", pct: (a.parts.produtividade / max) * 100, color: "#3B82F6" },
-            { label: "Custo", pct: (a.parts.custo / max) * 100, color: "#A78BFA" },
-            { label: "Qualidade", pct: (a.parts.qualidade / max) * 100, color: "#22C55E" },
-            { label: "Segurança", pct: (a.parts.seguranca / max) * 100, color: "#F59E0B" },
+            { label: "Produtividade", score: a.parts.produtividade, color: "#3B82F6" },
+            { label: "Custo", score: a.parts.custo, color: "#A78BFA" },
+            { label: "Qualidade", score: a.parts.qualidade, color: "#22C55E" },
+            { label: "Segurança", score: a.parts.seguranca, color: "#F59E0B" },
           ];
           const at = revealAt(t.pos);
           const { shown, points } = scoreboardSlot(t, positions, el);
@@ -759,9 +808,12 @@ function Scoreboard({ v }: { v: PublicView }) {
               <div className="grid grid-cols-4 gap-3.5">
                 {parts.map((p) => (
                   <div key={p.label}>
-                    <div className="text-[18px] text-muted">{p.label}</div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[18px] text-muted">
+                      <span>{p.label}</span>
+                      <span className="mono text-ink-2">{p.score}/{max}</span>
+                    </div>
                     <div className="mt-1.5 h-2.5 overflow-hidden rounded-md bg-bg">
-                      <div className="bar h-2.5" style={{ width: `${p.pct}%`, background: p.color }} />
+                      <div className="bar h-2.5" style={{ width: `${(p.score / max) * 100}%`, background: p.color }} />
                     </div>
                   </div>
                 ))}
@@ -789,6 +841,7 @@ const SERIES_COLORS = ["#60A5FA", "#A78BFA", "#34D399", "#F472B6", "#FBBF24", "#
 
 export function FinalRanking({ v }: { v: PublicView }) {
   const agg = useMemo(() => aggregate(v), [v]);
+  const resultColumns = "minmax(0, 1fr) repeat(5, 36px) 86px 122px 90px";
   const top = v.teams.slice(0, 3);
   const podiumOrder = top.length === 3 ? [top[1]!, top[0]!, top[2]!] : top;
   const medal = (pos: number) => (pos === 1 ? { c: "#FCD34D", bg: "rgba(252,211,77,.22)" } : pos === 2 ? { c: "#CBD5E1", bg: "rgba(203,213,225,.18)" } : { c: "#FB923C", bg: "rgba(251,146,60,.18)" });
@@ -904,10 +957,10 @@ export function FinalRanking({ v }: { v: PublicView }) {
       <div className="flex min-h-0 grow gap-6" style={restStyle}>
         <section aria-label="Decisões e indicadores por equipe" className="flex w-[760px] shrink-0 flex-col gap-3 rounded-2xl border border-line bg-panel px-[26px] py-[22px]">
           <span className="text-[21px] font-semibold">Decisões e resultado de cada fábrica</span>
-          <div className="grid items-end gap-2.5 text-[17px] text-muted" style={{ gridTemplateColumns: "150px repeat(5, 40px) repeat(3, minmax(0, 1fr))" }}>
+          <div className="grid items-end gap-2 text-[17px] text-muted" style={{ gridTemplateColumns: resultColumns }}>
             <span>Equipe</span>
             {[1, 2, 3, 4, 5].map((n) => (
-              <span key={n}>S{n}</span>
+              <span key={n} className="text-center">S{n}</span>
             ))}
             <span>Eficiência média</span>
             <span>Custo simulado</span>
@@ -916,7 +969,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
           {v.teams.slice(0, 5).map((t) => {
             const a = agg[t.id]!;
             return (
-              <div key={t.id} className="grid items-center gap-2.5 border-t border-line-2 py-1.5" style={{ gridTemplateColumns: "150px repeat(5, 40px) repeat(3, minmax(0, 1fr))" }}>
+              <div key={t.id} className="grid items-center gap-2 border-t border-line-2 py-1.5" style={{ gridTemplateColumns: resultColumns }}>
                 <span className="truncate text-[18px] font-semibold">{t.name}</span>
                 {[0, 1, 2, 3, 4].map((s) => {
                   const l = a.picks[s] ?? null;
@@ -937,7 +990,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
               </div>
             );
           })}
-          <div className="mt-auto flex gap-4 text-[17px] text-muted">
+          <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-[17px] text-muted">
             <span>
               <span style={{ color: RISK_COLOR.baixo }}>■</span> decisão recomendada
             </span>

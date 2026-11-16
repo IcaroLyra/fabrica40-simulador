@@ -56,10 +56,9 @@ describe("identidade das equipes (BUG-002)", () => {
     const picks: [Client, string, Letter][] = [
       [alfa, "Alfa", "A"],
       [beta, "Beta", "B"],
-      [gama, "Gama", "C"],
     ];
     for (const [c, , l] of picks) expect((await c.request({ type: "vote", scenario: 0, letter: l })).ok).toBe(true);
-    await screen.until(() => (screen.view as PublicView).votedCount === 3);
+    await screen.until(() => (screen.view as PublicView).votedCount === 2);
 
     // "recarregar" = nova conexão com o token daquela aba (Gama foi a última a entrar)
     for (const [c, name, l] of picks) {
@@ -73,10 +72,15 @@ describe("identidade das equipes (BUG-002)", () => {
       expect(dup.ok && dup.result).toBe("duplicate");
       expect((await again.request({ type: "vote", scenario: 0, letter: l === "A" ? "B" : "A" })).ok).toBe(false);
     }
-    expect((screen.view as PublicView).votedCount).toBe(3);
+    expect((screen.view as PublicView).votedCount).toBe(2);
+    expect(screen.view!.phase).toBe("VOTING_OPEN");
     // escolhas continuam ocultas para o telão e o apresentador
     expect(screen.view!.decisions).toBeNull();
     expect((presenter.view as PresenterView).privateVotes).toBeNull();
+
+    expect((await gama.request({ type: "vote", scenario: 0, letter: "C" })).ok).toBe(true);
+    await screen.until(() => screen.view!.phase === "VOTING_CLOSED");
+    expect(screen.view!.decisions).toBeNull();
   });
 
   it("Teste C: recuperação oficial preserva equipe e pontos e invalida o aparelho antigo", async () => {

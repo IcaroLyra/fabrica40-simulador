@@ -38,7 +38,7 @@ describe("estado global da fábrica após a votação", () => {
     core.vote(a.id, 0, "C");
     core.vote(b.id, 0, "C");
     core.vote(g.id, 0, "A");
-    for (const c of ["closeVoting", "reveal", "showConsequences", "showExplanation", "resumeFactory"] as const) core.command({ type: c });
+    for (const c of ["reveal", "showConsequences", "showExplanation", "resumeFactory"] as const) core.command({ type: c });
     const round = core.state.rounds["0"]!;
     expect(round.points).toEqual({ [a.id]: optionScore(0, "C"), [b.id]: optionScore(0, "C"), [g.id]: optionScore(0, "A") });
     expect(round.majority).toBe("C");

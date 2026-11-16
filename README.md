@@ -239,9 +239,11 @@ E2E_BASE_URL=https://seu-ambiente-de-teste npm run test:e2e
 1. Em `/sala`, escolha **Modo apresentação**, informe a turma (opcional) e clique em **Criar sala**.
 2. Abra o **Telão** em outra janela, mova para o projetor (`Win + P` → *Estender*) e ative tela cheia (**F11**).
 3. *(Opcional)* Leia os QR Codes da Central para abrir o **Controle remoto** (`/controle/:codigo`) no seu celular ou o modo **Acompanhar** (`/acompanhar/:codigo`) para o restante do grupo.
+   Ao terminar os slides, clique em **Mostrar como jogar**. O telão explica as regras e a pontuação enquanto as equipes entram.
 4. Quando as equipes entrarem, clique em **Iniciar apresentação** e siga o botão destacado como **PRÓXIMO**:
-   `Iniciar` → *(pausa automática)* → `Abrir votação` → `Encerrar votação` → `Revelar decisões` → `Mostrar consequências` → `Exibir explicação` → `Mostrar placar` → `Próxima simulação`.
-5. Ao final da 5ª rodada, clique em **Finalizar e ranking** para exibir o pódio no telão. **Reiniciar experiência** zera os pontos mantendo as equipes conectadas.
+   `Iniciar` → *(pausa automática)* → `Abrir votação` → *(último voto encerra a votação)* → `Revelar decisões` → `Mostrar consequências` → `Exibir explicação` → `Mostrar placar` → `Próxima simulação`.
+   Se faltar algum voto, o apresentador pode encerrar a votação manualmente.
+5. Na explicação da 5ª rodada, clique em **Finalizar e ranking** para ir direto ao pódio. **Reiniciar experiência** zera os pontos mantendo as equipes conectadas.
 
 > [!TIP]
 > **Trocar o celular de uma equipe durante a apresentação:** em *Gerenciar equipes*, clique em **Trocar celular** para gerar um código único de 6 dígitos (válido por 10 minutos). No novo aparelho, a equipe escolhe *"Minha equipe já entrou em outro celular"*, informa o nome e o código — o aparelho antigo é desconectado automaticamente.

@@ -14,17 +14,41 @@ function prefersReducedMotion(): boolean {
   }
 }
 
+/**
+ * Início de cada revelação, guardado por chave neste navegador. Assim, quando o celular abre o telão
+ * (ou o fecha e reabre) no meio da revelação, o novo relógio continua de onde o anterior estava,
+ * em vez de recomeçar a contagem do zero. Entradas antigas expiram e permitem repetir a cena.
+ */
+const REVEAL_STARTS = new Map<string, number>();
+
+/**
+ * Identidade de uma revelação: sala, rodada e a tentativa (momento em que a votação abriu). Telão e celular
+ * usam a mesma chave; repetir a rodada abre uma nova votação, então a cena toca de novo do começo.
+ */
+export function revealKey(code: string, scenario: number, attempt: number | null, kind: "results" | "placar" | "final", extra = ""): string {
+  return `${code}-${scenario}-${attempt ?? 0}-${kind}${extra}`;
+}
+const REVEAL_TTL_MS = 10 * 60 * 1000;
+
+function sharedStart(key: string, claim: boolean): number {
+  const now = performance.now();
+  const prev = REVEAL_STARTS.get(key);
+  const start = prev !== undefined && now - prev >= 0 && now - prev < REVEAL_TTL_MS ? prev : now;
+  if (claim) REVEAL_STARTS.set(key, start);
+  return start;
+}
+
 /** Milissegundos desde que `key` mudou. Para de atualizar depois de `durationMs`. */
 export function useElapsed(key: string, durationMs: number): number {
-  const [elapsed, setElapsed] = useState(0);
+  const [elapsed, setElapsed] = useState(() => (prefersReducedMotion() ? Number.POSITIVE_INFINITY : performance.now() - sharedStart(key, false)));
   const start = useRef(0);
   useEffect(() => {
     if (prefersReducedMotion()) {
       setElapsed(Number.POSITIVE_INFINITY);
       return;
     }
-    start.current = performance.now();
-    setElapsed(0);
+    start.current = sharedStart(key, true);
+    setElapsed(performance.now() - start.current);
     let raf = 0;
     let last = 0;
     const loop = (ts: number) => {

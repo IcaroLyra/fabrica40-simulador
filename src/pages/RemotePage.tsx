@@ -192,7 +192,7 @@ function Remote({ code }: { code: string }) {
               onClick={() => void run({ type: "setSlide", slide: 0 })}
               className="min-h-[48px] rounded-xl border border-line-4 bg-panel px-4 text-sm font-semibold text-ink"
             >
-              Exibir slides no telão (1/13)
+              Exibir slides no telão (1/14)
             </button>
             <section aria-label="Apoio para explicar o jogo" className="rounded-xl border border-line bg-panel px-4 py-3">
               <Note title="Fala sugerida antes do jogo">

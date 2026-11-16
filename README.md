@@ -78,7 +78,7 @@ Cada cenário apresenta **4 alternativas (A–D)** avaliadas em até 25 pontos p
 | **4** | **Peça de reposição indisponível** | `CNC-02` | Falha mecânica com item em falta no almoxarifado testa alternativas de manufatura rápida. |
 | **5** | **Incidente de segurança digital** | `SRV-01` | Anomalia de rede/servidor coloca em risco a operação conectada e a integridade dos dados. |
 
-> Além das 5 simulações práticas, o sistema inclui **13 slides teóricos interativos** integrados ao telão e acessíveis diretamente em `/slides`.
+> Além das 5 simulações práticas, o sistema inclui **14 slides teóricos interativos** integrados ao telão e acessíveis diretamente em `/slides`.
 
 ---
 
@@ -87,7 +87,7 @@ Cada cenário apresenta **4 alternativas (A–D)** avaliadas em até 25 pontos p
 | Rota | Tela | Público | Descrição |
 | --- | --- | --- | --- |
 | `/` | Página inicial | Todos | Apresentação do projeto, tecnologias e acesso rápido. |
-| `/slides` | Slides teóricos | Apresentador / Público | Os 13 slides sobre as 8 tecnologias habilitadoras da Indústria 4.0. |
+| `/slides` | Slides teóricos | Apresentador / Público | Os 14 slides sobre as 8 tecnologias habilitadoras da Indústria 4.0. |
 | `/sala` | Criar sala | Apresentador | Inicia uma sessão em **Modo apresentação** ou **Modo ensaio**. |
 | `/apresentador/:codigo` | Central do apresentador | Apresentador (privado) | Lobby com QR Code, gerenciamento de equipes, roteiro, abas de apoio e controle da rodada. |
 | `/telao/:codigo` | Telão `1920×1080` | Projetor (somente leitura) | Palco principal escalável com fábrica isométrica, alertas, votações e pódio final. |
@@ -119,7 +119,7 @@ fabrica40/
 │  │  ├─ scenarios.json          # Dados dos 5 cenários, alternativas (A-D) e pontuação
 │  │  └─ home-techs.json         # Tecnologias exibidas na página inicial
 │  ├─ scenarios.ts               # Tipagem e carregamento dos cenários
-│  ├─ slides.ts                  # Metadados dos 13 slides teóricos
+│  ├─ slides.ts                  # Metadados dos 14 slides teóricos
 │  ├─ engine.ts                  # Motor de simulação determinístico (sensores e estados)
 │  ├─ room.ts                    # Máquina de estados da sala (fonte de verdade)
 │  ├─ views.ts                   # Projeções por papel (sigilo de votos e tokens)

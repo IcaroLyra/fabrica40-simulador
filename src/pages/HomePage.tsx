@@ -61,18 +61,18 @@ const TECH_ICONS: Record<string, LucideIcon> = {
 
 /** Folha correspondente nos slides teóricos para cada tecnologia da lista. */
 const TECH_SLIDE_FOLHA: Record<string, string> = {
-  "Computação em nuvem": "04",
-  "Internet das Coisas (IoT)": "05",
-  "Big Data e análise de dados": "06",
-  "Segurança digital": "07",
-  "Manufatura digital": "08",
-  "Manufatura aditiva": "09",
-  "Integração vertical": "10",
-  "Robótica avançada": "11",
-  "Integração de sistemas": "10",
+  "Computação em nuvem": "05",
+  "Internet das Coisas (IoT)": "06",
+  "Big Data e análise de dados": "07",
+  "Segurança digital": "08",
+  "Manufatura digital": "09",
+  "Manufatura aditiva": "10",
+  "Integração vertical": "11",
+  "Robótica avançada": "12",
+  "Integração de sistemas": "11",
 };
 
-const FEATURED_SLIDE_INDICES = [0, 1, 4, 8] as const;
+const FEATURED_SLIDE_INDICES = [1, 2, 5, 9] as const;
 
 const LIVE_SIM_STATES = {
   alert: {
@@ -148,7 +148,7 @@ function useInView() {
 function HeroStagePreview() {
   const [mode, setMode] = useState<"slides" | "live">("slides");
   const [simState, setSimState] = useState<LiveSimKey>("alert");
-  const [slideIdx, setSlideIdx] = useState<number>(0);
+  const [slideIdx, setSlideIdx] = useState<number>(1);
 
   const sim = LIVE_SIM_STATES[simState];
   const slideMeta = getSlideMeta(slideIdx);
@@ -167,7 +167,7 @@ function HeroStagePreview() {
             }`}
           >
             <Presentation size={14} {...ICON} />
-            Parte 1 · Slides (13)
+            Parte 1 · Slides (14)
           </button>
           <button
             type="button"
@@ -183,7 +183,7 @@ function HeroStagePreview() {
           </button>
         </div>
 
-        <span className="mono whitespace-nowrap text-[11px] text-muted">{mode === "slides" ? `FOLHA ${slideMeta.num} / 13` : "SIMULAÇÃO AO VIVO"}</span>
+        <span className="mono whitespace-nowrap text-[11px] text-muted">{mode === "slides" ? `FOLHA ${slideMeta.num} / 14` : "SIMULAÇÃO AO VIVO"}</span>
       </div>
 
       {mode === "live" ? (
@@ -318,7 +318,7 @@ function HeroStagePreview() {
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
-              {[0, 1, 4, 8, 9].map((idx) => {
+              {[1, 2, 5, 9, 10].map((idx) => {
                 const s = SLIDES[idx];
                 if (!s) return null;
                 return (
@@ -376,7 +376,7 @@ export function HomePage() {
           <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Navegação principal">
             <Link className={navLink} to="/slides">
               <Presentation size={15} {...ICON} />
-              Slides (13)
+              Slides (14)
             </Link>
             <a className={navLink} href="#como">
               <Workflow size={15} {...ICON} />
@@ -437,7 +437,7 @@ export function HomePage() {
               </h1>
 
               <p className="home-fade-up m-0 max-w-[560px] text-[18px] leading-[1.6] text-ink-2" style={{ animationDelay: "140ms" }}>
-                Comece apresentando os <strong className="text-ink">13 slides animados</strong> diretamente no site e avance sem trocar de tela para a{" "}
+                Comece apresentando os <strong className="text-ink">14 slides animados</strong> diretamente no site e avance sem trocar de tela para a{" "}
                 <strong className="text-ink">parte prática</strong>: uma célula industrial funcionando ao vivo em que as equipes decidem pelo celular.
               </p>
 
@@ -448,7 +448,7 @@ export function HomePage() {
                 </Link>
                 <Link className={ctaSecondary} to="/slides">
                   <Presentation size={17} {...ICON} />
-                  Abrir slides (13)
+                  Abrir slides (14)
                 </Link>
                 <Link className={ctaSecondary} to="/entrar">
                   <Smartphone size={17} {...ICON} />
@@ -478,7 +478,7 @@ export function HomePage() {
           {/* Faixa de métricas / destaques do sistema */}
           <div className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              { value: "13", label: "Folhas teóricas animadas", sub: "Capa técnica, CNI e 8 tecnologias" },
+              { value: "14", label: "Folhas teóricas animadas", sub: "QR Code, capa técnica, CNI e 8 tecnologias" },
               { value: "05", label: "Cenários industriais", sub: "CNC, Armazém, Visão, Aditiva e Rede" },
               { value: "04", label: "Critérios de pontuação", sub: "Produtividade, Custo, Qualidade e Segurança" },
               { value: "03", label: "Telas sincronizadas", sub: "Apresentador, Telão e Celular em tempo real" },
@@ -515,7 +515,7 @@ export function HomePage() {
               {
                 role: "USO DO APRESENTADOR",
                 t: "Central de comando",
-                d: "Controle os 13 slides, inicie a simulação, abra a votação e consulte roteiro, perguntas e respostas esperadas sem expor nada ao telão.",
+                d: "Controle os 14 slides, inicie a simulação, abra a votação e consulte roteiro, perguntas e respostas esperadas sem expor nada ao telão.",
                 Icon: LayoutDashboard,
                 accent: "border-t-info",
                 bullets: ["Avança slides e alterna para a prática", "Roteiro privado e notas de mediação"],
@@ -571,7 +571,7 @@ export function HomePage() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-bold text-ink">Ciclo de cada rodada no simulador</span>
               <span className="mono rounded-md border border-[#F0BC00]/35 bg-[#F0BC00]/10 px-2.5 py-1 text-[11px] font-semibold text-[#FDE047]">
-                ETAPA 0 · APRESENTAÇÃO DOS 13 SLIDES → PARTES 01 A 05 NA PRÁTICA
+                ETAPA 0 · APRESENTAÇÃO DOS 14 SLIDES → PARTES 01 A 05 NA PRÁTICA
               </span>
             </div>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3">
@@ -606,7 +606,7 @@ export function HomePage() {
           <div className={`flex flex-wrap items-end justify-between gap-4 ${slidesSec.visible ? "home-fade-up" : "opacity-0"}`}>
             <div>
               <span className="mono text-xs font-bold tracking-[.12em] text-[#FDE047] uppercase">Parte 1 · Exposição teórica</span>
-              <h2 className="disp m-0 mt-1 text-[32px] font-bold">Apresentação integrada (13 folhas)</h2>
+              <h2 className="disp m-0 mt-1 text-[32px] font-bold">Apresentação integrada (14 folhas)</h2>
             </div>
             <Link
               to="/slides"
@@ -799,7 +799,7 @@ export function HomePage() {
               <span className="mono text-xs font-bold tracking-[.12em] text-[#FDE047] uppercase">Pronto para conduzir a turma?</span>
               <h2 className="disp m-0 mt-1 text-[28px] font-bold">Inicie pelos slides e passe para a fábrica ao vivo no mesmo endereço.</h2>
               <p className="m-0 mt-2 text-sm leading-relaxed text-ink-2">
-                Ao criar uma sala, o telão abre automaticamente na Folha 01/13. Quando terminar a parte teórica, libere o QR Code e comece os cenários práticos.
+                Ao criar uma sala, o telão abre automaticamente na Folha 01/14. Quando terminar a parte teórica, libere o QR Code e comece os cenários práticos.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

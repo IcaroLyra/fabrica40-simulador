@@ -101,9 +101,9 @@ export function CreateRoomPage() {
               className="mt-1 h-4 w-4 shrink-0 accent-[#3B82F6]"
             />
             <span className="flex flex-col gap-0.5">
-              <span className="text-[15px] font-semibold text-ink">Começar pelos slides da apresentação (13 folhas)</span>
+              <span className="text-[15px] font-semibold text-ink">Começar pelos slides da apresentação (14 folhas)</span>
               <span className="text-xs leading-relaxed text-muted">
-                O telão abre no Slide 1 (capa do grupo) enquanto você explica a teoria; depois você libera o QR Code para a parte prática com um clique.
+                O telão abre no Slide 1 (QR Code para as equipes entrarem) e depois segue para a capa e a teoria; depois você libera o QR Code para a parte prática com um clique.
               </span>
             </span>
           </label>

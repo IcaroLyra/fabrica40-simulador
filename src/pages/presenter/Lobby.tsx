@@ -209,13 +209,13 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-2 bg-panel-2 px-4 py-3">
               <div>
                 <div className="text-sm font-semibold text-ink">Telão exibindo como jogar e entrar na sala</div>
-                <div className="text-xs text-muted">Se quiser mostrar ou revisar os 13 slides teóricos antes de iniciar, abra no telão quando precisar.</div>
+                <div className="text-xs text-muted">Se quiser mostrar ou revisar os 14 slides teóricos antes de iniciar, abra no telão quando precisar.</div>
               </div>
               <button
                 onClick={() => run({ type: "setSlide", slide: 0 })}
                 className="min-h-10 shrink-0 rounded-lg border border-line-4 bg-[#1C2940] px-3.5 text-xs font-semibold text-ink hover:border-info"
               >
-                Apresentar slides no telão (1/13)
+                Apresentar slides no telão (1/14)
               </button>
             </div>
           )}

@@ -101,7 +101,7 @@ export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v:
             }}
             onClick={() => setSlidesOpen(true)}
           >
-            {activeSlideMeta ? `Slides (${activeSlideMeta.num}/${SLIDE_COUNT})` : "Slides (13)"}
+            {activeSlideMeta ? `Slides (${activeSlideMeta.num}/${SLIDE_COUNT})` : `Slides (${SLIDE_COUNT})`}
           </button>
           <button className="rounded-lg border border-line-3 bg-transparent px-3 py-2 text-[13px] font-medium text-ink-2 hover:border-info" onClick={() => openWindow(links.screen)}>
             Abrir telão ↗
@@ -248,7 +248,7 @@ export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v:
           <div className="flex max-h-[90vh] w-[min(920px,100%)] flex-col gap-4 rounded-2xl border border-line bg-panel p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="disp m-0 text-xl font-bold">Slides da apresentação (13 folhas)</h2>
+                <h2 className="disp m-0 text-xl font-bold">Slides da apresentação (14 folhas)</h2>
                 <p className="m-0 mt-0.5 text-xs text-muted">Clique em qualquer folha para exibir no telão durante a aula ou volte para o simulador.</p>
               </div>
               <div className="flex items-center gap-2">

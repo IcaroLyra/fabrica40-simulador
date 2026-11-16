@@ -78,8 +78,8 @@ describe("apresentação de slides integrada ao telão", () => {
     expect(commandSchema.safeParse({ type: "stepSlide", delta: 2 }).success).toBe(false);
   });
 
-  it("renderiza todas as 13 folhas sem erro e alterna com a tela prática do telão", () => {
-    expect(SLIDES).toHaveLength(13);
+  it("renderiza todas as 14 folhas sem erro e alterna com a tela prática do telão", () => {
+    expect(SLIDES).toHaveLength(14);
     for (const s of SLIDES) {
       const html = renderToStaticMarkup(createElement(SlideView, { slide: s.index }));
       expect(html.toUpperCase()).toContain(s.title.toUpperCase().split(" ")[0]!);
@@ -87,8 +87,16 @@ describe("apresentação de slides integrada ao telão", () => {
 
     const { core, now } = makeRoom(true);
     const onSlide = renderToStaticMarkup(createElement(Screen, { v: publicView(core.state, new Set(), now()), offset: 0, status: "open", join: null }));
-    expect(onSlide).toContain("SENAI · ELETROMECÂNICA · AIT-ELM-02");
+    // o slide 0 é a entrada na sala (QR Code); a capa vem logo depois
+    expect(onSlide).toContain("ENTRE");
     expect(onSlide).not.toContain("Como jogar");
+    const live = renderToStaticMarkup(
+      createElement(Screen, { v: publicView(core.state, new Set(), now()), offset: 0, status: "open", join: { url: "http://192.168.0.2:5173/entrar/F4-TEST", host: "192.168.0.2:5173", loopback: false } }),
+    );
+    expect(live).toContain(core.state.code);
+    core.command({ type: "setSlide", slide: 1 });
+    const cover = renderToStaticMarkup(createElement(Screen, { v: publicView(core.state, new Set(), now()), offset: 0, status: "open", join: null }));
+    expect(cover).toContain("SENAI · ELETROMECÂNICA · AIT-ELM-02");
 
     core.command({ type: "setSlide", slide: null });
     const onLobby = renderToStaticMarkup(createElement(Screen, { v: publicView(core.state, new Set(), now()), offset: 0, status: "open", join: null }));

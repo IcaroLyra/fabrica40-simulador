@@ -95,42 +95,51 @@ describe("apresentação completa (servidor real)", () => {
       await screen.until(() => screen.view!.phase === "CRITICAL_PAUSED", 20_000);
 
       expect((await presenter.cmd({ type: "openVoting" }, "CRITICAL_PAUSED")).ok).toBe(true);
-      // votação simultânea
-      const acks = await Promise.all(teams.map((t, i) => t.request({ type: "vote", scenario: round, letter: PICKS[round]![i]! })));
+      // Duas equipes votam ao mesmo tempo. A terceira ainda precisa confirmar.
+      const acks = await Promise.all(teams.slice(0, 2).map((t, i) => t.request({ type: "vote", scenario: round, letter: PICKS[round]![i]! })));
       acks.forEach((a) => expect(a.ok).toBe(true));
       // voto duplicado com outra letra é rejeitado
       const other: Letter = PICKS[round]![0] === "A" ? "B" : "A";
       expect((await teams[0]!.request({ type: "vote", scenario: round, letter: other })).ok).toBe(false);
 
-      await screen.until(() => (screen.view as PublicView).votedCount === 3);
-      // NENHUMA escolha visível antes da revelação
+      await screen.until(() => (screen.view as PublicView).votedCount === 2);
+      expect(screen.view!.phase).toBe("VOTING_OPEN");
       for (const c of [screen, presenter, ...teams]) {
         expect(c.view!.decisions).toBeNull();
       }
       expect((presenter.view as PresenterView).privateVotes).toBeNull();
       expect((teams[1]!.view as TeamView).me?.vote).toBe(PICKS[round]![1]);
 
-      expect((await presenter.cmd({ type: "closeVoting" }, "VOTING_OPEN")).ok).toBe(true);
+      // A última confirmação fecha a votação sem revelar as escolhas.
+      const lastPick = PICKS[round]![2]!;
+      expect((await teams[2]!.request({ type: "vote", scenario: round, letter: lastPick })).ok).toBe(true);
+      await screen.until(() => screen.view!.phase === "VOTING_CLOSED");
+      expect((screen.view as PublicView).votedCount).toBe(3);
       await presenter.until(() => (presenter.view as PresenterView).privateVotes != null);
       expect(screen.view!.decisions).toBeNull();
-      // voto atrasado rejeitado
-      expect((await teams[2]!.request({ type: "vote", scenario: round, letter: "A" })).ok).toBe(false);
+      // Reenvio idêntico confirma o voto original, e uma alteração é recusada.
+      expect(await teams[2]!.request({ type: "vote", scenario: round, letter: lastPick })).toMatchObject({ ok: true, result: "duplicate" });
+      expect((await teams[2]!.request({ type: "vote", scenario: round, letter: lastPick === "A" ? "B" : "A" })).ok).toBe(false);
 
       expect((await presenter.cmd({ type: "reveal" }, "VOTING_CLOSED")).ok).toBe(true);
       await screen.until(() => screen.view!.decisions != null);
       expect(screen.view!.results).toBeNull();
       expect((await presenter.cmd({ type: "showConsequences" }, "RESULTS")).ok).toBe(true);
       await screen.until(() => screen.view!.results != null);
-      // fluxo atual: a explicação já recupera a fábrica; "Mostrar placar" fecha a rodada
       expect((await presenter.cmd({ type: "showExplanation" }, "CONSEQUENCES")).ok).toBe(true);
-      expect((await presenter.cmd({ type: "completeScenario" }, "EXPLANATION")).ok).toBe(true);
-      await screen.until(() => screen.view!.phase === "SCENARIO_COMPLETED");
-      expect((await presenter.cmd({ type: "next" }, "SCENARIO_COMPLETED")).ok).toBe(true);
+      if (round < PICKS.length - 1) {
+        expect((await presenter.cmd({ type: "completeScenario" }, "EXPLANATION")).ok).toBe(true);
+        await screen.until(() => screen.view!.phase === "SCENARIO_COMPLETED");
+        expect((await presenter.cmd({ type: "next" }, "SCENARIO_COMPLETED")).ok).toBe(true);
+      } else {
+        expect((await presenter.cmd({ type: "next" }, "EXPLANATION")).ok).toBe(true);
+      }
     }
 
     await screen.until(() => screen.view!.phase === "SESSION_COMPLETED");
     const finalView = screen.view as PublicView;
     expect(finalView.history).toHaveLength(5);
+    expect(screen.msgs.some((m) => m.type === "state" && m.view.scenario === 4 && m.view.phase === "SCENARIO_COMPLETED")).toBe(false);
     const totals = Object.fromEntries(finalView.teams.map((t) => [t.name, t.total]));
     // pontuação calculada pelo servidor = soma das alternativas escolhidas (lidas do conteúdo, não fixas)
     const expected = (i: number) => PICKS.reduce((sum, picks, round) => sum + optionScore(round, picks[i]!), 0);

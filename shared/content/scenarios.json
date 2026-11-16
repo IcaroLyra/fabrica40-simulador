@@ -13,8 +13,8 @@
     "critTitle": "Máquina CNC-01 — Temperatura acima do limite.",
     "screenCritTitle": "Superaquecimento: temperatura acima do limite",
     "prev": "A temperatura da CNC-01 passou da faixa ideal e continua subindo. A vibração acompanha.",
-    "question": "A CNC-01 ultrapassou o limite de temperatura. O que fazer?",
-    "phoneIntro": "A temperatura da máquina passou do limite crítico. A vibração subiu e a eficiência caiu. O que sua equipe decide?",
+    "question": "Como agir na CNC-01 com um lote urgente em produção?",
+    "phoneIntro": "Faltam 30 min para concluir o lote. A temperatura passou de 95 °C e a vibração também subiu.",
     "focus": {
       "key": "temp",
       "label": "Temperatura da CNC-01 (°C)",
@@ -145,7 +145,7 @@
       {
         "letter": "A",
         "key": "reduzir-velocidade",
-        "text": "Reduzir a velocidade e manter a produção ligada",
+        "text": "Reduzir o ritmo e acompanhar a temperatura",
         "consequence": "A temperatura estabiliza abaixo do limite crítico, mas ainda acima do ideal. A causa continua, a produção cai e o problema pode voltar.",
         "pros": [
           "Mantém a linha funcionando",
@@ -177,7 +177,7 @@
       {
         "letter": "B",
         "key": "continuar",
-        "text": "Seguir operando normalmente até o fim do turno",
+        "text": "Manter o ritmo e checar o sensor após o lote",
         "consequence": "A temperatura passa de 115 °C, o eixo-árvore trava e a máquina para sem aviso. Reparo de vários dias.",
         "pros": [
           "Nenhuma perda imediata de produção"
@@ -201,7 +201,7 @@
           "icon": "▼"
         },
         "fx": "O eixo-árvore travou e a máquina parou sem aviso. O reparo levará vários dias.",
-        "why": "Os dados já mostravam falha física; seguir operando só adia a quebra e a torna mais cara e perigosa.",
+        "why": "Os dois sinais apontavam para falha física. Manter o ritmo agravou o dano.",
         "costK": 85,
         "downtime": "vários dias (não planejada)",
         "effAfter": 48
@@ -209,7 +209,7 @@
       {
         "letter": "C",
         "key": "manutencao-depois",
-        "text": "Chamar a manutenção e produzir até ela chegar",
+        "text": "Acionar a manutenção e terminar o lote",
         "consequence": "A equipe chega em cerca de 30 min, mas nesse tempo a temperatura passa de 105 °C e o rolamento sofre desgaste. O reparo fica maior do que o de uma parada imediata.",
         "pros": [
           "Mantém a produção por mais alguns minutos",
@@ -241,7 +241,7 @@
       {
         "letter": "D",
         "key": "manutencao",
-        "text": "Parar a máquina para uma manutenção planejada",
+        "text": "Pausar a usinagem e inspecionar a CNC-01",
         "consequence": "Parada planejada de cerca de 40 min: filtro limpo, fluido reposto e rolamento verificado. A temperatura volta à faixa normal.",
         "pros": [
           "Elimina a causa do problema",
@@ -276,23 +276,23 @@
     "recJust": "Os dados mostram tendência contínua de alta, acompanhada de vibração: a hipótese mais provável é uma causa física, que não costuma desaparecer sozinha — e a parada planejada também serve para confirmá-la. Uma parada curta e planejada custa muito menos que uma quebra — esse é o princípio da manutenção preditiva.",
     "script": {
       "questions": [
-        "Por que a temperatura e a vibração subiram juntas?",
+        "O que dois sinais em alta dizem sobre a CNC-01?",
         "O que aconteceria se ninguém estivesse olhando o painel?",
         "Vale a pena parar a produção agora para evitar um problema maior depois?"
       ],
       "answers": [
-        "Porque os dois sinais vêm da mesma causa física: refrigeração falhando e rolamento desgastando aquecem a máquina e aumentam a vibração. Dois sensores independentes concordando tornam a hipótese mais confiável do que um erro de leitura.",
+        "Dois sinais independentes em alta reforçam a hipótese de falha física. A manutenção verifica o sensor, a refrigeração e o rolamento para confirmar a causa.",
         "A temperatura continuaria subindo até o eixo-árvore travar: a máquina pararia sem aviso, com reparo de vários dias, peças perdidas e risco ao operador. O monitoramento é o que transforma uma quebra em uma parada planejada.",
         "Sim. Uma parada planejada de cerca de 40 minutos custa muito menos do que dias de máquina quebrada. Esse é o princípio da manutenção preditiva: agir com base nos dados antes da falha."
       ],
-      "intro": "“Pessoal, olhem a CNC-01. Há poucos minutos ela estava a 58 graus. Agora passou de 95, o limite definido para esta simulação. Ninguém precisou encostar na máquina para perceber: os sensores avisaram.”",
+      "intro": "“Faltam 30 minutos para concluir um lote urgente. Olhem a temperatura e a vibração da CNC-01. Qual dado pesa mais na decisão de vocês?”",
       "highlights": [
-        "O alerta veio antes da quebra: isso é manutenção preditiva",
+        "Acompanhar tendências ajuda a planejar a manutenção antes da falha",
         "Vários sensores juntos contam uma história mais confiável",
         "Uma boa decisão equilibra produção, custo e segurança"
       ],
       "techExplain": "Apresente a IoT como os “sentidos” da fábrica, a nuvem como a “memória” que guarda e compartilha os dados e o Big Data como o “raciocínio” que encontra padrões.",
-      "resultHow": "Revele os votos, mostre as consequências de cada equipe e compare o gráfico de temperatura. Destaque que seguir operando mantém a produção só por alguns minutos e que chamar a manutenção sem parar ainda deixa a máquina acima do limite.",
+      "resultHow": "Compare o custo de uma parada planejada com o custo da quebra. Mostre como a temperatura e a vibração juntas justificam investigar a CNC-01.",
       "summary": "Com sensores conectados e análise de dados, a fábrica percebe falhas antes que aconteçam e escolhe parar de forma planejada: mais barato e mais seguro."
     },
     "final": "A parada planejada foi a melhor decisão: 40 minutos de manutenção custam pouco perto de uma quebra do eixo-árvore, que pararia a célula por dias.",
@@ -322,8 +322,8 @@
     "critTitle": "Armazenamento ARM-01 — Estoque abaixo do mínimo.",
     "screenCritTitle": "Falta de materiais: estoque abaixo do mínimo",
     "prev": "O estoque de matéria-prima está caindo mais rápido que o previsto. Há menos peças chegando à esteira.",
-    "question": "O estoque não atende aos pedidos. Qual decisão tomar?",
-    "phoneIntro": "O estoque de matéria-prima ficou abaixo do mínimo de segurança e os pedidos pendentes se acumularam. O que sua equipe decide?",
+    "question": "Como atender o pedido urgente com estoque abaixo do mínimo?",
+    "phoneIntro": "O material cobre parte do pedido, que vence amanhã. Um fornecedor entrega hoje por 40% a mais. O habitual pode entregar amanhã.",
     "focus": {
       "key": "stock",
       "label": "Estoque de matéria-prima (%)",
@@ -453,7 +453,7 @@
       {
         "letter": "A",
         "key": "compra-urgente",
-        "text": "Comprar com urgência do primeiro fornecedor livre",
+        "text": "Comprar um lote extra com entrega ainda hoje",
         "consequence": "O material chega rápido, mas cerca de 40% mais caro e em excesso: o estoque passa da capacidade ideal e ocupa espaço. A falha de comunicação continua.",
         "pros": [
           "Resolve a falta imediata"
@@ -485,8 +485,8 @@
       {
         "letter": "B",
         "key": "integrar",
-        "text": "Integrar estoque, compras e produção e replanejar",
-        "consequence": "Produção resequenciada priorizando pedidos urgentes, compra programada com fornecedor parceiro e estoque estabilizado perto da metade da capacidade.",
+        "text": "Priorizar o pedido e coordenar a reposição",
+        "consequence": "Estoque, compras e produção priorizam o pedido urgente. Produzem parte hoje e completam amanhã com a entrega do parceiro. Os pedidos menos urgentes esperam.",
         "pros": [
           "Resolve a causa",
           "Custo controlado",
@@ -518,14 +518,14 @@
       {
         "letter": "C",
         "key": "estoque-seguranca",
-        "text": "Usar o estoque de segurança e repor no fim do mês",
-        "consequence": "A linha segue por alguns dias, mas o estoque de segurança zera e a falta volta antes da reposição. A falha de comunicação entre os setores continua.",
+        "text": "Consumir a reserva e adiar a nova compra",
+        "consequence": "A produção continua por algum tempo, mas a reserva fica perto de zero antes da reposição. A falta de material volta.",
         "pros": [
           "Nenhuma parada imediata",
           "Sem compra cara"
         ],
         "cons": [
-          "O estoque de segurança acaba",
+          "O estoque de segurança fica perto de zero",
           "A falta volta",
           "A causa continua"
         ],
@@ -536,22 +536,22 @@
           "qualidade": 14,
           "seguranca": 10
         },
-        "sevEnd": 0.7,
+        "sevEnd": 1.07,
         "status": {
           "label": "Melhora parcial",
           "tone": "warn",
           "icon": "◆"
         },
-        "fx": "A produção seguiu por alguns dias, mas o estoque zerou e a falta voltou.",
+        "fx": "A produção continuou por um tempo, mas a reserva ficou perto de zero.",
         "why": "Só adia a falta: sem integrar vendas, compras e produção, o estoque volta a acabar.",
         "costK": 15,
-        "downtime": "parada curta no fim do mês",
-        "effAfter": 80
+        "downtime": "parada até a reposição",
+        "effAfter": 73
       },
       {
         "letter": "D",
         "key": "esperar-entrega",
-        "text": "Manter a programação e esperar a entrega chegar",
+        "text": "Manter a sequência e aguardar a entrega",
         "consequence": "As CNCs param por falta de material. Os pedidos atrasam ainda mais e o cliente aplica multa.",
         "pros": [
           "Nenhum esforço imediato"
@@ -582,26 +582,26 @@
       }
     ],
     "recommended": "B",
-    "recJust": "A falta foi causada por falta de informação, não de dinheiro. Integrar os setores resolve agora e evita que o problema se repita.",
+    "recJust": "O estoque cobre parte do pedido e a entrega regular pode chegar no prazo. Reordenar a produção atende o cliente urgente com menor custo e adia pedidos menos urgentes.",
     "script": {
       "questions": [
         "Quem deveria ter sido avisado quando o pedido grande chegou?",
-        "Comprar com urgência resolve o problema ou só o sintoma?",
+        "Se a entrega regular chegar amanhã, o que muda ao comprar hoje?",
         "Que dados ajudariam a prever essa falta?"
       ],
       "answers": [
         "Compras e o planejamento da produção (e o estoque). O pedido grande entrou em vendas, mas a informação não chegou a quem compra e programa a produção — por isso a falta foi de informação, não de dinheiro.",
-        "Só o sintoma. A compra urgente repõe o material, mas sai mais cara, gera excesso e não muda a falta de comunicação entre os setores: o problema volta no próximo pedido grande.",
+        "A compra urgente traz material mais cedo, com acréscimo de 40%. Priorizar o pedido e usar a entrega regular controla esse custo, mas adia os pedidos menos urgentes.",
         "Pedidos em carteira, consumo de material por produto, nível de estoque em tempo real e prazo de entrega dos fornecedores. Com esses dados integrados, o sistema avisa antes de o estoque chegar ao mínimo."
       ],
-      "intro": "“A fábrica não quebrou nenhuma máquina, mas está desacelerando. Vejam a esteira: há espaços vazios. O estoque caiu abaixo do mínimo de segurança e os pedidos estão se acumulando.”",
+      "intro": "“O pedido vence amanhã. Comparem quanto material ainda temos e quando cada fornecedor entrega. O que muda se a gente comprar hoje?”",
       "highlights": [
         "Integração vertical liga as decisões do escritório ao chão de fábrica",
         "Decisão urgente sem dados costuma sair cara",
         "Estoque é indicador antecedente: avisa antes de a produção cair"
       ],
       "techExplain": "Compare com um time que joga sem se comunicar: cada setor faz sua parte, mas ninguém vê o jogo inteiro. A integração é o “rádio” entre eles.",
-      "resultHow": "Compare custo e nível de estoque das três opções. Mostre que B resolve a falta, mas cria excesso e custo.",
+      "resultHow": "Compare A com B. A entrega chega mais cedo com custo e estoque maiores. B reordena o que produzir e prioriza o pedido urgente com a entrega regular. Em C, a reserva fica perto de zero.",
       "summary": "Integrar sistemas e analisar dados transforma a reposição de material em uma decisão planejada, e não em uma emergência."
     },
     "final": "Replanejar com dados integrados manteve o custo baixo e priorizou os clientes certos. A compra urgente resolveu a falta, mas pagou caro por isso.",
@@ -630,8 +630,8 @@
     "critTitle": "Inspeção INS-01 — Taxa de defeitos acima do limite.",
     "screenCritTitle": "Produtos defeituosos: taxa acima do limite",
     "prev": "A inspeção está reprovando mais peças do que o normal. As peças vermelhas são desviadas para o descarte.",
-    "question": "A linha está produzindo peças fora da especificação. O que fazer?",
-    "phoneIntro": "A câmera de inspeção está reprovando cada vez mais peças e a taxa de defeitos passou do limite. O que sua equipe decide?",
+    "question": "Com o lote prestes a sair, por onde começar a investigação?",
+    "phoneIntro": "A câmera aprova as peças da CNC-02. Nas peças da CNC-01, o diâmetro medido vem aumentando a cada lote.",
     "focus": {
       "key": "defPct",
       "label": "Taxa de defeitos (%)",
@@ -760,7 +760,7 @@
       {
         "letter": "A",
         "key": "descartar",
-        "text": "Descartar as peças ruins e manter o processo",
+        "text": "Separar as peças reprovadas e manter a linha",
         "consequence": "Peças ruins não chegam ao cliente, mas continuam sendo produzidas: o desperdício de material continua.",
         "pros": [
           "Cliente não recebe defeito"
@@ -792,7 +792,7 @@
       {
         "letter": "B",
         "key": "inspecao-final",
-        "text": "Reforçar a inspeção final e manter o processo",
+        "text": "Ampliar a inspeção e manter os parâmetros",
         "consequence": "A inspeção final barra a maioria das peças ruins, mas a causa continua e o desperdício cresce. Alguns lotes ainda chegam ao cliente com defeito.",
         "pros": [
           "Menos defeitos chegam ao cliente"
@@ -824,7 +824,7 @@
       {
         "letter": "C",
         "key": "corrigir-processo",
-        "text": "Inspecionar a ferramenta e corrigir o processo",
+        "text": "Reter o lote e checar a ferramenta da CNC-01",
         "consequence": "Ferramenta trocada e parâmetros ajustados. Os defeitos voltam para menos de 1% em cerca de 20 minutos.",
         "pros": [
           "Ataca a causa raiz",
@@ -856,7 +856,7 @@
       {
         "letter": "D",
         "key": "recalibrar-camera",
-        "text": "Recalibrar a câmera de inspeção e seguir produzindo",
+        "text": "Recalibrar a câmera e manter a produção",
         "consequence": "A câmera estava certa: depois da recalibração ela deixa passar parte dos defeitos, que chegam ao cliente, e a ferramenta gasta continua produzindo peças ruins.",
         "pros": [
           "Parece resolver rápido"
@@ -891,22 +891,22 @@
     "script": {
       "questions": [
         "Produzir rápido adianta se as peças saem com defeito?",
-        "Como descobrir de qual máquina vem o defeito?",
+        "Qual pista aponta para a CNC-01, e não para um erro geral da câmera?",
         "Quanto custa um defeito que chega ao cliente?"
       ],
       "answers": [
         "Não. Peça com defeito é retrabalho, desperdício ou devolução: a velocidade só aumenta o prejuízo. Produtividade de verdade é produzir rápido e certo.",
-        "Cruzando os dados: quais peças foram reprovadas, em qual máquina e com qual ferramenta foram feitas. Aqui os dados apontaram a CNC-01 depois de muitos ciclos da mesma ferramenta, e a inspeção confirmou o desgaste.",
+        "A mesma câmera aprova peças da CNC-02, e o desvio vem aumentando nas peças da CNC-01. Isso orienta a verificação da ferramenta. A inspeção confirma a causa.",
         "Muito mais do que dentro da fábrica: além do retrabalho, há devolução, frete, multa e perda de confiança do cliente. Por isso o defeito precisa ser corrigido na origem, no processo."
       ],
-      "intro": "“A fábrica continua no mesmo ritmo, mas reparem nas peças vermelhas na esteira. A câmera de inspeção está reprovando cada vez mais peças.”",
+      "intro": "“O lote está prestes a sair. A câmera aprova as peças da CNC-02, mas o diâmetro das peças da CNC-01 vem aumentando. Onde vocês investigariam primeiro?”",
       "highlights": [
         "Qualidade se controla no processo, não só no fim da linha",
         "Dados apontam onde investigar a causa raiz",
-        "Robôs com visão inspecionam 100% das peças"
+        "A câmera de inspeção mede as peças que passam por ela neste cenário"
       ],
       "techExplain": "Mostre a área de inspeção no gêmeo digital e explique que a câmera mede cada peça e a compara com o modelo digital.",
-      "resultHow": "Compare a taxa de defeitos e o desperdício. Enfatize que descartar, reforçar a inspeção ou recalibrar a câmera parecem resolver, mas a causa e o desperdício continuam.",
+      "resultHow": "Mostre a taxa de defeitos antes e depois. Separar peças protege a entrega de imediato. Checar a ferramenta permite corrigir o processo e reduzir os defeitos na origem.",
       "summary": "Com robótica, manufatura digital e análise de dados, a fábrica encontra a causa dos defeitos e corrige o processo."
     },
     "final": "Corrigir o processo eliminou o defeito na origem. Descartar escondeu o problema e manteve o desperdício.",
@@ -935,8 +935,8 @@
     "critTitle": "Máquina CNC-02 — Parada aguardando peça.",
     "screenCritTitle": "Peça indisponível: CNC-02 parada",
     "prev": "A disponibilidade da CNC-02 está caindo: há ruído e desgaste no trocador de ferramentas.",
-    "question": "A peça de reposição da CNC-02 não está disponível. Como agir?",
-    "phoneIntro": "A CNC-02 parou porque uma engrenagem quebrou e o fornecedor não tem a peça. O que sua equipe decide?",
+    "question": "Como reduzir a parada da CNC-02 e manter a qualidade?",
+    "phoneIntro": "O lote vence amanhã. A original chega em três semanas. Há uma engrenagem compatível em outra CNC que também está produzindo.",
     "focus": {
       "key": "disp",
       "label": "Disponibilidade da CNC-02 (%)",
@@ -1056,8 +1056,8 @@
       {
         "letter": "A",
         "key": "impressao-validada",
-        "text": "Imprimir a peça em 3D e testar antes de instalar",
-        "consequence": "Peça escaneada, impressa em polímero técnico, testada em bancada e instalada. A máquina volta a operar em algumas horas.",
+        "text": "Produzir em 3D e validar a peça para o uso",
+        "consequence": "Neste cenário, a peça impressa atende aos requisitos da aplicação e é liberada após a validação. A CNC-02 volta a operar em algumas horas.",
         "pros": [
           "Rápido e barato",
           "Validado com segurança",
@@ -1081,7 +1081,7 @@
           "icon": "▲"
         },
         "fx": "Peça impressa na IMP-01, testada e instalada: a CNC-02 volta a operar.",
-        "why": "Resolve em horas e com custo baixo, e a validação técnica garante que a peça é segura.",
+        "why": "Reduz a parada. A peça só é liberada se atender aos requisitos da aplicação.",
         "costK": 2,
         "downtime": "6 h",
         "effAfter": 92
@@ -1183,26 +1183,26 @@
       }
     ],
     "recommended": "A",
-    "recJust": "A impressão 3D resolve rápido e com custo baixo, mas só é segura com validação técnica — é isso que diferencia imprimir e testar de imprimir e instalar direto.",
+    "recJust": "Neste cenário, a peça fabricada atende aos requisitos técnicos e reduz a parada sem tirar outra CNC de produção. A peça original é uma opção com maior tempo de espera.",
     "script": {
       "questions": [
-        "É possível fabricar uma peça que ninguém mais vende?",
-        "Por que testar a peça antes de instalar é tão importante?",
-        "Esperar a peça original é sempre a melhor saída?"
+        "O que a equipe ganha e o que perde ao tirar a engrenagem da outra CNC?",
+        "Em que condição a peça impressa pode ser liberada?",
+        "Que vantagem a peça original tem, e qual é o custo de esperar?"
       ],
       "answers": [
-        "Sim. A peça é escaneada, vira um modelo digital (CAD) e pode ser impressa em 3D com um material técnico adequado. O modelo fica guardado para as próximas vezes.",
-        "Porque a peça impressa pode ter resistência diferente da original. Sem teste de bancada ninguém sabe se ela aguenta o esforço; se quebrar, pode danificar a máquina e ferir alguém.",
-        "Nem sempre. A peça original é segura, mas pode levar semanas e deixar a máquina parada esse tempo todo. Uma peça impressa e validada resolve em horas por uma fração do custo."
+        "A CNC-02 volta mais cedo, mas a outra máquina fica parada. Vale comparar o impacto nos dois lotes antes de transferir a peça.",
+        "A equipe técnica verifica se a peça atende aos requisitos da aplicação. O teste faz parte dessa avaliação.",
+        "Ela foi projetada para a máquina. Neste cenário, chega em três semanas, o que aumenta o tempo parado. A peça impressa pode reduzir a espera quando passa pela validação."
       ],
-      "intro": "“A CNC-02 parou. Não por erro de operação, mas porque uma peça pequena quebrou e não existe mais para vender. E agora?”",
+      "intro": "“A CNC-02 parou e o lote vence amanhã. A original leva três semanas. Dá para transferir uma engrenagem de outra CNC, mas ela também está em uso. O que vocês fariam?”",
       "highlights": [
         "Manufatura aditiva reduz o tempo de parada",
         "Validação técnica é obrigatória",
         "Modelos digitais preservam o conhecimento da peça"
       ],
-      "techExplain": "Mostre o caminho: peça quebrada → escaneamento → modelo CAD → simulação → impressão → teste → instalação.",
-      "resultHow": "Compare tempo de parada e custo das três opções. Destaque que imprimir sem testar parece rápido, mas a peça falha, e que tirar a peça de outra máquina só muda o problema de lugar.",
+      "techExplain": "Explique que o modelo CAD descreve a peça. A manufatura aditiva produz a peça a partir desse modelo, e a avaliação técnica define se ela pode entrar em serviço.",
+      "resultHow": "Compare as quatro escolhas pelo tempo de parada e pela qualidade. A peça impressa só entra em uso após ser validada. Explique por que usar a engrenagem de outra CNC transfere o atraso.",
       "summary": "A impressão 3D, com manufatura digital e validação técnica, permite repor peças raras com rapidez e segurança."
     },
     "final": "A peça impressa e validada devolveu a máquina em horas, por uma fração do custo. Sem testes, a peça falhou e o problema cresceu.",
@@ -1230,8 +1230,8 @@
     "critTitle": "Servidor SRV-01 — Serviço comprometido.",
     "screenCritTitle": "Incidente digital: serviço comprometido",
     "prev": "A central SEC-01 registra tentativas de acesso fora do padrão chegando ao servidor da fábrica.",
-    "question": "A rede industrial mostra sinais de ataque. Qual é a resposta correta?",
-    "phoneIntro": "O servidor que controla as ordens de produção recebe muitas tentativas de acesso suspeitas e ficou instável. O que sua equipe decide?",
+    "question": "Qual ação inicial contém o incidente com menor impacto?",
+    "phoneIntro": "O servidor das ordens de produção ficou instável. Os sinais de acesso suspeito se concentram em um segmento da rede.",
     "focus": {
       "key": "acessos",
       "label": "Acessos não autorizados (/min)",
@@ -1342,7 +1342,7 @@
         "what": "Serviços em nuvem oferecem monitoramento de segurança e cópias de segurança (backups).",
         "how": "Backups automáticos e isolados permitem restaurar sistemas sem pagar resgate.",
         "industry": "Recuperação de desastres e centros de operação de segurança.",
-        "relation": "O backup na nuvem permite restaurar o MES sem perda de dados.",
+        "relation": "Um backup verificado ajuda a restaurar o MES. A perda de dados depende do ponto de recuperação.",
         "example": "Empresas restauram sistemas após ataques graças a backups isolados."
       },
       {
@@ -1360,7 +1360,7 @@
       {
         "letter": "A",
         "key": "trocar-senhas",
-        "text": "Trocar as senhas e manter a rede em operação",
+        "text": "Trocar as senhas e manter os serviços ativos",
         "consequence": "As senhas novas ajudam, mas o invasor já está dentro da rede e mantém acesso por outros caminhos. O ataque continua e o MES segue exposto.",
         "pros": [
           "Ação rápida e simples"
@@ -1392,7 +1392,7 @@
       {
         "letter": "B",
         "key": "desligar-rede",
-        "text": "Desligar a rede inteira e parar toda a produção",
+        "text": "Interromper toda a comunicação da fábrica",
         "consequence": "O ataque é contido, mas a fábrica para por vários dias, sem investigação nem restauração organizada. O prejuízo é muito maior que o necessário.",
         "pros": [
           "Interrompe o ataque na hora"
@@ -1424,7 +1424,7 @@
       {
         "letter": "C",
         "key": "restaurar-sem-investigar",
-        "text": "Restaurar o backup do servidor sem investigar",
+        "text": "Restaurar o servidor a partir do backup",
         "consequence": "O MES volta rápido, mas a senha vazada não foi trocada e o invasor entra de novo pelo mesmo caminho algumas horas depois.",
         "pros": [
           "Sistema volta rápido",
@@ -1457,7 +1457,7 @@
       {
         "letter": "D",
         "key": "plano-resposta",
-        "text": "Aplicar o plano de resposta e isolar o segmento",
+        "text": "Isolar o segmento e acionar o plano de resposta",
         "consequence": "Segmento isolado, credenciais trocadas e MES restaurado do backup. Produção normalizada em cerca de 1 hora, sem perda de dados.",
         "pros": [
           "Contém o ataque",
@@ -1488,26 +1488,26 @@
       }
     ],
     "recommended": "D",
-    "recJust": "Em um incidente, rapidez sem método aumenta o dano. O plano define quem faz o quê: isolar, investigar, recuperar e comunicar.",
+    "recJust": "As evidências apontam para um segmento. O plano permite conter o incidente ali e coordenar a investigação e a recuperação dos serviços.",
     "script": {
       "questions": [
         "Como uma senha vazada pode parar uma fábrica?",
         "Por que trocar só as senhas não basta para parar um ataque?",
-        "O que vem primeiro: produzir ou conter o ataque?"
+        "Por que importa saber que os sinais se concentram em um trecho da rede?"
       ],
       "answers": [
         "Com a senha, o invasor entra nos sistemas como se fosse um funcionário: pode alterar ordens de produção, travar o sistema que comanda a fábrica (MES) ou sequestrar dados. Numa fábrica conectada, o ataque digital vira parada física.",
         "Porque o invasor pode já estar dentro da rede e ter criado outros acessos. É preciso isolar o trecho afetado, investigar por onde ele entrou e restaurar com segurança — não só trocar a porta de entrada.",
-        "Conter o ataque. Produzir com a rede comprometida espalha o problema e pode causar uma parada muito maior. O plano de resposta faz uma parada curta e controlada para voltar com segurança."
+        "Neste cenário, localizar o trecho afetado permite limitar a interrupção. O plano orienta a contenção, a investigação e a recuperação segura."
       ],
-      "intro": "“Desta vez nenhuma máquina esquentou. O problema está na rede. Vejam a central de segurança: as tentativas de acesso explodiram nos últimos minutos.”",
+      "intro": "“O servidor das ordens ficou instável. Os sinais de acesso suspeito se concentram num trecho da rede. Qual primeira decisão protege a fábrica e reduz o impacto no restante da operação?”",
       "highlights": [
         "Fábrica conectada exige segurança digital",
         "Plano de resposta reduz pânico e erros",
         "Pessoas são parte da segurança (phishing)"
       ],
       "techExplain": "Compare com a segurança de um prédio: portaria (firewall), crachá (autenticação), câmeras (monitoramento) e plano de evacuação (resposta a incidentes).",
-      "resultHow": "Mostre que trocar senhas, desligar tudo ou restaurar sem investigar só tratam parte do problema: sem plano, o invasor continua ou a fábrica para sem necessidade. Destaque que segurança e produtividade caminham juntas.",
+      "resultHow": "Mostre que o cenário aponta para um segmento afetado. Compare a parada de toda a fábrica com a contenção coordenada desse trecho. Explique que o backup ajuda na recuperação depois da investigação.",
       "summary": "Segurança digital é condição para a Indústria 4.0 funcionar: conectar sem proteger coloca toda a produção em risco."
     },
     "final": "O plano de resposta conteve o ataque com uma parada curta. Trocar só as senhas ou desligar tudo sem método deixaria o incidente maior do que precisava ser.",

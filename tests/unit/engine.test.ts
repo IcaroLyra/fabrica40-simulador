@@ -93,6 +93,14 @@ describe("motor de simulação", () => {
     }
   });
 
+  it("estoque: consumir a reserva sem repor reduz o nível mostrado na consequência", () => {
+    const scenario = 1;
+    const atPause = metricsAtPause(scenario).stock;
+    const after = metricsAfter(scenario, "C").stock;
+    expect(after).toBeLessThan(atPause);
+    expect(after).toBeLessThan(5);
+  });
+
   it("pontuação: cada componente até 25, recomendada é a maior e decisões perigosas zeram segurança", () => {
     SCENARIOS.forEach((sc, scn) => {
       const scores = sc.options.map((o) => optionScore(scn, o.letter));

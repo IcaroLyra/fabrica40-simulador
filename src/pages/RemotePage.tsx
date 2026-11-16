@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { Command } from "../../shared/room";
-import { getScenario, SCENARIOS, type ScenarioDef } from "../../shared/scenarios";
+import { getScenario, optionScore, SCENARIOS, type ScenarioDef } from "../../shared/scenarios";
 import { getSlideMeta, SLIDE_COUNT } from "../../shared/slides";
 import type { Phase } from "../../shared/types";
 import type { PublicView } from "../../shared/views";
@@ -145,8 +145,11 @@ function Remote({ code }: { code: string }) {
               onClick={() => void run({ type: "setSlide", slide: null })}
               className="min-h-[52px] rounded-xl border-none bg-ok px-4 text-base font-bold text-[#052E16]"
             >
-              {ph === "LOBBY" ? "Ir para a parte prática (QR Code) →" : "Voltar telão para o simulador →"}
+              {ph === "LOBBY" ? "Mostrar como jogar →" : "Voltar telão para o simulador →"}
             </button>
+            <Note title="Fala sugerida para este slide">
+              <p className="m-0 text-[15px] leading-snug">{slideMeta.speakerNote}</p>
+            </Note>
           </section>
         )}
 
@@ -155,7 +158,7 @@ function Remote({ code }: { code: string }) {
             ● {stg.label}
           </span>
           <span className="text-[15px] leading-snug text-ink-2" aria-live="polite">
-            {slideMeta ? `Telão no slide ${slideMeta.num}/${SLIDE_COUNT}. Passe os slides acima ou libere a parte prática.` : ph === "LOBBY" ? "Quando as equipes tiverem entrado, inicie a apresentação." : `➜ ${nextHint(ph, v.sim.manualPause, last)}`}
+            {slideMeta ? `Telão no slide ${slideMeta.num}/${SLIDE_COUNT}. Passe os slides acima ou mostre como jogar.` : ph === "LOBBY" ? "Explique o jogo e inicie quando as equipes estiverem prontas." : `➜ ${nextHint(ph, v.sim.manualPause, last)}`}
           </span>
           <span className="text-xs text-muted">Telão: {slideMeta ? `Slide ${slideMeta.num}/${SLIDE_COUNT}` : stg.screenTitle}</span>
         </div>
@@ -176,7 +179,7 @@ function Remote({ code }: { code: string }) {
           </div>
         )}
 
-        {ph === "LOBBY" && (
+        {ph === "LOBBY" && slideIdx == null && (
           <div className="flex flex-col gap-2.5">
             <button
               onClick={() => void run({ type: "startSession" }, "LOBBY")}
@@ -185,14 +188,17 @@ function Remote({ code }: { code: string }) {
             >
               Iniciar apresentação · Simulação 1
             </button>
-            {slideIdx == null && (
-              <button
-                onClick={() => void run({ type: "setSlide", slide: 0 })}
-                className="min-h-[48px] rounded-xl border border-line-4 bg-panel px-4 text-sm font-semibold text-ink"
-              >
-                Exibir slides no telão (1/13)
-              </button>
-            )}
+            <button
+              onClick={() => void run({ type: "setSlide", slide: 0 })}
+              className="min-h-[48px] rounded-xl border border-line-4 bg-panel px-4 text-sm font-semibold text-ink"
+            >
+              Exibir slides no telão (1/13)
+            </button>
+            <section aria-label="Apoio para explicar o jogo" className="rounded-xl border border-line bg-panel px-4 py-3">
+              <Note title="Fala sugerida antes do jogo">
+                <p className="m-0 text-[15px] leading-snug">Cada equipe observa o alerta, discute e confirma um voto por rodada. Use o exemplo do telão para explicar os quatro critérios e diga que vence quem somar mais pontos.</p>
+              </Note>
+            </section>
           </div>
         )}
 
@@ -278,10 +284,10 @@ function QuestionList({ questions, answers }: { questions: string[]; answers: st
  */
 function SpeakerNotes({ v }: { v: PublicView }) {
   const ph = v.phase;
-  if (ph === "LOBBY" || ph === "SESSION_COMPLETED") return null;
+  if (ph === "LOBBY") return null;
   const sc: ScenarioDef = getScenario(v.scenario);
   const rec = sc.options.find((o) => o.letter === sc.recommended)!;
-  let body: ReactNode;
+  let body: ReactNode = null;
   if (ph === "READY" || ph === "RUNNING" || ph === "WARNING") {
     body = (
       <>
@@ -300,13 +306,14 @@ function SpeakerNotes({ v }: { v: PublicView }) {
       <>
         <Note title="Fala sugerida">
           <p className="m-0 text-[15px] italic leading-snug">{sc.script.intro}</p>
+          <p className="m-0 text-[15px] font-semibold leading-snug">{sc.question}</p>
         </Note>
         <Note title="Perguntas para a turma · com resposta esperada" color="#FCD34D">
           <QuestionList questions={sc.script.questions} answers={sc.script.answers} />
         </Note>
         {ph === "VOTING_OPEN" && (
           <Note title="Enquanto votam" color="#C4B5FD">
-            <p className="m-0 text-[15px] leading-snug">Lembre que todas as alternativas parecem razoáveis: peça para cada equipe justificar a escolha com os dados do telão.</p>
+            <p className="m-0 text-[15px] leading-snug">Peça que cada equipe escolha uma pista do telão para justificar o voto. A votação fecha ao último voto. Você pode pedir a justificativa antes de revelar.</p>
           </Note>
         )}
       </>
@@ -323,7 +330,7 @@ function SpeakerNotes({ v }: { v: PublicView }) {
         </Note>
       </>
     );
-  } else {
+  } else if (ph !== "SESSION_COMPLETED") {
     body = (
       <>
         <Note title="Pontos para destacar" color="#4ADE80">
@@ -342,6 +349,16 @@ function SpeakerNotes({ v }: { v: PublicView }) {
     <section aria-label="Frases de apoio" className="flex flex-col gap-3.5 rounded-xl border border-[#1E40AF] bg-[rgba(59,130,246,.08)] px-4 py-3.5">
       <span className="text-xs font-bold tracking-[.08em] text-[#93C5FD]">APOIO PARA APRESENTAR · não aparece no telão</span>
       {body}
+      {(ph === "EXPLANATION" || ph === "SCENARIO_COMPLETED" || ph === "SESSION_COMPLETED") && (
+        <Note title="Como explicar o placar" color="#FCD34D">
+          <p className="m-0 text-[15px] leading-snug">Cada decisão vale até 25 pontos em produtividade, custo, qualidade e segurança. Em custo, mais pontos significam melhor controle dos gastos. A posição vem da soma das rodadas de cada equipe.</p>
+          {ph !== "SESSION_COMPLETED" && (
+            <p className="m-0 text-[15px] leading-snug text-ink-2">
+              Exemplo da rodada: a alternativa {rec.letter} soma {rec.parts.produtividade} em produtividade, {rec.parts.custo} em custo, {rec.parts.qualidade} em qualidade e {rec.parts.seguranca} em segurança. Total: {optionScore(v.scenario, rec.letter)} pontos.
+            </p>
+          )}
+        </Note>
+      )}
     </section>
   );
 }

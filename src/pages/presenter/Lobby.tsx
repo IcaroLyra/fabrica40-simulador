@@ -54,9 +54,9 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "ArrowRight" && slideIdx < SLIDE_COUNT - 1) {
+      if (e.key === "ArrowRight") {
         e.preventDefault();
-        void run({ type: "stepSlide", delta: 1 });
+        void run(slideIdx < SLIDE_COUNT - 1 ? { type: "stepSlide", delta: 1 } : { type: "setSlide", slide: null });
       } else if (e.key === "ArrowLeft" && slideIdx > 0) {
         e.preventDefault();
         void run({ type: "stepSlide", delta: -1 });
@@ -180,7 +180,7 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
                   onClick={() => run({ type: "setSlide", slide: null })}
                   className="min-h-10 rounded-lg border-none bg-ok px-4 text-sm font-bold text-[#052E16] hover:bg-[#16A34A]"
                 >
-                  Ir para a parte prática (QR Code) →
+                  Mostrar como jogar →
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Ir para o slide">
@@ -208,7 +208,7 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-2 bg-panel-2 px-4 py-3">
               <div>
-                <div className="text-sm font-semibold text-ink">Telão exibindo a parte prática (entrada das equipes)</div>
+                <div className="text-sm font-semibold text-ink">Telão exibindo como jogar e entrar na sala</div>
                 <div className="text-xs text-muted">Se quiser mostrar ou revisar os 13 slides teóricos antes de iniciar, abra no telão quando precisar.</div>
               </div>
               <button
@@ -236,13 +236,13 @@ export function Lobby({ ctrl, v, run, links }: { ctrl: PresenterController; v: P
           <div className="mt-auto flex flex-wrap items-center gap-5 border-t border-line pt-[18px]">
             <div className="min-w-[260px] grow">
               <div className="text-base font-semibold">
-                {v.teams.length === 0 ? "Aguardando a primeira equipe entrar." : `${v.teams.length} ${v.teams.length === 1 ? "equipe pronta" : "equipes prontas"}. Você já pode iniciar ou aguardar as demais.`}
+                {slideMeta ? "Mostre como jogar antes da primeira rodada." : v.teams.length === 0 ? "Aguardando a primeira equipe entrar." : `${v.teams.length} ${v.teams.length === 1 ? "equipe pronta" : "equipes prontas"}. Você já pode iniciar ou aguardar as demais.`}
               </div>
-              <div className="mt-1 text-[13px] text-muted">Ao iniciar, o telão troca o QR Code pela fábrica e o painel abre a simulação 1. Equipes ainda podem entrar depois.</div>
+              <div className="mt-1 text-[13px] text-muted">Ao iniciar, o telão muda para a fábrica e o painel abre a simulação 1. Equipes ainda podem entrar depois.</div>
             </div>
             <button
               onClick={() => run({ type: "startSession" }, "LOBBY")}
-              disabled={!ready}
+              disabled={!ready || slideMeta != null}
               className="inline-flex h-[60px] items-center justify-center gap-2.5 rounded-xl border-none bg-ok px-7 text-lg font-bold text-[#052E16] hover:bg-[#16A34A]"
             >
               Iniciar apresentação · Simulação 1 →

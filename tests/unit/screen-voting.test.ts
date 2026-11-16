@@ -83,7 +83,6 @@ describe("rodapé da votação no telão (FINAL-001)", () => {
     r.core.vote(r.a.id, 0, "A");
     r.core.vote(r.b.id, 0, "B");
     r.core.vote(r.c.id, 0, "C");
-    r.core.command({ type: "closeVoting" });
     const v = r.view();
     const html = render(v);
     expect(v.phase).toBe("VOTING_CLOSED");

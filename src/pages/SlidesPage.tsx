@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ArrowLeft, ArrowRight, Grid2x2, Home, Maximize2, Play, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Grid2x2, Home, Maximize2, Play, X } from "lucide-react";
 import { getSlideMeta, SLIDE_COUNT, SLIDES } from "../../shared/slides";
 import { SlideThumbnail, SlideView } from "../components/SlideView";
 import { ScaledStage } from "../components/ui";
@@ -125,8 +125,17 @@ export function SlidesPage() {
 
       <div className="h-5 w-px bg-line-3" aria-hidden="true" />
 
+      <a
+        href="/fabrica40-slides.pdf"
+        download
+        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line-3 bg-panel px-3 text-xs font-semibold !text-ink-2 no-underline hover:border-info hover:!text-white"
+      >
+        <Download size={15} aria-hidden="true" />
+        Baixar slides (PDF)
+      </a>
+
       <Link
-        to="/sala"
+        to={isLast ? "/sala?slides=0" : "/sala"}
         className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ok px-4 text-sm font-bold !text-[#052E16] no-underline hover:bg-[#16A34A]"
       >
         <Play size={15} fill="currentColor" aria-hidden="true" />

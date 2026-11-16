@@ -57,8 +57,10 @@ describe("máquina de estados da sala", () => {
 
     cmd(core, { type: "openVoting" });
     expect(core.vote(a.id, 0, "A")).toBe("accepted");
+    expect(core.state.phase).toBe("VOTING_OPEN");
     expect(core.vote(b.id, 0, "C")).toBe("accepted");
-    cmd(core, { type: "closeVoting" });
+    expect(core.state.phase).toBe("VOTING_CLOSED");
+    expect(core.vote(b.id, 0, "C")).toBe("duplicate");
     cmd(core, { type: "reveal" });
     cmd(core, { type: "showConsequences" });
     expect(core.state.rounds["0"]?.points[a.id]).toBe(optionScore(0, "A"));
@@ -90,6 +92,7 @@ describe("máquina de estados da sala", () => {
   it("aceita um voto por equipe, ignora reenvio idêntico e rejeita alteração, atraso e rodada errada", () => {
     const { core, clock } = setup();
     const a = core.join("Equipe Atlas", "ha");
+    core.join("Equipe Byte", "hb");
     cmd(core, { type: "startSession" });
     expect(() => core.vote(a.id, 0, "A")).toThrow(/não está aberta/);
     runToCritical(core, clock);
@@ -102,6 +105,24 @@ describe("máquina de estados da sala", () => {
     cmd(core, { type: "closeVoting" });
     expect(() => core.vote(a.id, 0, "C")).toThrow(/não está aberta/);
     expect(core.state.votes[a.id]?.letter).toBe("B");
+  });
+
+  it("encerra após remover a última equipe pendente e mantém a votação aberta sem equipes", () => {
+    const { core, clock } = setup();
+    const a = core.join("Equipe Atlas", "ha");
+    const b = core.join("Equipe Byte", "hb");
+    cmd(core, { type: "startSession" });
+    runToCritical(core, clock);
+    cmd(core, { type: "openVoting" });
+    core.vote(a.id, 0, "A");
+    cmd(core, { type: "removeTeam", teamId: b.id });
+    expect(core.state.phase).toBe("VOTING_CLOSED");
+
+    cmd(core, { type: "restartScenario" });
+    runToCritical(core, clock);
+    cmd(core, { type: "openVoting" });
+    cmd(core, { type: "removeTeam", teamId: a.id });
+    expect(core.state.phase).toBe("VOTING_OPEN");
   });
 
   it("não revela escolhas antes da autorização em nenhuma visão pública", () => {
@@ -176,7 +197,6 @@ describe("máquina de estados da sala", () => {
     runToCritical(core, clock);
     cmd(core, { type: "openVoting" });
     core.vote(a.id, 0, "A");
-    cmd(core, { type: "closeVoting" });
     cmd(core, { type: "reveal" });
     cmd(core, { type: "showConsequences" });
     cmd(core, { type: "restartScenario" });
@@ -192,7 +212,6 @@ describe("máquina de estados da sala", () => {
     runToCritical(core, clock);
     cmd(core, { type: "openVoting" });
     core.vote(a.id, 0, "B");
-    cmd(core, { type: "closeVoting" });
     cmd(core, { type: "reveal" });
     cmd(core, { type: "showConsequences" });
     cmd(core, { type: "showExplanation" });
@@ -225,7 +244,6 @@ describe("máquina de estados da sala", () => {
     core.vote(a.id, 0, best);
     core.vote(b.id, 0, worse);
     core.vote(c.id, 0, best);
-    cmd(core, { type: "closeVoting" });
     cmd(core, { type: "reveal" });
     cmd(core, { type: "showConsequences" });
     const teams = publicView(core.state, new Set(), clock.get()).teams;
@@ -270,12 +288,12 @@ describe("máquina de estados da sala", () => {
       runToCritical(core, clock);
       cmd(core, { type: "openVoting" });
       cmd(core, { type: "autoFakeVotes" });
-      cmd(core, { type: "closeVoting" });
+      expect(core.state.phase).toBe("VOTING_CLOSED");
       cmd(core, { type: "reveal" });
       cmd(core, { type: "showConsequences" });
       cmd(core, { type: "showExplanation" });
       cmd(core, { type: "completeScenario" });
-      cmd(core, { type: "next" });
+      if (r < 4) cmd(core, { type: "next" });
     }
     expect(core.state.phase).toBe("SESSION_COMPLETED");
     const v = publicView(core.state, new Set(), clock.get());

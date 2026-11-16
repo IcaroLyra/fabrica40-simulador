@@ -11,6 +11,8 @@ const YELLOW = "#F0BC00";
 const INK_DARK = "#1D2632";
 const INK_LIGHT = "#F1ECE1";
 
+const CNI_SURVEY = "https://www.portaldaindustria.com.br/estatisticas/sondesp-83-industria-40-cinco-anos-depois/";
+
 function delay(ms: number, animated: boolean): CSSProperties | undefined {
   return animated ? { animationDelay: `${ms}ms` } : undefined;
 }
@@ -150,6 +152,14 @@ function SlideBadge({ children, animated = true }: { children: string; animated?
   );
 }
 
+function SlideSource({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="!text-inherit underline">
+      {children}
+    </a>
+  );
+}
+
 function LightFrame({
   badge,
   title,
@@ -162,7 +172,7 @@ function LightFrame({
   badge: string;
   title: ReactNode;
   folha: string;
-  footerLeft?: string;
+  footerLeft?: ReactNode;
   hazardLeft?: boolean;
   animated?: boolean;
   children: ReactNode;
@@ -202,12 +212,14 @@ function DarkFrame({
   badge,
   title,
   folha,
+  footerLeft = "TECNOLOGIAS HABILITADORAS · INDÚSTRIA 4.0",
   animated = true,
   children,
 }: {
   badge: string;
   title: ReactNode;
   folha: string;
+  footerLeft?: ReactNode;
   animated?: boolean;
   children: ReactNode;
 }) {
@@ -230,7 +242,7 @@ function DarkFrame({
             <div className={`h-full bg-[#F0BC00] ${animated ? "slide-bar-grow" : ""}`} style={{ width: `${pct}%`, ...(delay(120, animated) ?? {}) }} />
           </div>
           <div className="flex items-center justify-between">
-            <span>TECNOLOGIAS HABILITADORAS · INDÚSTRIA 4.0</span>
+            <span>{footerLeft}</span>
             <span>FOLHA {folha}</span>
           </div>
         </footer>
@@ -261,7 +273,7 @@ function Slide1Cover({ animated }: { animated: boolean }) {
                 INDÚSTRIA 4.0
               </h1>
               <p className={`m-0 mt-[28px] text-[29px] font-normal text-[#A8B2BE] ${animated ? "slide-stagger" : ""}`} style={delay(160, animated)}>
-                As 8 tecnologias que fazem a fábrica inteligente funcionar.
+                Oito tecnologias para entender como uma fábrica conectada funciona.
               </p>
             </div>
             <GearDiagram animated={animated} />
@@ -305,7 +317,7 @@ function Slide2Intro({ animated }: { animated: boolean }) {
         </>
       }
       folha="02/13"
-      footerLeft="Fonte: CNI, Sondagem Especial Indústria 4.0 (2022)"
+      footerLeft={<SlideSource href={CNI_SURVEY}>CNI · Sondagem Especial 83 (2022)</SlideSource>}
       animated={animated}
     >
       <div className="mt-8 grid grow grid-cols-[1.02fr_1fr] items-center gap-[90px]">
@@ -318,7 +330,7 @@ function Slide2Intro({ animated }: { animated: boolean }) {
 
         <div className="flex flex-col gap-7">
           <div className={`slide-mono text-[22px] leading-[1.45] text-[#4C5662] ${animated ? "slide-stagger" : ""}`} style={delay(160, animated)}>
-            Indústrias brasileiras que usam pelo menos uma tecnologia digital
+            Empresas industriais pesquisadas que usavam pelo menos uma tecnologia digital
           </div>
           <div className="flex flex-col gap-7">
             <div className="flex items-center gap-6">
@@ -348,8 +360,11 @@ function Slide2Intro({ animated }: { animated: boolean }) {
           </div>
           <div className={`slide-mono inline-flex self-start items-center gap-2.5 border border-[#1D2632] bg-[#E3DFD3] px-4 py-2 text-[20px] font-bold text-[#1D2632] ${animated ? "slide-pop-in" : ""}`} style={delay(880, animated)}>
             <span className={animated ? "slide-arrow-pulse" : ""} aria-hidden="true">↑</span>
-            <span>+21 pontos percentuais em 5 anos</span>
+            <span>Diferença de 21 pontos percentuais</span>
           </div>
+          <p className="m-0 text-[22px] leading-[1.4] text-[#5B6470]">
+            A pesquisa avaliou 10 tecnologias em 2016 e 18 em 2021.
+          </p>
         </div>
       </div>
     </LightFrame>
@@ -358,17 +373,17 @@ function Slide2Intro({ animated }: { animated: boolean }) {
 
 function Slide3List({ animated }: { animated: boolean }) {
   const rows = [
-    ["01", "Computação em nuvem", "Guardar e processar dados pela internet"],
+    ["01", "Computação em nuvem", "Armazenar e processar dados sob demanda pela rede"],
     ["02", "Internet das Coisas", "Ligar máquinas e sensores na rede"],
-    ["03", "Big Data", "Analisar muitos dados de uma vez"],
+    ["03", "Big Data", "Encontrar padrões em grandes conjuntos de dados"],
     ["04", "Segurança digital", "Proteger sistemas e informações"],
     ["05", "Manufatura digital", "Usar software e simulação na produção"],
     ["06", "Manufatura aditiva", "Fazer peças com impressão 3D"],
-    ["07", "Verticalização integrada", "Integrar os sistemas e setores da fábrica"],
-    ["08", "Robótica avançada", "Robôs que percebem o ambiente"],
+    ["07", "Integração vertical", "Ligar o chão de fábrica aos sistemas de gestão"],
+    ["08", "Robótica avançada", "Automatizar tarefas com robôs e sensores"],
   ];
   return (
-    <LightFrame badge="LISTA DE TECNOLOGIAS" title="AS 8 HABILITADORAS" folha="03/13" footerLeft="" animated={animated}>
+    <LightFrame badge="VISÃO GERAL" title="OITO TECNOLOGIAS DA APRESENTAÇÃO" folha="03/13" footerLeft="" animated={animated}>
       <div className="mt-8 overflow-hidden border border-[#A8A397]">
         <table className="w-full border-collapse text-left">
           <thead>
@@ -402,17 +417,19 @@ function Slide3List({ animated }: { animated: boolean }) {
 function Slide4Cloud({ animated }: { animated: boolean }) {
   const items = [
     ["01", "Relatórios de produção abertos no celular ou no escritório, longe da linha."],
-    ["02", "Menos gasto com compra e manutenção de servidores próprios."],
-    ["03", "É para onde vão os dados dos sensores antes de serem analisados."],
+    ["02", "Capacidade de processamento que pode crescer quando a produção precisa."],
+    ["03", "Histórico de produção disponível para comparar turnos e máquinas."],
   ];
   return (
-    <LightFrame badge="ITEM 01/08" title="COMPUTAÇÃO EM NUVEM" folha="04/13" animated={animated}>
+    <LightFrame badge="ITEM 01/08" title="COMPUTAÇÃO EM NUVEM" folha="04/13" footerLeft={<SlideSource href="https://csrc.nist.gov/pubs/sp/800/145/final">NIST · Definição de computação em nuvem</SlideSource>} animated={animated}>
       <div className="mt-10 grid grow grid-cols-[0.95fr_1.05fr] items-start gap-[90px]">
         <div className={`flex flex-col gap-7 ${animated ? "slide-stagger" : ""}`} style={delay(120, animated)}>
           <p className="m-0 text-[34px] leading-[1.38] text-[#1D2632]">
-            Em vez de guardar tudo em servidores dentro da fábrica, os dados ficam em servidores de outra empresa e são acessados pela internet.
+            A nuvem oferece armazenamento e processamento sob demanda pela rede.
           </p>
-          <p className="m-0 text-[26px] leading-[1.45] text-[#5B6470]">A empresa paga pelo que usa e aumenta a capacidade quando precisa.</p>
+          <p className="m-0 text-[26px] leading-[1.45] text-[#5B6470]">
+            Por exemplo, uma fábrica pode enviar dados de produção para consultar relatórios de outro local.
+          </p>
 
           {/* Diagrama animado Fábrica -> Nuvem -> Dispositivos */}
           <div className="mt-2 border border-[#1D2632] bg-[#E4DFD3] px-6 py-4">
@@ -472,10 +489,10 @@ function Slide5Iot({ animated }: { animated: boolean }) {
     { label: "ALERTA", kind: "alert" as const },
   ];
   return (
-    <LightFrame badge="ITEM 02/08" title="INTERNET DAS COISAS (IOT)" folha="05/13" animated={animated}>
+    <LightFrame badge="ITEM 02/08" title="INTERNET DAS COISAS (IOT)" folha="05/13" footerLeft={<SlideSource href="https://www.energy.gov/sites/default/files/2020/04/f74/omguide_complete_w-eo-disclaimer.pdf">Departamento de Energia dos EUA · Análise de vibração</SlideSource>} animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
         <p className={`m-0 max-w-[1220px] text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-          Máquinas e sensores ligados à rede, mandando informação para os sistemas em tempo real.
+          Máquinas e sensores ligados à rede enviam dados para que os sistemas acompanhem a operação.
         </p>
 
         <div className="flex items-center gap-3">
@@ -517,7 +534,7 @@ function Slide5Iot({ animated }: { animated: boolean }) {
         </div>
 
         <p className={`m-0 max-w-[1440px] text-[26px] leading-[1.5] text-[#5B6470] ${animated ? "slide-stagger" : ""}`} style={delay(680, animated)}>
-          Exemplo: o sensor percebe vibração acima do normal e o técnico é avisado antes de o rolamento quebrar. Isso se chama manutenção preditiva.
+          Se a vibração do motor subir ao longo do tempo, a equipe pode investigar o rolamento e planejar a manutenção antes de uma falha. Esse é um exemplo de manutenção preditiva.
         </p>
       </div>
     </LightFrame>
@@ -578,15 +595,15 @@ function BigDataViz({ kind, animated }: { kind: "volume" | "speed" | "variety"; 
 
 function Slide6BigData({ animated }: { animated: boolean }) {
   const cols = [
-    { h: "VOLUME", body: "Muita informação, de todas as máquinas", kind: "volume" as const },
-    { h: "VELOCIDADE", body: "Dados chegando a cada segundo", kind: "speed" as const },
-    { h: "VARIEDADE", body: "Números, imagens, registros, textos", kind: "variety" as const },
+    { h: "VOLUME", body: "Milhares de medições do motor ao longo de um turno", kind: "volume" as const },
+    { h: "VELOCIDADE", body: "Leituras de vibração chegando várias vezes por segundo", kind: "speed" as const },
+    { h: "VARIEDADE", body: "Leituras, fotos e registros de manutenção do mesmo motor", kind: "variety" as const },
   ];
   return (
-    <DarkFrame badge="ITEM 03/08" title="BIG DATA" folha="06/13" animated={animated}>
+    <DarkFrame badge="ITEM 03/08" title="BIG DATA" folha="06/13" footerLeft={<SlideSource href="https://www.nist.gov/publications/nist-big-data-interoperability-framework-volume-1-big-data-definitions-version-2">NIST · Definições de Big Data</SlideSource>} animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
         <p className={`m-0 max-w-[1340px] text-[34px] leading-[1.38] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-          Uma fábrica conectada gera dados demais para alguém olhar um por um. Big Data é analisar esse volume todo para achar padrões e tomar decisões.
+          A fábrica gera muitos dados, de vários tipos e em ritmos diferentes. Big Data envolve tratar e analisar esses dados em escala para encontrar padrões.
         </p>
         <div className="grid grid-cols-3 gap-9">
           {cols.map((col, idx) => (
@@ -607,11 +624,12 @@ function Slide7Security({ animated }: { animated: boolean }) {
   const checks = [
     "Rede da fábrica separada da rede do escritório",
     "Cada um acessa só o que precisa, com senha forte",
-    "Backup e sistemas sempre atualizados",
+    "Fazer backups e testar a restauração",
+    "Manter os sistemas atualizados",
     "Treinar as pessoas contra golpes e e-mails falsos",
   ];
   return (
-    <LightFrame badge="ITEM 04/08" title="SEGURANÇA DIGITAL" folha="07/13" hazardLeft animated={animated}>
+    <LightFrame badge="ITEM 04/08" title="SEGURANÇA DIGITAL" folha="07/13" footerLeft={<SlideSource href="https://www.cisa.gov/sites/default/files/publications/Cybersecurity_Best_Practices_for_Industrial_Control_Systems.pdf">CISA · Boas práticas de segurança industrial</SlideSource>} hazardLeft animated={animated}>
       <div className="mt-10 grid grow grid-cols-[0.88fr_1.12fr] items-start gap-[84px]">
         <div className="flex flex-col gap-7">
           <p className={`m-0 text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
@@ -687,16 +705,16 @@ function Slide7Security({ animated }: { animated: boolean }) {
 
 function Slide8DigitalMfg({ animated }: { animated: boolean }) {
   const rows = [
-    ["Mudar a linha", "Para a produção e testa na prática", "Testa antes numa cópia virtual (gêmeo digital)"],
-    ["Programar máquina", "Ajusta direto no equipamento", "Simula no computador (comissionamento virtual)"],
+    ["Mudar a linha", "Testa a mudança na linha física", "Testa antes em um modelo da linha"],
+    ["Preparar uma máquina", "Testa direto no equipamento", "Valida o funcionamento em simulação (comissionamento virtual)"],
     ["Manutenção", "Consulta o manual em papel", "Realidade aumentada mostra o passo a passo"],
   ];
   return (
-    <LightFrame badge="ITEM 05/08" title="MANUFATURA DIGITAL" folha="08/13" animated={animated}>
+    <LightFrame badge="ITEM 05/08" title="MANUFATURA DIGITAL" folha="08/13" footerLeft={<SlideSource href="https://www.nist.gov/digital-twins">NIST · Gêmeos digitais na manufatura</SlideSource>} animated={animated}>
       <div className="mt-8 flex flex-col gap-10">
         <div className={`flex items-center justify-between gap-8 ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           <p className="m-0 max-w-[1280px] text-[32px] leading-[1.38] text-[#39424E]">
-            Usar software e simulação para testar e acompanhar a produção no computador antes de mexer na fábrica de verdade.
+            A manufatura digital usa software para planejar, simular e acompanhar a produção. Um gêmeo digital acompanha o equipamento real por meio de dados.
           </p>
           {/* Mini indicador animado de Gêmeo Digital sincronizado */}
           <div className="flex shrink-0 items-center gap-3 border border-[#1D2632] bg-[#E4DFD3] px-5 py-3">
@@ -746,7 +764,7 @@ function Slide9Additive({ animated }: { animated: boolean }) {
     { x: 6, y: 151, w: 168, cls: "slide-add-l5" },
   ] as const;
   return (
-    <LightFrame badge="ITEM 06/08" title="MANUFATURA ADITIVA" folha="09/13" animated={animated}>
+    <LightFrame badge="ITEM 06/08" title="MANUFATURA ADITIVA" folha="09/13" footerLeft={<SlideSource href="https://www.nist.gov/programs-projects/measurement-science-additive-manufacturing-program">NIST · Manufatura aditiva</SlideSource>} animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
         <div className="grid grid-cols-2 gap-12">
           {/* Subtrativa — fresa usinando o bloco de forma contínua e limpa */}
@@ -809,7 +827,7 @@ function Slide9Additive({ animated }: { animated: boolean }) {
         </div>
 
         <div className={`flex flex-col gap-1.5 text-[26px] leading-[1.48] text-[#5B6470] ${animated ? "slide-stagger" : ""}`} style={delay(380, animated)}>
-          <p className="m-0">Usos na indústria: protótipos rápidos, peças de reposição feitas na hora, gabaritos e formas que seriam difíceis de usinar.</p>
+          <p className="m-0">Usos na indústria: protótipos, gabaritos e peças de reposição produzidas sob demanda, com validação para o uso.</p>
           <p className="m-0">Materiais: plásticos, resinas e até metais.</p>
         </div>
       </div>
@@ -819,30 +837,25 @@ function Slide9Additive({ animated }: { animated: boolean }) {
 
 function Slide10Vertical({ animated }: { animated: boolean }) {
   const levels = [
-    { name: "ERP", desc: "Gestão da empresa", w: "58%", dark: true },
-    { name: "MES", desc: "Controle da produção", w: "72%", dark: true },
-    { name: "SCADA", desc: "Supervisão das máquinas", w: "86%", dark: true },
-    { name: "CLP E SENSORES", desc: "Chão de fábrica", w: "100%", dark: false },
+    { name: "ERP", desc: "Gerencia pedidos e materiais", w: "66%", dark: true },
+    { name: "MES", desc: "Acompanha as ordens na linha", w: "77%", dark: true },
+    { name: "SCADA", desc: "Exibe leituras e alarmes", w: "88%", dark: true },
+    { name: "CLP E SENSORES", desc: "Medem e controlam o processo", w: "100%", dark: false },
   ];
   return (
     <LightFrame
       badge="ITEM 07/08"
-      title={
-        <>
-          VERTICALIZAÇÃO
-          <br />
-          INTEGRADA
-        </>
-      }
+      title="INTEGRAÇÃO VERTICAL"
       folha="10/13"
+      footerLeft={<SlideSource href="https://www.isa.org/standards-and-publications/isa-standards/isa-95-standard">ISA-95 · Integração entre fábrica e gestão</SlideSource>}
       animated={animated}
     >
       <div className="mt-6 grid grow grid-cols-[0.8fr_1.2fr] items-center gap-[84px]">
         <div className={`flex flex-col gap-8 ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           <p className="m-0 text-[34px] leading-[1.38] text-[#1D2632]">
-            Ligar todos os níveis da fábrica, do sensor até a gestão, para a informação subir e descer sem ninguém precisar redigitar.
+            Os sistemas da fábrica trocam dados, do sensor até a gestão. O sensor mede, o controlador lógico programável (CLP) comanda a máquina e os sistemas registram o que acontece.
           </p>
-          <p className="m-0 text-[26px] leading-[1.45] text-[#5B6470]">Ex.: um pedido de venda vira ordem de produção automaticamente.</p>
+          <p className="m-0 text-[26px] leading-[1.45] text-[#5B6470]">Neste exemplo, um pedido recebido no ERP vira uma ordem acompanhada pelo MES.</p>
         </div>
 
         <div className="flex items-center gap-6">
@@ -881,38 +894,42 @@ function Slide10Vertical({ animated }: { animated: boolean }) {
 
 function Slide11Robotics({ animated }: { animated: boolean }) {
   const rows = [
-    ["01", "Cobot", "Trabalha do lado do operador e para se encostar em alguém"],
-    ["02", "AGV", "Leva material entre setores sem motorista"],
+    ["01", "Cobot", "Pode trabalhar perto do operador quando a tarefa e as proteções são definidas por uma avaliação de riscos"],
+    ["02", "AGV", "Transporta materiais sem motorista por uma rota guiada"],
     ["03", "Manipulador", "Solda, pinta e monta com precisão"],
     ["04", "Drone", "Inspeciona estruturas e estoques do alto"],
   ];
   return (
-    <LightFrame badge="ITEM 08/08" title="ROBÓTICA AVANÇADA" folha="11/13" animated={animated}>
+    <LightFrame badge="ITEM 08/08" title="ROBÓTICA AVANÇADA" folha="11/13" footerLeft={<>
+      <SlideSource href="https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-notas-tecnicas/nt_31_2018_cgnor_dsst_sit.pdf">Ministério do Trabalho · Robôs colaborativos</SlideSource>
+      {" · "}
+      <SlideSource href="https://ifr.org/img/worldrobotics/Sources___Methods_WR_2025_Service_Robots.pdf">IFR · Veículos guiados (AGV)</SlideSource>
+    </>} animated={animated}>
       <div className="mt-10 grid grow grid-cols-[0.82fr_1.18fr] items-start gap-[76px]">
         <div className="flex flex-col gap-8">
           <p className={`m-0 text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-            O robô antigo repete o mesmo movimento, preso numa grade. O avançado usa sensores para perceber o ambiente e se adaptar.
+            Robôs industriais podem operar em células isoladas ou em aplicações colaborativas. Sensores ajudam a detectar peças e acompanhar o ambiente.
           </p>
 
-          {/* Comparação visual limpa: Grade fixa vs. Sensores adaptativos */}
+          {/* Dois exemplos de aplicação industrial */}
           <div className={`border border-[#1D2632] bg-[#E4DFD3] px-6 py-5 ${animated ? "slide-stagger" : ""}`} style={delay(240, animated)}>
             <svg viewBox="0 0 540 164" className="h-auto w-full" aria-hidden="true">
-              {/* Lado esquerdo: Robô tradicional em grade */}
+              {/* Lado esquerdo: célula isolada */}
               <rect x="14" y="14" width="230" height="136" fill="none" stroke="#5B6470" strokeWidth="2.5" strokeDasharray="7 6" />
               <text x="129" y="38" textAnchor="middle" fill="#5B6470" fontSize="14" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
-                ANTIGO · EM GRADE
+                CÉLULA ISOLADA
               </text>
               <rect x="92" y="114" width="74" height="14" fill="#2E363E" />
               <path d="M129 114 L106 82 L148 64" fill="none" stroke="#2E363E" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
               <circle cx="148" cy="64" r="6" fill="#5B6470" />
               <text x="129" y="142" textAnchor="middle" fill="#5B6470" fontSize="12" fontFamily="IBM Plex Mono, monospace">
-                Movimento fixo e isolado
+                Área protegida por grade
               </text>
 
               {/* Lado direito: Robô avançado com sensores */}
               <rect x="284" y="14" width="242" height="136" fill="#1D2632" />
               <text x="405" y="38" textAnchor="middle" fill={YELLOW} fontSize="14" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
-                AVANÇADO · SENSORES
+                ROBÔ COM SENSORES
               </text>
               <circle cx="405" cy="84" r="32" fill="none" stroke={YELLOW} strokeWidth="2" className={animated ? "slide-radar-ping" : ""} />
               <circle cx="405" cy="84" r="32" fill="none" stroke={YELLOW} strokeWidth="2" className={animated ? "slide-radar-ping" : ""} style={delay(950, animated)} />
@@ -920,7 +937,7 @@ function Slide11Robotics({ animated }: { animated: boolean }) {
               <path d="M405 114 L386 86 L422 68" fill="none" stroke="#F1ECE1" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
               <circle cx="422" cy="68" r="6" fill={YELLOW} />
               <text x="405" y="142" textAnchor="middle" fill="#D7DDE5" fontSize="12" fontFamily="IBM Plex Mono, monospace">
-                Percebe o ambiente
+                Detecta peças e obstáculos
               </text>
             </svg>
           </div>
@@ -960,17 +977,17 @@ function Slide11Robotics({ animated }: { animated: boolean }) {
 
 function Slide12Conclusion({ animated }: { animated: boolean }) {
   const steps = [
-    ["01", "SENSOR MEDE", "IoT"],
-    ["02", "REDE LEVA", "Integração e segurança"],
-    ["03", "NUVEM GUARDA", "Computação em nuvem"],
-    ["04", "ANÁLISE DECIDE", "Big Data"],
-    ["05", "FÁBRICA EXECUTA", "Robôs, simulação e impressão 3D"],
+    ["01", "SENSOR MEDE", "O sensor conectado mede a vibração do motor"],
+    ["02", "REDE ENVIA", "A rede da fábrica transmite as leituras"],
+    ["03", "NUVEM GUARDA", "O histórico fica disponível para consulta"],
+    ["04", "ANÁLISE ORIENTA", "O sistema identifica uma tendência de alta"],
+    ["05", "EQUIPE AGE", "A manutenção inspeciona o motor e planeja a intervenção"],
   ];
   return (
-    <DarkFrame badge="CONCLUSÃO" title="UMA DEPENDE DA OUTRA" folha="12/13" animated={animated}>
+    <DarkFrame badge="CONCLUSÃO" title="TECNOLOGIAS TRABALHANDO JUNTAS" folha="12/13" animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
         <p className={`m-0 max-w-[1380px] text-[34px] leading-[1.38] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-          Nenhuma delas funciona bem sozinha. O caminho de um dado dentro da fábrica passa por quase todas:
+          Neste exemplo, a fábrica usa os dados de vibração do motor para decidir quando fazer a manutenção.
         </p>
         <div className="flex flex-col">
           <div className={`mb-8 h-[4px] w-full bg-[#F0BC00] ${animated ? "slide-bar-grow slide-bar-shimmer" : ""}`} style={delay(180, animated)} />
@@ -996,20 +1013,28 @@ function Slide12Conclusion({ animated }: { animated: boolean }) {
 function Slide13Sources({ animated }: { animated: boolean }) {
   const refs = [
     {
-      main: "SENAI. Apresentação de Rafael Lucchesi Ramacciotti sobre Indústria 4.0. Câmara dos Deputados, Centro de Estudos e Debates Estratégicos.",
-      url: "www2.camara.leg.br/a-camara/estruturaadm/altosestudos/arquivos/apresentacao-de-rafael-lucchesi-ramacciotti-senai",
+      main: "CNI. Indústria 4.0: cinco anos depois. Sondagem Especial 83, abr. 2022.",
+      label: "Consultar a pesquisa original",
+      url: CNI_SURVEY,
+    },
+    {
+      main: "LUCCHESI, Rafael (SENAI). Profissionais que dominarem competências da Indústria 4.0 vão ter mais chances no mercado. Agência de Notícias da Indústria, 2018.",
+      label: "Ler entrevista com Rafael Lucchesi",
+      url: "https://noticias.portaldaindustria.com.br/entrevistas/rafael-lucchesi/profissionais-que-dominarem-competencias-da-industria-40-vao-ter-mais-chances-no-mercado/",
     },
     {
       main: "CNI. Indústria 4.0: 69% das indústrias brasileiras fazem uso de tecnologia digital. Agência de Notícias da Indústria, 2022.",
-      url: "noticias.portaldaindustria.com.br",
+      label: "Ler matéria da Agência de Notícias da Indústria",
+      url: "https://noticias.portaldaindustria.com.br/noticias/inovacao-e-tecnologia/industria-40-69-das-industrias-brasileiras-fazem-uso-de-tecnologia-digital-no-brasil/",
     },
     {
       main: "CORREIO BRAZILIENSE. CNI: 69% das indústrias brasileiras utilizam tecnologia digital no Brasil. Abr. 2022.",
-      url: "correiobraziliense.com.br/economia/2022/04/5003298",
+      label: "Ler reportagem do Correio Braziliense",
+      url: "https://www.correiobraziliense.com.br/economia/2022/04/5003298-cni-69-das-industrias-brasileiras-utilizam-tecnologia-digital-no-brasil.html",
     },
   ];
   return (
-    <LightFrame badge="REFERÊNCIAS" title="FONTES" folha="13/13" footerLeft="Acesso em 13 nov. 2026" animated={animated}>
+    <LightFrame badge="REFERÊNCIAS" title="FONTES" folha="13/13" footerLeft="Acesso em 15 nov. 2026" animated={animated}>
       <div className="mt-8 flex flex-col">
         {refs.map((r, idx) => (
           <div
@@ -1020,7 +1045,9 @@ function Slide13Sources({ animated }: { animated: boolean }) {
             <span className="slide-mono shrink-0 bg-[#F0BC00] px-2.5 py-0.5 text-[19px] font-bold text-[#1D2632]">0{idx + 1}</span>
             <div className="flex flex-col gap-1.5">
               <div className="text-[25px] leading-[1.35] text-[#1D2632]">{r.main}</div>
-              {r.url && <div className="slide-mono break-all text-[20px] text-[#5B6470]">{r.url}</div>}
+              <a href={r.url} target="_blank" rel="noopener noreferrer" className="slide-mono self-start text-[20px] !text-[#364658] underline">
+                {r.label}
+              </a>
             </div>
           </div>
         ))}

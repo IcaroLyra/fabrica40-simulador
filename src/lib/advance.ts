@@ -12,25 +12,37 @@ import { snapshot } from "./sim";
 
 export type StepDir = 1 | -1;
 
-export function stepPresenter(dir: StepDir, v: PresenterView, run: Run, offset: number): void {
-  if (document.querySelector('[aria-modal="true"]')) return;
+/** Devolve true quando o passo fez (ou tentou fazer) algo; false quando foi ignorado (ex.: voltar sem ter para onde). */
+export function stepPresenter(dir: StepDir, v: PresenterView, run: Run, offset: number): boolean {
+  if (document.querySelector('[aria-modal="true"]')) return false;
   if (v.slide != null) {
-    if (dir === 1) void run(v.slide < SLIDE_COUNT - 1 ? { type: "stepSlide", delta: 1 } : { type: "setSlide", slide: null });
-    else if (v.slide > 0) void run({ type: "stepSlide", delta: -1 });
-    return;
+    if (dir === 1) {
+      void run(v.slide < SLIDE_COUNT - 1 ? { type: "stepSlide", delta: 1 } : { type: "setSlide", slide: null });
+      return true;
+    }
+    if (v.slide > 0) {
+      void run({ type: "stepSlide", delta: -1 });
+      return true;
+    }
+    return false;
   }
-  if (dir === -1) return;
+  if (dir === -1) return false;
   const remaining = SCENARIOS.map((_, i) => i).filter((i) => !v.completed.includes(i) && i !== v.scenario);
   const { controls, recKey } = presenterControls(v, snapshot(v, Date.now() + offset), remaining.length === 0, remaining);
   const c = controls.find((x) => x.key === recKey);
-  if (c) void execControl(c, run);
+  if (!c) return false;
+  void execControl(c, run);
+  return true;
 }
 
 /** Setas ← → e botões laterais do mouse (voltar/avançar). Ignora tecla repetida e foco em campos/botões. */
 const INTERACTIVE = "a,button,input,select,textarea,label,summary,[role=button],[role=dialog],[contenteditable=true]";
 
-/** `clicks`: botão esquerdo avança e o direito volta, fora de elementos interativos. */
-export function useStepInput(onStep: (dir: StepDir) => void, enabled = true, clicks = true): void {
+/**
+ * `clicks`: botão esquerdo avança e o direito volta, fora de elementos interativos.
+ * `onStep` devolve false quando ignorou o passo: nesse caso o menu do botão direito do navegador continua funcionando.
+ */
+export function useStepInput(onStep: (dir: StepDir) => boolean | void, enabled = true, clicks = true): void {
   const ref = useRef(onStep);
   ref.current = onStep;
   useEffect(() => {
@@ -43,13 +55,15 @@ export function useStepInput(onStep: (dir: StepDir) => void, enabled = true, cli
         ref.current(e.key === "ArrowRight" ? 1 : -1);
       }
     };
+    const interactive = (e: MouseEvent) => !!(e.target as HTMLElement | null)?.closest?.(INTERACTIVE);
     const onMouse = (e: MouseEvent) => {
-      if (e.button === 3 || e.button === 4) {
-        e.preventDefault();
-        ref.current(e.button === 4 ? 1 : -1);
-      }
+      // Botões laterais seguem a mesma regra do clique: não agem sobre campos, botões, links ou diálogos.
+      if (e.button !== 3 && e.button !== 4) return;
+      if (e.defaultPrevented || interactive(e) || document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      ref.current(e.button === 4 ? 1 : -1);
     };
-    const free = (e: MouseEvent) => !(e.target as HTMLElement | null)?.closest?.(INTERACTIVE) && !window.getSelection()?.toString();
+    const free = (e: MouseEvent) => !interactive(e) && !window.getSelection()?.toString();
     const onClick = (e: MouseEvent) => {
       // detail > 1: duplo clique não pode pular duas etapas
       if (e.button !== 0 || e.detail > 1 || !free(e) || document.querySelector('[aria-modal="true"]')) return;
@@ -57,8 +71,8 @@ export function useStepInput(onStep: (dir: StepDir) => void, enabled = true, cli
     };
     const onContext = (e: MouseEvent) => {
       if (!free(e) || document.querySelector('[aria-modal="true"]')) return;
-      e.preventDefault();
-      ref.current(-1);
+      // Só consome o clique direito se ele realmente voltou algo; senão o menu do navegador abre normalmente.
+      if (ref.current(-1) !== false) e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("mouseup", onMouse);

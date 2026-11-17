@@ -61,7 +61,8 @@ export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v:
   const ph = v.phase;
 
   // Seta / botao lateral do mouse: proxima acao recomendada (ou passa o slide, se ha slide no telao).
-  useStepInput((dir) => stepPresenter(dir, v, run, ctrl.offset), !slidesOpen);
+  // Sem clique em qualquer lugar: na Central um clique solto poderia revelar votos ou fechar a rodada.
+  useStepInput((dir) => stepPresenter(dir, v, run, ctrl.offset), !slidesOpen, false);
   const activeSlide = v.slide;
   const activeSlideMeta = activeSlide != null ? getSlideMeta(activeSlide) : null;
 

@@ -48,7 +48,7 @@ function ScreenStepControl({ code }: { code: string }) {
     async (cmd: Command, expect?: Phase) => (await command(cmd, expect)).ok,
     [command],
   );
-  useStepInput((dir) => view && stepPresenter(dir, view, run, offset));
+  useStepInput((dir) => (view ? stepPresenter(dir, view, run, offset) : false));
   return null;
 }
 

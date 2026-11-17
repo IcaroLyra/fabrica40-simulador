@@ -150,6 +150,8 @@ export function SlidesPage() {
         <div
           className="relative h-[1080px] w-[1920px] cursor-pointer overflow-hidden"
           onClick={(e) => {
+            // detail > 1: o segundo clique de um duplo clique não pode pular outro slide
+            if (e.detail > 1) return;
             if (!(e.target as HTMLElement).closest("a,button,input,select,textarea")) next();
           }}
           onContextMenu={(e) => {

@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { championText } from "../../src/lib/champion-text";
 
 describe("texto do banner de campeãs", () => {
+  it("devolve texto vazio quando não há campeãs", () => {
+    expect(championText([])).toBe("");
+  });
+
   it("mantém o nome de uma única campeã", () => {
     expect(championText([{ name: "Equipe Atlas" }])).toBe("Equipe Atlas!");
   });

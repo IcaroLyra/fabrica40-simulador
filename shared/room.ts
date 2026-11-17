@@ -11,7 +11,7 @@ import { SLIDE_COUNT } from "./slides";
 import type { Letter, Phase, RoomMode, Speed } from "./types";
 import { LETTERS, phaseIndex, SPEED_TICK_MS } from "./types";
 
-export const MAX_TEAMS = 12;
+export const MAX_TEAMS = 15;
 export const RECONNECT_CODE_TTL_MS = 10 * 60 * 1000;
 /** Tentativas erradas toleradas por código de reconexão antes de invalidá-lo. */
 export const RECONNECT_MAX_FAILS = 5;

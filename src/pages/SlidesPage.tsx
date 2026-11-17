@@ -156,6 +156,8 @@ export function SlidesPage() {
           }}
           onContextMenu={(e) => {
             if ((e.target as HTMLElement).closest("a,button,input,select,textarea")) return;
+            // no primeiro slide não há para onde voltar: deixa o menu do navegador abrir
+            if (idx <= 0) return;
             e.preventDefault();
             prev();
           }}

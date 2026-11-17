@@ -54,7 +54,11 @@ function ScreenStepControl({ code }: { code: string }) {
 
 export function RehearsalScreenPage() {
   const { view, step } = useMirrorRoom();
-  useStepInput(step);
+  // Voltar sem slide no telão (ou no primeiro) não faz nada: devolve false para o menu do botão direito abrir.
+  useStepInput((dir) => {
+    if (!view || (dir === -1 && (view.slide == null || view.slide <= 0))) return false;
+    step(dir);
+  });
   if (!view)
     return (
       <CenterMessage title="Telão do ensaio">

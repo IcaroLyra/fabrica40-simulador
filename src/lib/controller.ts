@@ -25,6 +25,8 @@ export interface PresenterController {
   offset: number;
   error: string | null;
   command(cmd: Command, expectPhase?: Phase): Promise<CommandResult>;
+  /** Ensaio: o telao (outra janela) pede avanco por seta/mouse; a Central registra o tratador aqui. */
+  onStepRef?: { current: ((dir: 1 | -1) => void) | null };
 }
 
 function ackResult(a: Ack): CommandResult {
@@ -216,6 +218,7 @@ export function useRehearsalRoom(startWithSlides = true): PresenterController {
   }
   const [view, setView] = useState<PresenterView | null>(null);
   const channelRef = useRef<BroadcastChannel | null>(null);
+  const onStepRef = useRef<((dir: 1 | -1) => void) | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const publish = useCallback(() => {
@@ -244,7 +247,9 @@ export function useRehearsalRoom(startWithSlides = true): PresenterController {
     publish();
     if (channel) {
       channel.onmessage = (ev: MessageEvent) => {
-        if ((ev.data as { type?: string })?.type === "hello") publish();
+        const t = (ev.data as { type?: string })?.type;
+        if (t === "hello") publish();
+        else if (t === "step") onStepRef.current?.((ev.data as { dir: 1 | -1 }).dir);
       };
     }
     return () => {
@@ -271,21 +276,27 @@ export function useRehearsalRoom(startWithSlides = true): PresenterController {
     [publish],
   );
 
-  return { kind: "rehearsal", view, status: "open", latency: 0, offset: 0, error: null, command };
+  return { kind: "rehearsal", view, status: "open", latency: 0, offset: 0, error: null, command, onStepRef };
 }
 
 /** Telão/monitor do ensaio em outra janela do mesmo navegador. */
-export function useMirrorRoom(): { view: PublicView | null } {
+export function useMirrorRoom(): { view: PublicView | null; step(dir: 1 | -1): void } {
   const [view, setView] = useState<PublicView | null>(null);
+  const chRef = useRef<BroadcastChannel | null>(null);
+  const step = useCallback((dir: 1 | -1) => chRef.current?.postMessage({ type: "step", dir }), []);
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
     const ch = new BroadcastChannel(REHEARSAL_CHANNEL);
+    chRef.current = ch;
     ch.onmessage = (ev: MessageEvent) => {
       const d = ev.data as { type?: string; view?: PublicView };
       if (d?.type === "view" && d.view) setView(d.view);
     };
     ch.postMessage({ type: "hello" });
-    return () => ch.close();
+    return () => {
+      chRef.current = null;
+      ch.close();
+    };
   }, []);
-  return { view };
+  return { view, step };
 }

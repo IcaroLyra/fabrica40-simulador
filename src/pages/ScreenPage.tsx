@@ -3,7 +3,7 @@
  * com textos grandes para leitura à distância. Nunca recebe dados privados:
  * consome apenas a visão pública do servidor.
  */
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { clockLabel, CRIT_T, history, metricsAfter, metricsAtPause, NO_DECISION } from "../../shared/engine";
 import { getScenario, SCENARIOS } from "../../shared/scenarios";
 import type { Letter } from "../../shared/types";
@@ -14,7 +14,7 @@ import { SlideView } from "../components/SlideView";
 import { CenterMessage, ConnectionBadge, FullscreenButton, JoinQr, Logo, ScaledStage, TrendChart } from "../components/ui";
 import { aggregate, metricLevel } from "../lib/aggregate";
 import { championText } from "../lib/champion-text";
-import { useLiveRoom, useMirrorRoom } from "../lib/controller";
+import { useLivePresenter, useLiveRoom, useMirrorRoom } from "../lib/controller";
 import type { ConnStatus } from "../lib/connection";
 import { fmt, METRIC_META, metricText, RISK_COLOR, TONE } from "../lib/format";
 import { GAME_STEPS, INTRO_SCORE_EXAMPLE } from "../lib/howto";
@@ -22,17 +22,43 @@ import { screenVotingFooter, statusChip } from "../lib/phases";
 import { decisionsPlan, finalPlan, podiumSlot, revealKey, scoreboardPlan, scoreboardSlot, useElapsed } from "../lib/reveal";
 import { displayHost, getPublicOrigin, joinUrl as buildJoinUrl } from "../lib/publicUrl";
 import { snapshot, useNow, type SimSnapshot } from "../lib/sim";
+import { stepPresenter, useStepInput } from "../lib/advance";
+import { load, presenterKey } from "../lib/storage";
+import type { Command } from "../../shared/room";
+import type { Phase } from "../../shared/types";
 
 export function LiveScreenPage({ code }: { code: string }) {
   const room = useLiveRoom<PublicView>(code, "screen");
   if (room.status === "not_found") return <CenterMessage title="Sala não encontrada">A sala {code} não existe ou expirou.</CenterMessage>;
   if (!room.view) return <CenterMessage title="Conectando o telão…">{<ConnectionBadge status={room.status} />}</CenterMessage>;
   const pub = getPublicOrigin();
-  return <Screen v={room.view} offset={room.offset} status={room.status} join={{ url: buildJoinUrl(pub.origin, code), host: displayHost(pub.origin), loopback: pub.loopback }} />;
+  return (
+    <>
+      <Screen v={room.view} offset={room.offset} status={room.status} join={{ url: buildJoinUrl(pub.origin, code), host: displayHost(pub.origin), loopback: pub.loopback }} />
+      {load(presenterKey(code)) && <ScreenStepControl code={code} />}
+    </>
+  );
+}
+
+/** Setas/mouse no telao controlam a apresentacao quando este navegador guarda a credencial do apresentador. */
+function ScreenStepControl({ code }: { code: string }) {
+  const ctrl = useLivePresenter(code);
+  const { command, view, offset } = ctrl;
+  const run = useCallback(
+    async (cmd: Command, expect?: Phase) => (await command(cmd, expect)).ok,
+    [command],
+  );
+  useStepInput((dir) => (view ? stepPresenter(dir, view, run, offset) : false));
+  return null;
 }
 
 export function RehearsalScreenPage() {
-  const { view } = useMirrorRoom();
+  const { view, step } = useMirrorRoom();
+  // Voltar sem slide no telão (ou no primeiro) não faz nada: devolve false para o menu do botão direito abrir.
+  useStepInput((dir) => {
+    if (!view || (dir === -1 && (view.slide == null || view.slide <= 0))) return false;
+    step(dir);
+  });
   if (!view)
     return (
       <CenterMessage title="Telão do ensaio">

@@ -6,6 +6,7 @@ import type { PresenterView } from "../../../shared/views";
 import { SlideThumbnail } from "../../components/SlideView";
 import { ConnectionBadge, Logo } from "../../components/ui";
 import type { PresenterController } from "../../lib/controller";
+import { stepPresenter, useStepInput } from "../../lib/advance";
 import { hexA } from "../../lib/format";
 import { stageInfo } from "../../lib/phases";
 import { snapshot, useNow } from "../../lib/sim";
@@ -58,6 +59,9 @@ export function Central({ ctrl, v, run, links }: { ctrl: PresenterController; v:
   }, [slidesOpen]);
 
   const ph = v.phase;
+
+  // Seta / botao lateral do mouse: proxima acao recomendada (ou passa o slide, se ha slide no telao).
+  useStepInput((dir) => stepPresenter(dir, v, run, ctrl.offset), !slidesOpen);
   const activeSlide = v.slide;
   const activeSlideMeta = activeSlide != null ? getSlideMeta(activeSlide) : null;
 

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import type { Command } from "../../shared/room";
 import type { Phase } from "../../shared/types";
+import { stepPresenter } from "../lib/advance";
 import { CenterMessage, ConnectionBadge, Toast } from "../components/ui";
 import { useLivePresenter, useRehearsalRoom, type PresenterController } from "../lib/controller";
 import { getPublicOrigin, joinUrl } from "../lib/publicUrl";
@@ -72,6 +73,15 @@ function PresenterShell({ ctrl, links }: { ctrl: PresenterController; links: Lin
     [ctrl],
   );
   const closeToast = useCallback(() => setToast(null), []);
+  // Ensaio: o telao (outra janela) repassa setas/mouse por BroadcastChannel.
+  const { onStepRef, offset } = ctrl;
+  useEffect(() => {
+    if (!onStepRef) return;
+    onStepRef.current = (dir) => v && stepPresenter(dir, v, run, offset);
+    return () => {
+      onStepRef.current = null;
+    };
+  }, [onStepRef, v, run, offset]);
   if (!v) return <CenterMessage title="Conectando à sala…">{<ConnectionBadge status={ctrl.status} />}</CenterMessage>;
   return (
     <>

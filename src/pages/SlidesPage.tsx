@@ -147,7 +147,17 @@ export function SlidesPage() {
   return (
     <div className="relative flex h-screen flex-col overflow-hidden bg-[#0B1120] text-ink">
       <ScaledStage width={1920} height={1080} contained={!fs}>
-        <div className="relative h-[1080px] w-[1920px] overflow-hidden">
+        <div
+          className="relative h-[1080px] w-[1920px] cursor-pointer overflow-hidden"
+          onClick={(e) => {
+            if (!(e.target as HTMLElement).closest("a,button,input,select,textarea")) next();
+          }}
+          onContextMenu={(e) => {
+            if ((e.target as HTMLElement).closest("a,button,input,select,textarea")) return;
+            e.preventDefault();
+            prev();
+          }}
+        >
           <SlideView slide={idx} />
         </div>
       </ScaledStage>

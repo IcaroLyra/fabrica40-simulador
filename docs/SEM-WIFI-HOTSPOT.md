@@ -1,5 +1,24 @@
 # Jogar sem Wi-Fi: hotspot do celular
 
+## Qual opção usar? (leia primeiro)
+
+Se o seu celular está dando internet (hotspot) para o notebook **e** para os convidados, você tem duas formas de jogar:
+
+| | **Opção 1: site normal** | **Opção 2: sem internet (`npm run hotspot`)** |
+|---|---|---|
+| Como funciona | Todos abrem `https://fabrica40-simulador.ikro.workers.dev` pela internet do celular | O notebook roda o jogo e os convidados entram pela rede do hotspot |
+| Precisa de sinal 4G/5G | **Sim** | Não |
+| Gasta dados do celular | Um pouco | Quase nada |
+| Depende do Firewall do Windows | Não | **Sim** (permitir o Node em Rede privada) |
+| Depende do hotspot não isolar os aparelhos | Não | **Sim** |
+| Se o sinal cair no meio | O jogo para | Continua funcionando |
+
+**Plano recomendado:** comece pela **Opção 1** (menos coisas para dar errado). Se faltar internet ou o site não abrir, passe para a **Opção 2** (este guia).
+
+> Dica: deixe a Opção 2 **testada em casa** antes da aula, para trocar em poucos minutos se precisar.
+
+---
+
 Use este guia quando **não houver Wi-Fi na sala**. O notebook roda o jogo e os convidados entram
 na **rede (hotspot) do seu celular**. Não precisa de internet.
 

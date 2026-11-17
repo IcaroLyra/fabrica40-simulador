@@ -797,7 +797,7 @@ function Scoreboard({ v }: { v: PublicView }) {
               <span className={`disp font-bold ${compact ? "text-[30px] leading-none" : "text-[62px]"}`} style={{ color: t.pos === 1 ? "#FCD34D" : "#CBD5E1" }}>
                 {t.pos}º
               </span>
-              <span className={`font-bold ${compact ? "truncate text-[24px] leading-none" : "text-[36px]"}`}>
+              <span className={`font-bold ${compact ? "truncate text-[24px] leading-snug" : "text-[36px]"}`}>
                 {t.name}
                 {t.tied && <span className={`rounded-md bg-[#172554] align-middle text-[#BFDBFE] ${compact ? "ml-2 px-1.5 py-0.5 text-[13px]" : "ml-3 px-2 py-1 text-[18px]"}`}>empate</span>}
               </span>
@@ -983,7 +983,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
             const a = agg[t.id]!;
             return (
               <div key={t.id} className={`grid items-center gap-2 border-t border-line-2 ${denseTable ? "py-0" : "py-1.5"}`} style={{ gridTemplateColumns: resultColumns }}>
-                <span className={`truncate font-semibold ${denseTable ? "text-[15px] leading-none" : "text-[18px]"}`}>{t.name}</span>
+                <span className={`truncate font-semibold ${denseTable ? "text-[15px] leading-snug" : "text-[18px]"}`}>{t.name}</span>
                 {[0, 1, 2, 3, 4].map((s) => {
                   const l = a.picks[s] ?? null;
                   const st = cellStyle(s, l);

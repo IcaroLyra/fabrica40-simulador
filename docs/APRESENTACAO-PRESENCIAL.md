@@ -40,6 +40,8 @@ Escolha **uma** das opções.
 5. **Abra o painel pelo IP**, não por localhost: `http://192.168.0.10:5173/sala`. O link e o QR Code
    usam o endereço em que o painel foi aberto — ou o configurado na seção 3.
 
+> **Sem Wi-Fi na sala?** Use o hotspot do celular: guia curto em [`SEM-WIFI-HOTSPOT.md`](SEM-WIFI-HOTSPOT.md) (`npm run hotspot`).
+
 ### Opção B — Implantação publicada (Cloudflare Workers)
 
 Não depende da rede da sala, apenas de internet nos celulares.

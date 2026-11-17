@@ -13,6 +13,7 @@ import { FactoryScene, targetSide } from "../components/FactoryScene";
 import { SlideView } from "../components/SlideView";
 import { CenterMessage, ConnectionBadge, FullscreenButton, JoinQr, Logo, ScaledStage, TrendChart } from "../components/ui";
 import { aggregate, metricLevel } from "../lib/aggregate";
+import { championText } from "../lib/champion-text";
 import { useLivePresenter, useLiveRoom, useMirrorRoom } from "../lib/controller";
 import type { ConnStatus } from "../lib/connection";
 import { fmt, METRIC_META, metricText, RISK_COLOR, TONE } from "../lib/format";
@@ -217,7 +218,7 @@ function LobbyScreen({ v, join }: { v: PublicView; join: JoinInfo | null }) {
             </div>
             {v.teams.length > 0 && (
               <ul role="list" className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-1.5 p-0">
-                {v.teams.slice(0, 8).map((t) => (
+                {v.teams.map((t) => (
                   <li key={t.id} className="pop flex min-w-0 items-center gap-2 text-[19px] font-semibold">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: t.online ? "#22C55E" : "#64748B" }} />
                     <span className="truncate">{t.name}</span>
@@ -225,7 +226,6 @@ function LobbyScreen({ v, join }: { v: PublicView; join: JoinInfo | null }) {
                 ))}
               </ul>
             )}
-            {v.teams.length > 8 && <div className="text-[18px] text-muted">+ {v.teams.length - 8} equipes</div>}
             {v.teams.length === 0 && <div className="text-[20px] text-dim">Aguardando equipes…</div>}
           </div>
         </aside>
@@ -643,7 +643,7 @@ function ConsequencesScreen({ v }: { v: PublicView }) {
           return (
             <div key={r.teamId} className={`flex flex-col rounded-[20px] border-2 bg-panel ${compact ? "gap-2.5 px-5 py-4" : "gap-[18px] px-7 py-[26px]"}`} style={{ borderColor: color }}>
               <div className="flex items-center justify-between">
-                <span className={`${compact ? "text-[22px]" : "text-[30px]"} font-bold`}>{teamName(v, r.teamId)}</span>
+                <span className={`${compact ? "text-[22px] leading-none" : "text-[30px]"} font-bold`}>{teamName(v, r.teamId)}</span>
                 <span className="disp rounded-[10px] bg-bg px-3.5 py-1.5 text-[26px] font-bold">{r.letter ?? "—"}</span>
               </div>
               <div className={`${compact ? "text-[20px]" : "text-[26px]"} font-bold`} style={{ color }}>
@@ -751,7 +751,10 @@ function ExplanationScreen({ v }: { v: PublicView }) {
 function Scoreboard({ v }: { v: PublicView }) {
   const agg = useMemo(() => aggregate(v), [v]);
   const rounds = v.history.length;
-  const list = v.teams.slice(0, 6);
+  const list = v.teams;
+  // Com mais de 6 equipes as linhas ficam compactas para caber todas no telão (até MAX_TEAMS).
+  const compact = list.length > 6;
+  const cols = compact ? "64px 300px minmax(0,1fr) 110px" : "110px 380px minmax(0,1fr) 180px";
   // grupos de posição (empates juntos), do último colocado ao primeiro. Usa TODAS as equipes, como o celular,
   // para que as duas telas revelem o líder no mesmo instante mesmo quando só 6 linhas cabem no telão.
   const positions = [...new Set(v.teams.map((t) => t.pos))].sort((a, b) => b - a);
@@ -762,19 +765,19 @@ function Scoreboard({ v }: { v: PublicView }) {
   const leaderPos = positions[positions.length - 1] ?? 1;
   const suspense = positions.length > 1 && el >= plan.suspenseFrom && el < revealAt(leaderPos);
   return (
-    <div className="relative flex h-full flex-col gap-[30px]">
+    <div className={`relative flex h-full flex-col ${compact ? "gap-4" : "gap-[30px]"}`}>
       <div className="flex items-end justify-between">
         <div>
           <div className={`${H} text-[#93C5FD]`}>
             PLACAR · APÓS {rounds} {rounds === 1 ? "RODADA" : "RODADAS"}
           </div>
-          <h1 className="disp m-0 mt-2 text-[60px] font-bold">Ranking das fábricas</h1>
+          <h1 className={`disp m-0 font-bold ${compact ? "mt-1 text-[44px]" : "mt-2 text-[60px]"}`}>Ranking das fábricas</h1>
         </div>
-        <div className="max-w-[640px] text-right text-[21px] leading-[1.4] text-muted">
+        <div className={`max-w-[640px] text-right leading-[1.4] text-muted ${compact ? "text-[16px]" : "text-[21px]"}`}>
           Cada critério vale até 25 pontos por rodada. As barras mostram os pontos acumulados por critério, e o número à direita é a soma de todos eles.
         </div>
       </div>
-      <div className="flex flex-col gap-4">
+      <div className={`flex flex-col ${compact ? "gap-1" : "gap-4"}`}>
         {list.map((t) => {
           const a = agg[t.id]!;
           const max = Math.max(1, a.rounds) * 25;
@@ -791,13 +794,13 @@ function Scoreboard({ v }: { v: PublicView }) {
             return (
               <div
                 key={t.id}
-                className={`shimmer grid items-center gap-6 rounded-[20px] border-2 border-dashed px-[30px] py-5 ${leader && suspense ? "drumroll" : ""}`}
-                style={{ gridTemplateColumns: "110px 380px minmax(0,1fr) 180px", borderColor: leader && suspense ? "#FCD34D" : "#33466A", minHeight: 104 }}
+                className={`shimmer grid items-center gap-6 border-2 border-dashed ${compact ? "rounded-[12px] px-6 py-0.5" : "rounded-[20px] px-[30px] py-5"} ${leader && suspense ? "drumroll" : ""}`}
+                style={{ gridTemplateColumns: cols, borderColor: leader && suspense ? "#FCD34D" : "#33466A", minHeight: compact ? 46 : 104 }}
               >
-                <span className="disp text-[62px] font-bold text-dim">?º</span>
-                <span className="text-[30px] font-bold text-dim">{leader && suspense ? "E na liderança…" : "Aguardando…"}</span>
+                <span className={`disp font-bold text-dim ${compact ? "text-[28px] leading-none" : "text-[62px]"}`}>?º</span>
+                <span className={`font-bold text-dim ${compact ? "text-[22px] leading-none" : "text-[30px]"}`}>{leader && suspense ? "E na liderança…" : "Aguardando…"}</span>
                 <span />
-                <span className="mono text-right text-[56px] font-bold text-dim">???</span>
+                <span className={`mono text-right font-bold text-dim ${compact ? "text-[28px] leading-none" : "text-[56px]"}`}>???</span>
               </div>
             );
           }
@@ -807,39 +810,38 @@ function Scoreboard({ v }: { v: PublicView }) {
           return (
             <div
               key={t.id}
-              className={`slam relative grid items-center gap-6 rounded-[20px] border-2 bg-panel px-[30px] py-5 ${leader && el >= at ? "winner-glow" : ""}`}
-              style={{ gridTemplateColumns: "110px 380px minmax(0,1fr) 180px", borderColor: leader ? "#FCD34D" : "#26354F" }}
+              className={`slam relative grid items-center gap-6 border-2 bg-panel ${compact ? "rounded-[12px] px-6 py-0.5" : "rounded-[20px] px-[30px] py-5"} ${leader && el >= at ? "winner-glow" : ""}`}
+              style={{ gridTemplateColumns: cols, borderColor: leader ? "#FCD34D" : "#26354F", minHeight: compact ? 46 : undefined }}
             >
               {gained > 0 && el < at + 2600 && (
-                <span className="mono absolute right-[30px] -top-4 rounded-md bg-ok px-2.5 py-0.5 text-[20px] font-bold text-[#052E16]">+{gained}</span>
+                <span className={`mono absolute rounded-md bg-ok font-bold text-[#052E16] ${compact ? "right-3 -top-2 px-1.5 text-[14px]" : "right-[30px] -top-4 px-2.5 py-0.5 text-[20px]"}`}>+{gained}</span>
               )}
-              <span className="disp text-[62px] font-bold" style={{ color: t.pos === 1 ? "#FCD34D" : "#CBD5E1" }}>
+              <span className={`disp font-bold ${compact ? "text-[30px] leading-none" : "text-[62px]"}`} style={{ color: t.pos === 1 ? "#FCD34D" : "#CBD5E1" }}>
                 {t.pos}º
               </span>
-              <span className="text-[36px] font-bold">
+              <span className={`font-bold ${compact ? "truncate text-[24px] leading-snug" : "text-[36px]"}`}>
                 {t.name}
-                {t.tied && <span className="ml-3 rounded-md bg-[#172554] px-2 py-1 align-middle text-[18px] text-[#BFDBFE]">empate</span>}
+                {t.tied && <span className={`rounded-md bg-[#172554] align-middle text-[#BFDBFE] ${compact ? "ml-2 px-1.5 py-0.5 text-[13px]" : "ml-3 px-2 py-1 text-[18px]"}`}>empate</span>}
               </span>
-              <div className="grid grid-cols-4 gap-3.5">
+              <div className={`grid grid-cols-4 ${compact ? "gap-3" : "gap-3.5"}`}>
                 {parts.map((p) => (
                   <div key={p.label}>
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[18px] text-muted">
+                    <div className={`flex items-baseline justify-between gap-x-2 text-muted ${compact ? "text-[13px] leading-none" : "flex-wrap text-[18px]"}`}>
                       <span>{p.label}</span>
                       <span className="mono text-ink-2">{p.score}/{max}</span>
                     </div>
-                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-md bg-bg">
-                      <div className="bar h-2.5" style={{ width: `${(p.score / max) * 100}%`, background: p.color }} />
+                    <div className={`overflow-hidden rounded-md bg-bg ${compact ? "mt-0.5 h-1.5" : "mt-1.5 h-2.5"}`}>
+                      <div className={`bar ${compact ? "h-1.5" : "h-2.5"}`} style={{ width: `${(p.score / max) * 100}%`, background: p.color }} />
                     </div>
                   </div>
                 ))}
               </div>
-              <span className="mono text-right text-[56px] font-bold" style={{ color: leader ? "#FCD34D" : "#F8FAFC" }}>
+              <span className={`mono text-right font-bold ${compact ? "text-[30px] leading-none" : "text-[56px]"}`} style={{ color: leader ? "#FCD34D" : "#F8FAFC" }}>
                 {pts}
               </span>
             </div>
           );
         })}
-        {v.teams.length > 6 && <div className="text-[20px] text-muted">+ {v.teams.length - 6} equipes no ranking completo do apresentador</div>}
       </div>
       {el < plan.intro && (
         <div className="absolute inset-x-0 bottom-6 flex justify-center">
@@ -856,7 +858,10 @@ const SERIES_COLORS = ["#60A5FA", "#A78BFA", "#34D399", "#F472B6", "#FBBF24", "#
 
 export function FinalRanking({ v }: { v: PublicView }) {
   const agg = useMemo(() => aggregate(v), [v]);
-  const resultColumns = "minmax(0, 1fr) repeat(5, 36px) 86px 122px 90px";
+  // Com mais de 5 equipes a tabela fica compacta para listar todas (até 15).
+  const denseTable = v.teams.length > 5;
+  const cellPx = denseTable ? 22 : 36;
+  const resultColumns = `minmax(0, 1fr) repeat(5, ${cellPx}px) 86px 122px 90px`;
   const top = v.teams.slice(0, 3);
   const podiumOrder = top.length === 3 ? [top[1]!, top[0]!, top[2]!] : top;
   const medal = (pos: number) => (pos === 1 ? { c: "#FCD34D", bg: "rgba(252,211,77,.22)" } : pos === 2 ? { c: "#CBD5E1", bg: "rgba(203,213,225,.18)" } : { c: "#FB923C", bg: "rgba(251,146,60,.18)" });
@@ -872,11 +877,24 @@ export function FinalRanking({ v }: { v: PublicView }) {
     const o = getScenario(scn).options.find((x2) => x2.letter === l)!;
     return o.risk === "baixo" ? { bg: "#14532D", ink: "#86EFAC" } : o.risk === "médio" ? { bg: "#422006", ink: "#FCD34D" } : { bg: "#450A0A", ink: "#FCA5A5" };
   };
+  const riskLegend = (
+    <div className={`flex gap-x-3 text-muted ${denseTable ? "flex-nowrap whitespace-nowrap text-[14px]" : "mt-auto flex-wrap gap-y-1 text-[17px]"}`}>
+      <span>
+        <span style={{ color: RISK_COLOR.baixo }}>■</span> {denseTable ? "recomendada" : "decisão recomendada"}
+      </span>
+      <span>
+        <span style={{ color: RISK_COLOR["médio"] }}>■</span> {denseTable ? "parcial" : "resultado parcial"}
+      </span>
+      <span>
+        <span style={{ color: RISK_COLOR.alto }}>■</span> {denseTable ? "de risco" : "decisão de risco"}
+      </span>
+    </div>
+  );
   const plan = finalPlan();
   const el = useElapsed(revealKey(v.code, v.scenario, v.votingOpenedAt, "final", `-${v.history.length}`), plan.total);
   // Revelação por posição (3º, 2º, 1º); empatados aparecem juntos e já com o total final.
   const drumming = el >= plan.drum && el < plan.first;
-  const champions = top.filter((t) => t.pos === 1);
+  const champions = v.teams.filter((t) => t.pos === 1);
   const restStyle = { opacity: el >= plan.rest ? 1 : 0, transition: "opacity .9s ease" };
   return (
     <div className="relative flex h-full flex-col gap-4">
@@ -890,8 +908,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
         {drumming && <div className="drumroll disp mb-2 text-[40px] font-bold text-[#FCD34D]">🥁 E a fábrica campeã é…</div>}
         {el >= plan.first && champions.length > 0 && (
           <div className="slam disp mb-2 text-[40px] font-bold text-[#FCD34D]">
-            🏆 {champions.map((c) => c.name).join(" e ")}
-            {champions.length > 1 ? " (empate)" : ""}!
+            🏆 {championText(champions)}
           </div>
         )}
       </div>
@@ -970,52 +987,45 @@ export function FinalRanking({ v }: { v: PublicView }) {
         </section>
       </div>
       <div className="flex min-h-0 grow gap-6" style={restStyle}>
-        <section aria-label="Decisões e indicadores por equipe" className="flex w-[760px] shrink-0 flex-col gap-3 rounded-2xl border border-line bg-panel px-[26px] py-[22px]">
-          <span className="text-[21px] font-semibold">Decisões e resultado de cada fábrica</span>
-          <div className="grid items-end gap-2 text-[17px] text-muted" style={{ gridTemplateColumns: resultColumns }}>
+        <section aria-label="Decisões e indicadores por equipe" className={`flex w-[760px] shrink-0 flex-col rounded-2xl border border-line bg-panel px-[26px] ${denseTable ? "gap-1 py-2" : "gap-3 py-[22px]"}`}>
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="whitespace-nowrap text-[21px] font-semibold">{denseTable ? "Decisões por fábrica" : "Decisões e resultado de cada fábrica"}</span>
+            {denseTable && riskLegend}
+          </div>
+          <div className={`grid items-end gap-2 text-muted ${denseTable ? "text-[14px] leading-tight" : "text-[17px]"}`} style={{ gridTemplateColumns: resultColumns }}>
             <span>Equipe</span>
             {[1, 2, 3, 4, 5].map((n) => (
               <span key={n} className="text-center">S{n}</span>
             ))}
-            <span>Eficiência média</span>
-            <span>Custo simulado</span>
+            <span>{denseTable ? "Eficiência" : "Eficiência média"}</span>
+            <span>{denseTable ? "Custo" : "Custo simulado"}</span>
             <span>Segurança</span>
           </div>
-          {v.teams.slice(0, 5).map((t) => {
+          {v.teams.map((t) => {
             const a = agg[t.id]!;
             return (
-              <div key={t.id} className="grid items-center gap-2 border-t border-line-2 py-1.5" style={{ gridTemplateColumns: resultColumns }}>
-                <span className="truncate text-[18px] font-semibold">{t.name}</span>
+              <div key={t.id} className={`grid items-center gap-2 border-t border-line-2 ${denseTable ? "py-0" : "py-1.5"}`} style={{ gridTemplateColumns: resultColumns }}>
+                <span className={`truncate font-semibold ${denseTable ? "text-[15px] leading-snug" : "text-[18px]"}`}>{t.name}</span>
                 {[0, 1, 2, 3, 4].map((s) => {
                   const l = a.picks[s] ?? null;
                   const st = cellStyle(s, l);
                   return (
-                    <span key={s} className="disp flex h-9 w-9 items-center justify-center rounded-[9px] text-[19px] font-bold" style={{ background: st.bg, color: st.ink }}>
+                    <span key={s} className={`disp flex items-center justify-center font-bold ${denseTable ? "h-[22px] w-[22px] rounded text-[14px] leading-none" : "h-9 w-9 rounded-[9px] text-[19px]"}`} style={{ background: st.bg, color: st.ink }}>
                       {s in a.picks ? (l ?? "—") : "·"}
                     </span>
                   );
                 })}
-                <span className="mono whitespace-nowrap text-[18px] font-bold">{a.effAvg != null ? `${fmt(a.effAvg)}%` : "—"}</span>
-                <span className="mono whitespace-nowrap text-[18px] font-bold" style={{ color: a.costK > 200 ? "#F87171" : a.costK > 60 ? "#FBBF24" : "#4ADE80" }}>
+                <span className={`mono whitespace-nowrap font-bold ${denseTable ? "text-[14px] leading-none" : "text-[18px]"}`}>{a.effAvg != null ? `${fmt(a.effAvg)}%` : "—"}</span>
+                <span className={`mono whitespace-nowrap font-bold ${denseTable ? "text-[14px] leading-none" : "text-[18px]"}`} style={{ color: a.costK > 200 ? "#F87171" : a.costK > 60 ? "#FBBF24" : "#4ADE80" }}>
                   {a.costK >= 1000 ? `R$ ${fmt(a.costK / 1000, 1)} mi` : `R$ ${fmt(a.costK)} mil`}
                 </span>
-                <span className="mono whitespace-nowrap text-[18px] font-bold" style={{ color: a.risky ? "#F87171" : "#4ADE80" }}>
+                <span className={`mono whitespace-nowrap font-bold ${denseTable ? "text-[14px] leading-none" : "text-[18px]"}`} style={{ color: a.risky ? "#F87171" : "#4ADE80" }}>
                   {a.risky ? `${a.risky} ${a.risky === 1 ? "risco" : "riscos"}` : "Segura"}
                 </span>
               </div>
             );
           })}
-          <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-[17px] text-muted">
-            <span>
-              <span style={{ color: RISK_COLOR.baixo }}>■</span> decisão recomendada
-            </span>
-            <span>
-              <span style={{ color: RISK_COLOR["médio"] }}>■</span> resultado parcial
-            </span>
-            <span>
-              <span style={{ color: RISK_COLOR.alto }}>■</span> decisão de risco
-            </span>
-          </div>
+          {!denseTable && riskLegend}
         </section>
         <section aria-label="Resumo educativo" className="flex min-w-0 grow flex-col gap-3">
           <span className="text-[21px] font-semibold">O que as cinco simulações ensinaram</span>

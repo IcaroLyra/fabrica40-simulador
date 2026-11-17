@@ -504,6 +504,9 @@ function PhoneDecisions({ v }: { v: TeamView }) {
   );
 }
 
+/** Quantas equipes o placar do celular mostra (as melhores por pontos). */
+const PHONE_TOP = 6;
+
 /** Placar entre rodadas em coluna (celular em pé), com a mesma revelação do telão. */
 function PhoneScoreboard({ v }: { v: TeamView }) {
   const agg = useMemo(() => aggregate(v), [v]);
@@ -515,17 +518,22 @@ function PhoneScoreboard({ v }: { v: TeamView }) {
   const lastRound = v.history.find((h) => h.scenario === v.scenario);
   const leaderPos = positions[positions.length - 1] ?? 1;
   const suspense = positions.length > 1 && el >= plan.suspenseFrom && el < revealAt(leaderPos);
+  // No celular aparecem só as 6 melhores equipes (v.teams já vem ordenado por pontos). A revelação continua
+  // usando TODAS as posições, para sincronizar com o telão. Se a equipe do aluno ficou de fora, ela aparece no fim.
+  const top = v.teams.slice(0, PHONE_TOP);
+  const mine = v.me && !top.some((t) => t.id === v.me!.id) ? v.teams.find((t) => t.id === v.me!.id) : undefined;
+  const list = mine ? [...top, mine] : top;
   return (
     <div className="relative flex flex-col gap-3">
       <div>
         <div className="text-xs font-bold tracking-[.1em] text-[#93C5FD]">
           PLACAR · APÓS {rounds} {rounds === 1 ? "RODADA" : "RODADAS"}
         </div>
-        <h2 className="disp m-0 mt-1 text-[26px] font-bold">Ranking das fábricas</h2>
+        <h2 className="disp m-0 mt-1 text-[26px] font-bold">{v.teams.length > PHONE_TOP ? `As ${PHONE_TOP} melhores fábricas` : "Ranking das fábricas"}</h2>
         <p className="m-0 mt-1 text-[12px] leading-normal text-muted">Cada critério vale até 25 pontos por rodada. O número à direita é a soma de todos eles.</p>
       </div>
       {el < plan.intro && <div className="count-pop disp text-center text-[22px] font-bold text-[#93C5FD]">Quem está liderando?</div>}
-      {v.teams.map((t) => {
+      {list.map((t) => {
         const a = agg[t.id];
         if (!a) return null;
         const max = Math.max(1, a.rounds) * 25;
@@ -538,11 +546,12 @@ function PhoneScoreboard({ v }: { v: TeamView }) {
         const at = revealAt(t.pos);
         const { shown, points } = scoreboardSlot(t, positions, el);
         const leader = t.pos === leaderPos;
+        const gap = mine && t.id === mine.id ? "mt-3" : "";
         if (!shown)
           return (
             <div
               key={t.id}
-              className={`shimmer flex items-center gap-3 rounded-[16px] border-2 border-dashed px-4 py-4 ${leader && suspense ? "drumroll" : ""}`}
+              className={`shimmer flex items-center gap-3 rounded-[16px] border-2 border-dashed px-4 py-4 ${gap} ${leader && suspense ? "drumroll" : ""}`}
               style={{ borderColor: leader && suspense ? "#FCD34D" : "#33466A" }}
             >
               <span className="disp w-10 shrink-0 text-[28px] font-bold text-dim">?º</span>
@@ -553,7 +562,7 @@ function PhoneScoreboard({ v }: { v: TeamView }) {
         const gained = lastRound?.points[t.id] ?? 0;
         const mineCard = t.id === v.me?.id;
         return (
-          <div key={t.id} className={`slam relative flex flex-col gap-2.5 rounded-[16px] border-2 bg-panel px-4 py-3.5 ${leader && el >= at ? "winner-glow" : ""}`} style={{ borderColor: leader ? "#FCD34D" : mineCard ? "#3B82F6" : "#26354F" }}>
+          <div key={t.id} className={`slam relative flex flex-col gap-2.5 rounded-[16px] border-2 bg-panel px-4 py-3.5 ${gap} ${leader && el >= at ? "winner-glow" : ""}`} style={{ borderColor: leader ? "#FCD34D" : mineCard ? "#3B82F6" : "#26354F" }}>
             {gained > 0 && el < at + 2600 && <span className="mono absolute -top-3 right-3 rounded-md bg-ok px-2 py-0.5 text-[13px] font-bold text-[#052E16]">+{gained}</span>}
             <div className="flex items-center gap-3">
               <span className="disp w-10 shrink-0 text-[28px] font-bold" style={{ color: t.pos === 1 ? "#FCD34D" : "#CBD5E1" }}>

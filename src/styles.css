@@ -1242,8 +1242,11 @@ button:disabled {
 /* ───────── Revelações com suspense ───────── */
 .flip {
   perspective: 1400px;
+  display: flex;
 }
 .flip-inner {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   transform-style: preserve-3d;

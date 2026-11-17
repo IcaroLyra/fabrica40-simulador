@@ -13,6 +13,7 @@ import { FactoryScene, targetSide } from "../components/FactoryScene";
 import { SlideView } from "../components/SlideView";
 import { CenterMessage, ConnectionBadge, FullscreenButton, JoinQr, Logo, ScaledStage, TrendChart } from "../components/ui";
 import { aggregate, metricLevel } from "../lib/aggregate";
+import { championText } from "../lib/champion-text";
 import { useLiveRoom, useMirrorRoom } from "../lib/controller";
 import type { ConnStatus } from "../lib/connection";
 import { fmt, METRIC_META, metricText, RISK_COLOR, TONE } from "../lib/format";
@@ -871,7 +872,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
   const el = useElapsed(revealKey(v.code, v.scenario, v.votingOpenedAt, "final", `-${v.history.length}`), plan.total);
   // Revelação por posição (3º, 2º, 1º); empatados aparecem juntos e já com o total final.
   const drumming = el >= plan.drum && el < plan.first;
-  const champions = top.filter((t) => t.pos === 1);
+  const champions = v.teams.filter((t) => t.pos === 1);
   const restStyle = { opacity: el >= plan.rest ? 1 : 0, transition: "opacity .9s ease" };
   return (
     <div className="relative flex h-full flex-col gap-4">
@@ -885,8 +886,7 @@ export function FinalRanking({ v }: { v: PublicView }) {
         {drumming && <div className="drumroll disp mb-2 text-[40px] font-bold text-[#FCD34D]">🥁 E a fábrica campeã é…</div>}
         {el >= plan.first && champions.length > 0 && (
           <div className="slam disp mb-2 text-[40px] font-bold text-[#FCD34D]">
-            🏆 {champions.map((c) => c.name).join(" e ")}
-            {champions.length > 1 ? " (empate)" : ""}!
+            🏆 {championText(champions)}
           </div>
         )}
       </div>

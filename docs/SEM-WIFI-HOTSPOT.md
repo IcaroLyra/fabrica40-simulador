@@ -11,9 +11,11 @@ Se o seu celular está dando internet (hotspot) para o notebook **e** para os co
 | Gasta dados do celular | Um pouco | Quase nada |
 | Depende do Firewall do Windows | Não | **Sim** (permitir o Node em Rede privada) |
 | Depende do hotspot não isolar os aparelhos | Não | **Sim** |
-| Se o sinal cair no meio | O jogo para | Continua funcionando |
+| Se o sinal cair no meio | Os aparelhos ficam sem conexão. A sala continua no servidor e reconecta sozinha quando a internet voltar | Continua funcionando (não depende de internet) |
 
 **Plano recomendado:** comece pela **Opção 1** (menos coisas para dar errado). Se faltar internet ou o site não abrir, passe para a **Opção 2** (este guia).
+
+> **Atenção ao trocar no meio da aula:** a Opção 2 é um servidor separado, no notebook. Você terá que **criar uma sala nova** e todos precisam **entrar de novo pelo novo QR Code**. O andamento da sala do site (equipes, votos e pontos) **não passa** para a sala local. Por isso, o melhor momento para trocar é **entre simulações**, avisando a turma de que a pontuação recomeça.
 
 > Dica: deixe a Opção 2 **testada em casa** antes da aula, para trocar em poucos minutos se precisar.
 

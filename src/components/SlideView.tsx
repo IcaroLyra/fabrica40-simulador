@@ -2,7 +2,7 @@
  * Renderizador fiel dos 14 slides ("Tecnologias Habilitadoras da Indústria 4.0")
  * em palco nativo 1920×1080 com animações técnicas para projeção no telão e em /slides.
  */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { SLIDE_COUNT } from "../../shared/slides";
 import { JoinQr } from "./ui";
 
@@ -153,7 +153,11 @@ function SlideBadge({ children, animated = true }: { children: string; animated?
   );
 }
 
+/** Desligado nas miniaturas: elas ficam dentro de botões e não devem conter links focáveis. */
+const SlideLinksContext = createContext(true);
+
 function SlideSource({ href, children }: { href: string; children: ReactNode }) {
+  if (!useContext(SlideLinksContext)) return <span>{children}</span>;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="!text-inherit underline">
       {children}
@@ -1084,47 +1088,107 @@ function Slide12Conclusion({ animated }: { animated: boolean }) {
   );
 }
 
-function Slide13Sources({ animated }: { animated: boolean }) {
-  const refs = [
-    {
-      main: "CNI. Indústria 4.0: cinco anos depois. Sondagem Especial 83, abr. 2022.",
-      label: "Consultar a pesquisa original",
-      url: CNI_SURVEY,
-    },
-    {
-      main: "LUCCHESI, Rafael (SENAI). Profissionais que dominarem competências da Indústria 4.0 vão ter mais chances no mercado. Agência de Notícias da Indústria, 2018.",
-      label: "Ler entrevista com Rafael Lucchesi",
-      url: "https://noticias.portaldaindustria.com.br/entrevistas/rafael-lucchesi/profissionais-que-dominarem-competencias-da-industria-40-vao-ter-mais-chances-no-mercado/",
-    },
-    {
-      main: "CNI. Indústria 4.0: 69% das indústrias brasileiras fazem uso de tecnologia digital. Agência de Notícias da Indústria, 2022.",
-      label: "Ler matéria da Agência de Notícias da Indústria",
-      url: "https://noticias.portaldaindustria.com.br/noticias/inovacao-e-tecnologia/industria-40-69-das-industrias-brasileiras-fazem-uso-de-tecnologia-digital-no-brasil/",
-    },
-    {
-      main: "CORREIO BRAZILIENSE. CNI: 69% das indústrias brasileiras utilizam tecnologia digital no Brasil. Abr. 2022.",
-      label: "Ler reportagem do Correio Braziliense",
-      url: "https://www.correiobraziliense.com.br/economia/2022/04/5003298-cni-69-das-industrias-brasileiras-utilizam-tecnologia-digital-no-brasil.html",
-    },
-  ];
+/** Referência no formato ABNT NBR 6023:2018; `highlight` é o elemento em negrito (periódico, veículo ou obra). */
+type SourceRef = { before: string; highlight: string; after: string; label: string; url: string };
+
+const ARTICLE_REFS: readonly SourceRef[] = [
+  {
+    before: "LIMA, F. R.; GOMES, R. Conceitos e tecnologias da Indústria 4.0: uma análise bibliométrica. ",
+    highlight: "Revista Brasileira de Inovação",
+    after: ", Campinas, v. 19, e0200023, 2020. DOI: 10.20396/rbi.v19i0.8658766.",
+    label: "Abrir artigo (DOI · acesso aberto)",
+    url: "https://doi.org/10.20396/rbi.v19i0.8658766",
+  },
+  {
+    before: "TESSARINI, G.; SALTORATO, P. Impactos da indústria 4.0 na organização do trabalho: uma revisão sistemática da literatura. ",
+    highlight: "Revista Produção Online",
+    after: ", Florianópolis, v. 18, n. 2, p. 743-769, 2018. DOI: 10.14488/1676-1901.v18i2.2967.",
+    label: "Abrir artigo (DOI · acesso aberto)",
+    url: "https://doi.org/10.14488/1676-1901.v18i2.2967",
+  },
+];
+
+const SURVEY_REFS: readonly SourceRef[] = [
+  {
+    before: "CONFEDERAÇÃO NACIONAL DA INDÚSTRIA. ",
+    highlight: "Indústria 4.0",
+    after: ": cinco anos depois. Brasília, DF: CNI, abr. 2022. (Sondagem Especial, n. 83).",
+    label: "Consultar a sondagem da CNI",
+    url: CNI_SURVEY,
+  },
+  {
+    before: "LUCCHESI, R. Profissionais que dominarem competências da Indústria 4.0 vão ter mais chances no mercado. [Entrevista]. ",
+    highlight: "Agência de Notícias da Indústria",
+    after: ", Brasília, DF, 14 jun. 2018.",
+    label: "Ler entrevista de Rafael Lucchesi (SENAI)",
+    url: "https://noticias.portaldaindustria.com.br/entrevistas/rafael-lucchesi/profissionais-que-dominarem-competencias-da-industria-40-vao-ter-mais-chances-no-mercado/",
+  },
+  {
+    before: "INDÚSTRIA 4.0: 69% das indústrias brasileiras fazem uso de tecnologia digital. ",
+    highlight: "Agência de Notícias da Indústria",
+    after: ", Brasília, DF, 26 abr. 2022.",
+    label: "Ler matéria da Agência de Notícias da Indústria",
+    url: "https://noticias.portaldaindustria.com.br/noticias/inovacao-e-tecnologia/industria-40-69-das-industrias-brasileiras-fazem-uso-de-tecnologia-digital-no-brasil/",
+  },
+];
+
+function SourceColumn({
+  heading,
+  refs,
+  startIndex,
+  baseDelay,
+  animated,
+}: {
+  heading: string;
+  refs: readonly SourceRef[];
+  startIndex: number;
+  baseDelay: number;
+  animated: boolean;
+}) {
+  const links = useContext(SlideLinksContext);
   return (
-    <LightFrame badge="REFERÊNCIAS" title="FONTES" folha="14/14" footerLeft="Acesso em 15 nov. 2026" animated={animated}>
-      <div className="mt-8 flex flex-col">
-        {refs.map((r, idx) => (
-          <div
-            key={r.main}
-            className={`flex items-start gap-6 border-b border-[#CFCAC0] py-5 first:pt-1 ${animated ? "slide-row-in" : ""}`}
-            style={delay(120 + idx * 110, animated)}
-          >
-            <span className="slide-mono shrink-0 bg-[#F0BC00] px-2.5 py-0.5 text-[19px] font-bold text-[#1D2632]">0{idx + 1}</span>
-            <div className="flex flex-col gap-1.5">
-              <div className="text-[25px] leading-[1.35] text-[#1D2632]">{r.main}</div>
-              <a href={r.url} target="_blank" rel="noopener noreferrer" className="slide-mono self-start text-[20px] !text-[#364658] underline">
+    <section className="flex min-w-0 flex-col">
+      <h2
+        className={`slide-mono m-0 border-b-[3px] border-[#1D2632] pb-2 text-[22px] font-bold uppercase tracking-[0.06em] text-[#1D2632] ${animated ? "slide-row-in" : ""}`}
+        style={delay(baseDelay, animated)}
+      >
+        {heading}
+      </h2>
+      {refs.map((r, idx) => (
+        <div
+          key={r.url}
+          className={`flex items-start gap-4 border-b border-[#CFCAC0] py-4 ${animated ? "slide-row-in" : ""}`}
+          style={delay(baseDelay + 80 + idx * 90, animated)}
+        >
+          <span className="slide-mono shrink-0 bg-[#F0BC00] px-2 py-0.5 text-[17px] font-bold text-[#1D2632]">
+            {String(startIndex + idx).padStart(2, "0")}
+          </span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="text-[23px] leading-[1.32] text-[#1D2632]">
+              {r.before}
+              <strong className="font-bold">{r.highlight}</strong>
+              {r.after}
+            </div>
+            {links ? (
+              <a href={r.url} target="_blank" rel="noopener noreferrer" className="slide-mono self-start text-[19px] !text-[#364658] underline">
                 {r.label}
               </a>
-            </div>
+            ) : (
+              <span className="slide-mono self-start text-[19px] text-[#364658] underline">{r.label}</span>
+            )}
           </div>
-        ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Slide13Sources({ animated }: { animated: boolean }) {
+  return (
+    <LightFrame badge="REFERÊNCIAS" title="FONTES" folha="14/14" footerLeft="Acesso em: 20 nov. 2026." animated={animated}>
+      <div className="mt-7 grid grid-cols-2 gap-x-14">
+        <SourceColumn heading="Artigos científicos · autores brasileiros" refs={ARTICLE_REFS} startIndex={1} baseDelay={120} animated={animated} />
+        <SourceColumn heading="Pesquisa da indústria e entrevista" refs={SURVEY_REFS} startIndex={ARTICLE_REFS.length + 1} baseDelay={260} animated={animated} />
       </div>
     </LightFrame>
   );
@@ -1147,12 +1211,26 @@ const SLIDE_COMPONENTS = [
   Slide13Sources,
 ] as const;
 
-export function SlideView({ slide, animated = true, join = null }: { slide: number; animated?: boolean; join?: SlideJoin | null }) {
+export function SlideView({
+  slide,
+  animated = true,
+  join = null,
+  links = true,
+}: {
+  slide: number;
+  animated?: boolean;
+  join?: SlideJoin | null;
+  links?: boolean;
+}) {
   const idx = Math.max(0, Math.min(SLIDE_COUNT - 1, slide));
   if (idx === 0) return <Slide0Join key={idx} animated={animated} join={join} />;
   const Comp = SLIDE_COMPONENTS[idx] ?? Slide0Join;
   // key={idx} garante que as animações de entrada reiniciem ao trocar de folha.
-  return <Comp key={idx} animated={animated} />;
+  return (
+    <SlideLinksContext.Provider value={links}>
+      <Comp key={idx} animated={animated} />
+    </SlideLinksContext.Provider>
+  );
 }
 
 /** Miniatura escalada de um slide (1920×1080) para pré-visualização no painel ou grade. */
@@ -1162,7 +1240,7 @@ export function SlideThumbnail({ slide, width = 320, animated = false }: { slide
   return (
     <div className="relative overflow-hidden rounded-lg border border-line-3 bg-[#1D2632]" style={{ width, height }}>
       <div style={{ width: 1920, height: 1080, transform: `scale(${scale})`, transformOrigin: "top left", pointerEvents: "none" }}>
-        <SlideView slide={slide} animated={animated} />
+        <SlideView slide={slide} animated={animated} links={false} />
       </div>
     </div>
   );
@@ -1196,7 +1274,7 @@ export function ResponsiveSlideFrame({
   return (
     <div ref={ref} className={`relative aspect-video w-full overflow-hidden bg-[#1D2632] ${className}`}>
       <div style={{ width: 1920, height: 1080, transform: `scale(${scale})`, transformOrigin: "top left", pointerEvents: "none" }}>
-        <SlideView slide={slide} animated={animated} />
+        <SlideView slide={slide} animated={animated} links={false} />
       </div>
     </div>
   );

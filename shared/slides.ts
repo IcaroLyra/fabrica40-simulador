@@ -136,7 +136,7 @@ export const SLIDES: readonly SlideMeta[] = [
     num: "14",
     badge: "REFERÊNCIAS",
     title: "Fontes",
-    subtitle: "Sondagem original da CNI, entrevista e reportagens",
+    subtitle: "Artigos científicos, sondagem da CNI e entrevista",
     speakerNote: "Mostre onde conferir o gráfico na sondagem original da CNI. As referências técnicas também aparecem no rodapé dos slides sobre cada tecnologia.",
     theme: "light",
   },

@@ -135,10 +135,10 @@ function GearDiagram({ animated }: { animated: boolean }) {
       <line x1={cx} y1={68} x2={cx} y2={cy + rOut + 42} stroke={YELLOW} strokeWidth="1.8" strokeDasharray="18 7 4 7" />
 
       {/* Z = 14 */}
-      <text x={cx + rOut + 18} y={cy - 12} fill="#C8D0D8" fontSize="21" fontFamily="IBM Plex Mono, JetBrains Mono, monospace" fontWeight="500">
+      <text x={460} y={430} fill="#C8D0D8" fontSize="24" fontFamily="IBM Plex Mono, JetBrains Mono, monospace" fontWeight="500">
         Z = 14
       </text>
-      <text x={pCx + 10} y={pCy + 132} textAnchor="middle" fill="#9EA8B4" fontSize="18" fontFamily="IBM Plex Mono, JetBrains Mono, monospace">
+      <text x={460} y={466} fill="#9EA8B4" fontSize="22" fontFamily="IBM Plex Mono, JetBrains Mono, monospace">
         Z = 7 · 2×
       </text>
     </svg>
@@ -147,7 +147,7 @@ function GearDiagram({ animated }: { animated: boolean }) {
 
 function SlideBadge({ children, animated = true }: { children: string; animated?: boolean }) {
   return (
-    <span className={`slide-mono inline-block self-start bg-[#F0BC00] px-[16px] py-[6px] text-[19px] font-bold tracking-[.06em] text-[#1D2632] uppercase ${animated ? "slide-badge-pop" : ""}`}>
+    <span className={`slide-mono inline-block self-start bg-[#F0BC00] px-[16px] py-[6px] text-[24px] font-bold tracking-[.06em] text-[#1D2632] uppercase ${animated ? "slide-badge-pop" : ""}`}>
       {children}
     </span>
   );
@@ -156,12 +156,44 @@ function SlideBadge({ children, animated = true }: { children: string; animated?
 /** Desligado nas miniaturas: elas ficam dentro de botões e não devem conter links focáveis. */
 const SlideLinksContext = createContext(true);
 
-function SlideSource({ href, children }: { href: string; children: ReactNode }) {
-  if (!useContext(SlideLinksContext)) return <span>{children}</span>;
+/** Lista de tópicos padrão dos slides: uma ideia por tópico, marcador quadrado amarelo. */
+function BulletList({
+  items,
+  animated,
+  size = "text-[38px]",
+  color = "text-[#1D2632]",
+  className = "",
+  baseDelay = 100,
+}: {
+  items: string[];
+  animated: boolean;
+  size?: string;
+  color?: string;
+  className?: string;
+  baseDelay?: number;
+}) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="!text-inherit underline">
-      {children}
-    </a>
+    <ul className={`m-0 flex list-none flex-col gap-5 p-0 leading-[1.3] ${size} ${color} ${className}`}>
+      {items.map((t, i) => (
+        <li key={t} className={`flex items-start gap-4 ${animated ? "slide-stagger" : ""}`} style={delay(baseDelay + i * 120, animated)}>
+          <span className="mt-[0.4em] h-[14px] w-[14px] shrink-0 bg-[#F0BC00]" aria-hidden="true" />
+          <span>{t}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SlideSource({ href, children, prefix = true }: { href: string; children: ReactNode; prefix?: boolean }) {
+  const label = prefix ? "Fonte: " : "";
+  if (!useContext(SlideLinksContext)) return <span>{label}{children}</span>;
+  return (
+    <>
+      {label}
+      <a href={href} target="_blank" rel="noopener noreferrer" className="!text-inherit underline">
+        {children}
+      </a>
+    </>
   );
 }
 
@@ -198,7 +230,7 @@ function LightFrame({
             <h1 className="slide-disp m-0 mt-[24px] text-[88px] font-bold uppercase leading-[0.96] tracking-[-0.005em] text-[#1D2632]">{title}</h1>
           </div>
           <div className="flex min-h-0 grow flex-col">{children}</div>
-          <footer className="slide-mono mt-auto flex flex-col gap-2.5 pt-3 text-[19px] text-[#5B6470]">
+          <footer className="slide-mono mt-auto flex flex-col gap-2.5 pt-3 text-[24px] text-[#5B6470]">
             <div className="h-[3px] w-full bg-[#D5CFC2]">
               <div className={`h-full bg-[#1D2632] ${animated ? "slide-bar-grow" : ""}`} style={{ width: `${pct}%`, ...(delay(120, animated) ?? {}) }} />
             </div>
@@ -242,7 +274,7 @@ function DarkFrame({
           <h1 className="slide-disp m-0 mt-[24px] text-[88px] font-bold uppercase leading-[0.96] tracking-[-0.005em] text-[#F1ECE1]">{title}</h1>
         </div>
         <div className="flex min-h-0 grow flex-col">{children}</div>
-        <footer className="slide-mono mt-auto flex flex-col gap-2.5 pt-3 text-[19px] text-[#9EA8B4]">
+        <footer className="slide-mono mt-auto flex flex-col gap-2.5 pt-3 text-[24px] text-[#9EA8B4]">
           <div className="h-[3px] w-full bg-[#313D4C]">
             <div className={`h-full bg-[#F0BC00] ${animated ? "slide-bar-grow" : ""}`} style={{ width: `${pct}%`, ...(delay(120, animated) ?? {}) }} />
           </div>
@@ -274,7 +306,7 @@ function Slide0Join({ animated, join = null }: { animated: boolean; join?: Slide
       <div className="box-border flex min-h-0 grow flex-col px-[42px] pb-[28px] pt-[42px]">
         <div className="box-border flex h-full w-full items-center justify-between gap-[80px] border border-[#6E7884] px-[110px]">
           <div className={`flex max-w-[860px] flex-col ${animated ? "slide-enter" : ""}`}>
-            <div className="slide-mono flex items-center gap-3 text-[20px] font-semibold tracking-[.14em] text-[#F0BC00]">
+            <div className="slide-mono flex items-center gap-3 text-[26px] font-semibold tracking-[.14em] text-[#F0BC00]">
               <span className={`inline-block h-3 w-3 rounded-full bg-[#F0BC00] ${animated ? "slide-pulse-dot" : ""}`} aria-hidden="true" />
               <span>FÁBRICA 4.0 · SIMULADOR</span>
             </div>
@@ -283,23 +315,23 @@ function Slide0Join({ animated, join = null }: { animated: boolean; join?: Slide
               <br />
               NA SALA
             </h1>
-            <ol className={`slide-mono m-0 mt-[44px] flex list-none flex-col gap-5 p-0 text-[28px] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(160, animated)}>
+            <ol className={`slide-mono m-0 mt-[44px] flex list-none flex-col gap-5 p-0 text-[34px] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(160, animated)}>
               <li className="flex items-center gap-4">
-                <span className="flex h-[44px] w-[44px] items-center justify-center bg-[#F0BC00] text-[24px] font-bold text-[#1D2632]">1</span>
+                <span className="flex h-[44px] w-[44px] items-center justify-center bg-[#F0BC00] text-[30px] font-bold text-[#1D2632]">1</span>
                 Aponte a câmera do celular para o QR Code
               </li>
               <li className="flex items-center gap-4">
-                <span className="flex h-[44px] w-[44px] items-center justify-center bg-[#F0BC00] text-[24px] font-bold text-[#1D2632]">2</span>
+                <span className="flex h-[44px] w-[44px] items-center justify-center bg-[#F0BC00] text-[30px] font-bold text-[#1D2632]">2</span>
                 Digite o nome da sua equipe
               </li>
               <li className="flex items-center gap-4">
-                <span className="flex h-[44px] w-[44px] items-center justify-center bg-[#F0BC00] text-[24px] font-bold text-[#1D2632]">3</span>
+                <span className="flex h-[44px] w-[44px] items-center justify-center bg-[#F0BC00] text-[30px] font-bold text-[#1D2632]">3</span>
                 Aguarde o início da apresentação
               </li>
             </ol>
             <div className={`mt-[40px] max-w-[820px] border-l-[6px] border-[#F0BC00] pl-6 ${animated ? "slide-stagger" : ""}`} style={delay(300, animated)}>
               <div className="slide-disp text-[46px] font-bold uppercase leading-none text-[#F0BC00]">Vai ter simulação no final!</div>
-              <p className="m-0 mt-3 text-[26px] leading-[1.4] text-[#F1ECE1]">
+              <p className="m-0 mt-3 text-[30px] leading-[1.4] text-[#F1ECE1]">
                 Entre agora pelo celular para participar: as equipes vão tomar decisões numa fábrica virtual e comparar os resultados.
               </p>
             </div>
@@ -311,13 +343,13 @@ function Slide0Join({ animated, join = null }: { animated: boolean; join?: Slide
                   <JoinQr url={join.url} loopback={join.loopback} size={440} label={`QR Code de acesso à sala ${join.code}`} />
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <span className="text-[22px] text-[#A8B2BE]">Código da sala</span>
+                  <span className="text-[26px] text-[#A8B2BE]">Código da sala</span>
                   <span className="slide-mono text-[72px] font-bold leading-none tracking-[.14em] text-[#F1ECE1]">{join.code}</span>
-                  <span className="slide-mono text-[22px] text-[#A8B2BE]">{join.host}</span>
+                  <span className="slide-mono text-[26px] text-[#A8B2BE]">{join.host}</span>
                 </div>
               </>
             ) : (
-              <div className="flex h-[440px] w-[440px] items-center justify-center border-2 border-dashed border-[#6E7884] p-10 text-center text-[26px] leading-[1.4] text-[#A8B2BE]">
+              <div className="flex h-[440px] w-[440px] items-center justify-center border-2 border-dashed border-[#6E7884] p-10 text-center text-[30px] leading-[1.4] text-[#A8B2BE]">
                 O QR Code aparece aqui quando o telão está ligado a uma sala ao vivo.
               </div>
             )}
@@ -339,7 +371,7 @@ function Slide1Cover({ animated }: { animated: boolean }) {
         <div className="box-border flex h-full w-full flex-col justify-between border border-[#6E7884] px-[84px] pb-[44px] pt-[56px]">
           <div className="flex items-start justify-between gap-8">
             <div className={`flex max-w-[980px] flex-col ${animated ? "slide-enter" : ""}`}>
-              <div className="slide-mono flex items-center gap-3 text-[20px] font-semibold tracking-[.14em] text-[#F0BC00]">
+              <div className="slide-mono flex items-center gap-3 text-[26px] font-semibold tracking-[.14em] text-[#F0BC00]">
                 <span className={`inline-block h-3 w-3 rounded-full bg-[#F0BC00] ${animated ? "slide-pulse-dot" : ""}`} aria-hidden="true" />
                 <span>SENAI · ELETROMECÂNICA · AIT-ELM-02</span>
               </div>
@@ -350,7 +382,7 @@ function Slide1Cover({ animated }: { animated: boolean }) {
                 <br />
                 INDÚSTRIA 4.0
               </h1>
-              <p className={`m-0 mt-[28px] text-[29px] font-normal text-[#A8B2BE] ${animated ? "slide-stagger" : ""}`} style={delay(160, animated)}>
+              <p className={`m-0 mt-[28px] text-[34px] font-normal text-[#A8B2BE] ${animated ? "slide-stagger" : ""}`} style={delay(160, animated)}>
                 Oito tecnologias para entender como uma fábrica conectada funciona.
               </p>
             </div>
@@ -364,9 +396,9 @@ function Slide1Cover({ animated }: { animated: boolean }) {
               { label: "PROFESSOR", lines: ["Anderson de Candido Vieira"] },
             ].map((col, idx) => (
               <div key={col.label} className={`flex flex-col px-6 py-4 ${idx > 0 ? "border-l border-[#6E7884]" : ""}`}>
-                <span className="slide-mono text-[18px] font-semibold tracking-[.06em] text-[#F0BC00]">{col.label}</span>
+                <span className="slide-mono text-[24px] font-semibold tracking-[.06em] text-[#F0BC00]">{col.label}</span>
                 <div className={`mt-2 h-[5px] w-full bg-[#F0BC00] ${animated ? "slide-bar-grow slide-bar-shimmer" : ""}`} style={delay(280 + idx * 100, animated)} />
-                <div className="mt-3.5 flex flex-col gap-0.5 text-[24px] leading-[1.35] text-[#D7DDE5]">
+                <div className="mt-3.5 flex flex-col gap-0.5 text-[30px] leading-[1.35] text-[#D7DDE5]">
                   {col.lines.map((line, lineIdx) => (
                     <span key={line} className={animated ? "slide-row-in" : ""} style={delay(340 + idx * 100 + lineIdx * 70, animated)}>
                       {line}
@@ -400,19 +432,23 @@ function Slide2Intro({ animated }: { animated: boolean }) {
     >
       <div className="mt-8 grid grow grid-cols-[1.02fr_1fr] items-center gap-[90px]">
         <div className={`flex flex-col gap-8 ${animated ? "slide-stagger" : ""}`} style={delay(120, animated)}>
-          <p className="m-0 text-[34px] font-normal leading-[1.38] text-[#1D2632]">
-            É a fábrica conectada. Máquinas, sistemas e pessoas trocam informação o tempo todo, e a produção passa a ser guiada por dados.
-          </p>
-          <p className="m-0 text-[26px] leading-[1.45] text-[#5B6470]">Por isso também é chamada de quarta revolução industrial.</p>
+          <BulletList
+            animated={false}
+            items={[
+              "É a fábrica conectada.",
+              "Máquinas, sistemas e pessoas trocam informação o tempo todo, e a produção passa a ser guiada por dados.",
+            ]}
+          />
+          <p className="m-0 text-[30px] leading-[1.45] text-[#5B6470]">Por isso também é chamada de quarta revolução industrial.</p>
         </div>
 
         <div className="flex flex-col gap-7">
-          <div className={`slide-mono text-[22px] leading-[1.45] text-[#4C5662] ${animated ? "slide-stagger" : ""}`} style={delay(160, animated)}>
+          <div className={`slide-mono text-[26px] leading-[1.45] text-[#4C5662] ${animated ? "slide-stagger" : ""}`} style={delay(160, animated)}>
             Empresas industriais pesquisadas que usavam pelo menos uma tecnologia digital
           </div>
           <div className="flex flex-col gap-7">
             <div className="flex items-center gap-6">
-              <span className="slide-mono w-[68px] text-[22px] text-[#4C5662]">2016</span>
+              <span className="slide-mono w-[68px] text-[26px] text-[#4C5662]">2016</span>
               <div className="flex grow items-start gap-5">
                 <div className={`h-[64px] w-[48%] shrink-0 bg-[#1D2632] ${animated ? "slide-bar-grow" : ""}`} style={delay(240, animated)} />
                 <div className={`flex grow flex-col items-start ${animated ? "slide-stagger" : ""}`} style={delay(360, animated)}>
@@ -424,7 +460,7 @@ function Slide2Intro({ animated }: { animated: boolean }) {
               </div>
             </div>
             <div className="flex items-center gap-6">
-              <span className="slide-mono w-[68px] text-[22px] text-[#4C5662]">2021</span>
+              <span className="slide-mono w-[68px] text-[26px] text-[#4C5662]">2021</span>
               <div className="flex grow items-start gap-5">
                 <div className={`h-[64px] w-[69%] shrink-0 bg-[#F0BC00] ${animated ? "slide-bar-grow slide-bar-shimmer" : ""}`} style={delay(420, animated)} />
                 <div className={`flex grow flex-col items-start ${animated ? "slide-stagger" : ""}`} style={delay(560, animated)}>
@@ -436,11 +472,11 @@ function Slide2Intro({ animated }: { animated: boolean }) {
               </div>
             </div>
           </div>
-          <div className={`slide-mono inline-flex self-start items-center gap-2.5 border border-[#1D2632] bg-[#E3DFD3] px-4 py-2 text-[20px] font-bold text-[#1D2632] ${animated ? "slide-pop-in" : ""}`} style={delay(880, animated)}>
+          <div className={`slide-mono inline-flex self-start items-center gap-2.5 border border-[#1D2632] bg-[#E3DFD3] px-4 py-2 text-[26px] font-bold text-[#1D2632] ${animated ? "slide-pop-in" : ""}`} style={delay(880, animated)}>
             <span className={animated ? "slide-arrow-pulse" : ""} aria-hidden="true">↑</span>
             <span>Diferença de 21 pontos percentuais</span>
           </div>
-          <p className="m-0 text-[22px] leading-[1.4] text-[#5B6470]">
+          <p className="m-0 text-[26px] leading-[1.4] text-[#5B6470]">
             A pesquisa avaliou 10 tecnologias em 2016 e 18 em 2021.
           </p>
         </div>
@@ -466,9 +502,9 @@ function Slide3List({ animated }: { animated: boolean }) {
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="bg-[#DDD8CE]">
-              <th className="slide-mono w-[32%] border-b border-[#A8A397] px-6 py-3.5 text-[20px] font-bold tracking-[.05em] text-[#1D2632]">ITEM</th>
-              <th className="slide-mono w-[32%] border-b border-l border-[#A8A397] px-6 py-3.5 text-[20px] font-bold tracking-[.05em] text-[#1D2632]">TECNOLOGIA</th>
-              <th className="slide-mono w-[36%] border-b border-l border-[#A8A397] px-6 py-3.5 text-[20px] font-bold tracking-[.05em] text-[#1D2632]">PARA QUE SERVE</th>
+              <th className="slide-mono w-[12%] border-b border-[#A8A397] px-6 py-3.5 text-[26px] font-bold tracking-[.05em] text-[#1D2632]">ITEM</th>
+              <th className="slide-mono w-[34%] border-b border-l border-[#A8A397] px-6 py-3.5 text-[26px] font-bold tracking-[.05em] text-[#1D2632]">TECNOLOGIA</th>
+              <th className="slide-mono w-[54%] border-b border-l border-[#A8A397] px-6 py-3.5 text-[26px] font-bold tracking-[.05em] text-[#1D2632]">PARA QUE SERVE</th>
             </tr>
           </thead>
           <tbody>
@@ -478,11 +514,11 @@ function Slide3List({ animated }: { animated: boolean }) {
                 className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-row-in slide-row-scan" : ""}`}
                 style={animated ? { animationDelay: `${90 + idx * 55}ms, ${1000 + idx * 950}ms` } : undefined}
               >
-                <td className="slide-mono px-6 py-[13px] text-[22px] font-bold text-[#39424E]">
-                  <span className="inline-block bg-[#F0BC00] px-2.5 py-0.5 text-[19px] text-[#1D2632]">{num}</span>
+                <td className="slide-mono px-6 py-[13px] text-[26px] font-bold text-[#39424E]">
+                  <span className="inline-block bg-[#F0BC00] px-2.5 py-0.5 text-[24px] text-[#1D2632]">{num}</span>
                 </td>
-                <td className="border-l border-[#C4BFB4] px-6 py-[13px] text-[23px] font-medium text-[#1D2632]">{tech}</td>
-                <td className="border-l border-[#C4BFB4] px-6 py-[13px] text-[23px] text-[#39424E]">{desc}</td>
+                <td className="border-l border-[#C4BFB4] px-6 py-[13px] text-[26px] font-medium text-[#1D2632]">{tech}</td>
+                <td className="border-l border-[#C4BFB4] px-6 py-[13px] text-[26px] text-[#39424E]">{desc}</td>
               </tr>
             ))}
           </tbody>
@@ -502,10 +538,10 @@ function Slide4Cloud({ animated }: { animated: boolean }) {
     <LightFrame badge="ITEM 01/08" title="COMPUTAÇÃO EM NUVEM" folha="05/14" footerLeft={<SlideSource href="https://csrc.nist.gov/pubs/sp/800/145/final">NIST · Definição de computação em nuvem</SlideSource>} animated={animated}>
       <div className="mt-10 grid grow grid-cols-[0.95fr_1.05fr] items-start gap-[90px]">
         <div className={`flex flex-col gap-7 ${animated ? "slide-stagger" : ""}`} style={delay(120, animated)}>
-          <p className="m-0 text-[34px] leading-[1.38] text-[#1D2632]">
+          <p className="m-0 text-[38px] leading-[1.38] text-[#1D2632]">
             A nuvem oferece armazenamento e processamento sob demanda pela rede.
           </p>
-          <p className="m-0 text-[26px] leading-[1.45] text-[#5B6470]">
+          <p className="m-0 text-[30px] leading-[1.45] text-[#5B6470]">
             Por exemplo, uma fábrica pode enviar dados de produção para consultar relatórios de outro local.
           </p>
 
@@ -548,8 +584,8 @@ function Slide4Cloud({ animated }: { animated: boolean }) {
         <div className="flex flex-col">
           {items.map(([n, txt], idx) => (
             <div key={n} className={`flex items-start gap-7 border-t border-[#1D2632] py-6 ${animated ? "slide-row-in" : ""}`} style={delay(200 + idx * 130, animated)}>
-              <span className="slide-mono shrink-0 bg-[#F0BC00] px-3 py-1 text-[22px] font-bold text-[#1D2632]">{n}</span>
-              <p className="m-0 text-[27px] leading-[1.42] text-[#39424E]">{txt}</p>
+              <span className="slide-mono shrink-0 bg-[#F0BC00] px-3 py-1 text-[26px] font-bold text-[#1D2632]">{n}</span>
+              <p className="m-0 text-[30px] leading-[1.42] text-[#39424E]">{txt}</p>
             </div>
           ))}
         </div>
@@ -569,7 +605,7 @@ function Slide5Iot({ animated }: { animated: boolean }) {
   return (
     <LightFrame badge="ITEM 02/08" title="INTERNET DAS COISAS (IOT)" folha="06/14" footerLeft={<SlideSource href="https://www.energy.gov/sites/default/files/2020/04/f74/omguide_complete_w-eo-disclaimer.pdf">Departamento de Energia dos EUA · Análise de vibração</SlideSource>} animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
-        <p className={`m-0 max-w-[1220px] text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
+        <p className={`m-0 max-w-[1220px] text-[38px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           Máquinas e sensores ligados à rede enviam dados para que os sistemas acompanhem a operação.
         </p>
 
@@ -586,7 +622,7 @@ function Slide5Iot({ animated }: { animated: boolean }) {
                 </div>
               )}
               <div
-                className={`slide-disp flex h-[96px] items-center justify-center gap-3 whitespace-nowrap border border-[#1D2632] px-6 text-[27px] font-bold tracking-[.03em] ${
+                className={`slide-disp flex h-[96px] items-center justify-center gap-3 whitespace-nowrap border border-[#1D2632] px-6 text-[30px] font-bold tracking-[.03em] ${
                   s.kind === "alert" ? `bg-[#F0BC00] text-[#1D2632] ${animated ? "slide-alert-pulse" : ""}` : "bg-[#E7E3D9] text-[#1D2632]"
                 }`}
               >
@@ -611,7 +647,7 @@ function Slide5Iot({ animated }: { animated: boolean }) {
           ))}
         </div>
 
-        <p className={`m-0 max-w-[1440px] text-[26px] leading-[1.5] text-[#5B6470] ${animated ? "slide-stagger" : ""}`} style={delay(680, animated)}>
+        <p className={`m-0 max-w-[1440px] text-[30px] leading-[1.5] text-[#5B6470] ${animated ? "slide-stagger" : ""}`} style={delay(680, animated)}>
           Se a vibração do motor subir ao longo do tempo, a equipe pode investigar o rolamento e planejar a manutenção antes de uma falha. Esse é um exemplo de manutenção preditiva.
         </p>
       </div>
@@ -680,16 +716,22 @@ function Slide6BigData({ animated }: { animated: boolean }) {
   return (
     <DarkFrame badge="ITEM 03/08" title="BIG DATA" folha="07/14" footerLeft={<SlideSource href="https://www.nist.gov/publications/nist-big-data-interoperability-framework-volume-1-big-data-definitions-version-2">NIST · Definições de Big Data</SlideSource>} animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
-        <p className={`m-0 max-w-[1340px] text-[34px] leading-[1.38] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-          A fábrica gera muitos dados, de vários tipos e em ritmos diferentes. Big Data envolve tratar e analisar esses dados em escala para encontrar padrões.
-        </p>
+        <BulletList
+          animated={animated}
+          color="text-[#D7DDE5]"
+          className="max-w-[1340px]"
+          items={[
+            "A fábrica gera muitos dados, de vários tipos e em ritmos diferentes.",
+            "Big Data envolve tratar e analisar esses dados em escala para encontrar padrões.",
+          ]}
+        />
         <div className="grid grid-cols-3 gap-9">
           {cols.map((col, idx) => (
             <div key={col.h} className={`flex flex-col border border-[#445263] bg-[#242F3D] p-7 ${animated ? "slide-stagger" : ""}`} style={delay(200 + idx * 140, animated)}>
               <div className={`mb-5 h-[5px] w-full bg-[#F0BC00] ${animated ? "slide-bar-grow slide-bar-shimmer" : ""}`} style={delay(240 + idx * 140, animated)} />
               <BigDataViz kind={col.kind} animated={animated} />
-              <div className="slide-disp text-[38px] font-bold tracking-[.02em] text-[#F1ECE1]">{col.h}</div>
-              <p className="m-0 mt-2 text-[25px] leading-[1.4] text-[#A8B2BE]">{col.body}</p>
+              <div className="slide-disp text-[42px] font-bold tracking-[.02em] text-[#F1ECE1]">{col.h}</div>
+              <p className="m-0 mt-2 text-[30px] leading-[1.4] text-[#A8B2BE]">{col.body}</p>
             </div>
           ))}
         </div>
@@ -710,9 +752,13 @@ function Slide7Security({ animated }: { animated: boolean }) {
     <LightFrame badge="ITEM 04/08" title="SEGURANÇA DIGITAL" folha="08/14" footerLeft={<SlideSource href="https://www.cisa.gov/sites/default/files/publications/Cybersecurity_Best_Practices_for_Industrial_Control_Systems.pdf">CISA · Boas práticas de segurança industrial</SlideSource>} hazardLeft animated={animated}>
       <div className="mt-10 grid grow grid-cols-[0.88fr_1.12fr] items-start gap-[84px]">
         <div className="flex flex-col gap-7">
-          <p className={`m-0 text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-            Quanto mais coisa conectada, mais portas para um ataque. Uma invasão pode parar a produção inteira ou vazar projetos da empresa.
-          </p>
+          <BulletList
+            animated={animated}
+            items={[
+              "Quanto mais coisa conectada, mais portas para um ataque.",
+              "Uma invasão pode parar a produção inteira ou vazar projetos da empresa.",
+            ]}
+          />
 
           {/* Barreira de segmentação / firewall animada */}
           <div className={`border border-[#1D2632] bg-[#E4DFD3] px-6 py-4 ${animated ? "slide-stagger" : ""}`} style={delay(260, animated)}>
@@ -767,12 +813,12 @@ function Slide7Security({ animated }: { animated: boolean }) {
               style={delay(180 + idx * 120, animated)}
             >
               <span
-                className={`slide-mono shrink-0 bg-[#F0BC00] px-2.5 py-0.5 text-[22px] font-bold text-[#1D2632] ${animated ? "slide-check-pop" : ""}`}
+                className={`slide-mono shrink-0 bg-[#F0BC00] px-2.5 py-0.5 text-[26px] font-bold text-[#1D2632] ${animated ? "slide-check-pop" : ""}`}
                 style={delay(400 + idx * 450, animated)}
               >
                 [✓]
               </span>
-              <span className="text-[28px] leading-[1.35] text-[#39424E]">{item}</span>
+              <span className="text-[34px] leading-[1.35] text-[#39424E]">{item}</span>
             </div>
           ))}
         </div>
@@ -791,16 +837,23 @@ function Slide8DigitalMfg({ animated }: { animated: boolean }) {
     <LightFrame badge="ITEM 05/08" title="MANUFATURA DIGITAL" folha="09/14" footerLeft={<SlideSource href="https://www.nist.gov/digital-twins">NIST · Gêmeos digitais na manufatura</SlideSource>} animated={animated}>
       <div className="mt-8 flex flex-col gap-10">
         <div className={`flex items-center justify-between gap-8 ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-          <p className="m-0 max-w-[1280px] text-[32px] leading-[1.38] text-[#39424E]">
-            A manufatura digital usa software para planejar, simular e acompanhar a produção. Um gêmeo digital acompanha o equipamento real por meio de dados.
-          </p>
+          <BulletList
+            animated={false}
+            size="text-[34px]"
+            color="text-[#39424E]"
+            className="max-w-[1280px]"
+            items={[
+              "A manufatura digital usa software para planejar, simular e acompanhar a produção.",
+              "Um gêmeo digital acompanha o equipamento real por meio de dados.",
+            ]}
+          />
           {/* Mini indicador animado de Gêmeo Digital sincronizado */}
           <div className="flex shrink-0 items-center gap-3 border border-[#1D2632] bg-[#E4DFD3] px-5 py-3">
             <svg viewBox="0 0 44 44" className="h-11 w-11" aria-hidden="true">
               <rect x="6" y="10" width="22" height="22" fill="#1D2632" />
               <rect x="16" y="14" width="22" height="22" fill="none" stroke={YELLOW} strokeWidth="2.5" strokeDasharray="5 3" className={animated ? "slide-flow-dash" : ""} />
             </svg>
-            <div className="slide-mono text-[16px] font-bold leading-tight text-[#1D2632]">
+            <div className="slide-mono text-[24px] font-bold leading-tight text-[#1D2632]">
               GÊMEO
               <br />
               DIGITAL
@@ -811,17 +864,17 @@ function Slide8DigitalMfg({ animated }: { animated: boolean }) {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="bg-[#DDD8CE]">
-                <th className="slide-mono w-[25%] border-b border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">SITUAÇÃO</th>
-                <th className="slide-mono w-[36%] border-b border-l border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">JEITO TRADICIONAL</th>
-                <th className="slide-mono w-[39%] border-b border-l border-[#A8A397] bg-[#F0BC00]/35 px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">COM MANUFATURA DIGITAL</th>
+                <th className="slide-mono w-[25%] border-b border-[#A8A397] px-7 py-4 text-[26px] font-bold tracking-[.05em] text-[#1D2632]">SITUAÇÃO</th>
+                <th className="slide-mono w-[36%] border-b border-l border-[#A8A397] px-7 py-4 text-[26px] font-bold tracking-[.05em] text-[#1D2632]">JEITO TRADICIONAL</th>
+                <th className="slide-mono w-[39%] border-b border-l border-[#A8A397] bg-[#F0BC00]/35 px-7 py-4 text-[26px] font-bold tracking-[.05em] text-[#1D2632]">COM MANUFATURA DIGITAL</th>
               </tr>
             </thead>
             <tbody>
               {rows.map(([sit, trad, dig], idx) => (
                 <tr key={sit} className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-row-in" : ""}`} style={delay(180 + idx * 130, animated)}>
-                  <td className="px-7 py-6 text-[25px] font-medium text-[#1D2632]">{sit}</td>
-                  <td className="border-l border-[#C4BFB4] px-7 py-6 text-[25px] leading-[1.35] text-[#5B6470]">{trad}</td>
-                  <td className="border-l border-[#C4BFB4] bg-[#F0BC00]/15 px-7 py-6 text-[25px] font-medium leading-[1.35] text-[#1D2632]">{dig}</td>
+                  <td className="px-7 py-6 text-[30px] font-medium text-[#1D2632]">{sit}</td>
+                  <td className="border-l border-[#C4BFB4] px-7 py-6 text-[30px] leading-[1.35] text-[#5B6470]">{trad}</td>
+                  <td className="border-l border-[#C4BFB4] bg-[#F0BC00]/15 px-7 py-6 text-[30px] font-medium leading-[1.35] text-[#1D2632]">{dig}</td>
                 </tr>
               ))}
             </tbody>
@@ -865,8 +918,8 @@ function Slide9Additive({ animated }: { animated: boolean }) {
               )}
             </svg>
             <div className="flex flex-col gap-2.5">
-              <div className="slide-disp text-[38px] font-bold tracking-[.02em] text-[#1D2632]">SUBTRATIVA</div>
-              <p className="m-0 text-[25px] leading-[1.4] text-[#39424E]">
+              <div className="slide-disp text-[42px] font-bold tracking-[.02em] text-[#1D2632]">SUBTRATIVA</div>
+              <p className="m-0 text-[30px] leading-[1.4] text-[#39424E]">
                 Torno e fresa. Começa com um bloco e tira material até chegar na peça.
               </p>
             </div>
@@ -896,15 +949,15 @@ function Slide9Additive({ animated }: { animated: boolean }) {
               </g>
             </svg>
             <div className="flex flex-col gap-2.5">
-              <div className="slide-disp text-[38px] font-bold tracking-[.02em] text-[#1D2632]">ADITIVA</div>
-              <p className="m-0 text-[25px] leading-[1.4] text-[#1D2632]">
+              <div className="slide-disp text-[42px] font-bold tracking-[.02em] text-[#1D2632]">ADITIVA</div>
+              <p className="m-0 text-[30px] leading-[1.4] text-[#1D2632]">
                 Impressão 3D. A peça é construída camada por camada a partir de um modelo no computador.
               </p>
             </div>
           </div>
         </div>
 
-        <div className={`flex flex-col gap-1.5 text-[26px] leading-[1.48] text-[#5B6470] ${animated ? "slide-stagger" : ""}`} style={delay(380, animated)}>
+        <div className={`flex flex-col gap-1.5 text-[30px] leading-[1.48] text-[#5B6470] ${animated ? "slide-stagger" : ""}`} style={delay(380, animated)}>
           <p className="m-0">Usos na indústria: protótipos, gabaritos e peças de reposição produzidas sob demanda, com validação para o uso.</p>
           <p className="m-0">Materiais: plásticos, resinas e até metais.</p>
         </div>
@@ -930,10 +983,14 @@ function Slide10Vertical({ animated }: { animated: boolean }) {
     >
       <div className="mt-6 grid grow grid-cols-[0.8fr_1.2fr] items-center gap-[84px]">
         <div className={`flex flex-col gap-8 ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-          <p className="m-0 text-[34px] leading-[1.38] text-[#1D2632]">
-            Os sistemas da fábrica trocam dados, do sensor até a gestão. O sensor mede, o controlador lógico programável (CLP) comanda a máquina e os sistemas registram o que acontece.
-          </p>
-          <p className="m-0 text-[26px] leading-[1.45] text-[#5B6470]">Neste exemplo, um pedido recebido no ERP vira uma ordem acompanhada pelo MES.</p>
+          <BulletList
+            animated={false}
+            items={[
+              "Os sistemas da fábrica trocam dados, do sensor até a gestão.",
+              "O sensor mede, o controlador lógico programável (CLP) comanda a máquina e os sistemas registram o que acontece.",
+            ]}
+          />
+          <p className="m-0 text-[30px] leading-[1.45] text-[#5B6470]">Neste exemplo, um pedido recebido no ERP vira uma ordem acompanhada pelo MES.</p>
         </div>
 
         <div className="flex items-center gap-6">
@@ -950,10 +1007,10 @@ function Slide10Vertical({ animated }: { animated: boolean }) {
                   ...(animated ? { animationDelay: `${160 + (3 - idx) * 130}ms, ${900 + (3 - idx) * 900}ms` } : {}),
                 }}
               >
-                <span className="slide-disp text-[28px] font-bold tracking-[.04em]" style={{ color: lv.dark ? YELLOW : INK_DARK }}>
+                <span className="slide-disp text-[34px] font-bold tracking-[.04em]" style={{ color: lv.dark ? YELLOW : INK_DARK }}>
                   {lv.name}
                 </span>
-                <span className="text-[24px] font-normal">{lv.desc}</span>
+                <span className="text-[30px] font-normal">{lv.desc}</span>
               </div>
             ))}
           </div>
@@ -981,13 +1038,17 @@ function Slide11Robotics({ animated }: { animated: boolean }) {
     <LightFrame badge="ITEM 08/08" title="ROBÓTICA AVANÇADA" folha="12/14" footerLeft={<>
       <SlideSource href="https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-notas-tecnicas/nt_31_2018_cgnor_dsst_sit.pdf">Ministério do Trabalho · Robôs colaborativos</SlideSource>
       {" · "}
-      <SlideSource href="https://ifr.org/img/worldrobotics/Sources___Methods_WR_2025_Service_Robots.pdf">IFR · Veículos guiados (AGV)</SlideSource>
+      <SlideSource prefix={false} href="https://ifr.org/img/worldrobotics/Sources___Methods_WR_2025_Service_Robots.pdf">IFR · Veículos guiados (AGV)</SlideSource>
     </>} animated={animated}>
       <div className="mt-10 grid grow grid-cols-[0.82fr_1.18fr] items-start gap-[76px]">
         <div className="flex flex-col gap-8">
-          <p className={`m-0 text-[34px] leading-[1.38] text-[#1D2632] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
-            Robôs industriais podem operar em células isoladas ou em aplicações colaborativas. Sensores ajudam a detectar peças e acompanhar o ambiente.
-          </p>
+          <BulletList
+            animated={animated}
+            items={[
+              "Robôs industriais podem operar em células isoladas ou em aplicações colaborativas.",
+              "Sensores ajudam a detectar peças e acompanhar o ambiente.",
+            ]}
+          />
 
           {/* Dois exemplos de aplicação industrial */}
           <div className={`border border-[#1D2632] bg-[#E4DFD3] px-6 py-5 ${animated ? "slide-stagger" : ""}`} style={delay(240, animated)}>
@@ -1025,8 +1086,8 @@ function Slide11Robotics({ animated }: { animated: boolean }) {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="bg-[#DDD8CE]">
-                <th className="slide-mono w-[36%] border-b border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">TIPO</th>
-                <th className="slide-mono w-[64%] border-b border-l border-[#A8A397] px-7 py-4 text-[21px] font-bold tracking-[.05em] text-[#1D2632]">O QUE FAZ</th>
+                <th className="slide-mono w-[36%] border-b border-[#A8A397] px-7 py-4 text-[26px] font-bold tracking-[.05em] text-[#1D2632]">TIPO</th>
+                <th className="slide-mono w-[64%] border-b border-l border-[#A8A397] px-7 py-4 text-[26px] font-bold tracking-[.05em] text-[#1D2632]">O QUE FAZ</th>
               </tr>
             </thead>
             <tbody>
@@ -1036,13 +1097,13 @@ function Slide11Robotics({ animated }: { animated: boolean }) {
                   className={`${idx > 0 ? "border-t border-[#C4BFB4]" : ""} ${animated ? "slide-row-in slide-row-scan" : ""}`}
                   style={animated ? { animationDelay: `${160 + idx * 110}ms, ${1000 + idx * 1400}ms` } : undefined}
                 >
-                  <td className="px-7 py-6 text-[25px] font-medium text-[#1D2632]">
+                  <td className="px-7 py-6 text-[30px] font-medium text-[#1D2632]">
                     <div className="flex items-center gap-4">
-                      <span className="slide-mono bg-[#F0BC00] px-2.5 py-0.5 text-[18px] font-bold text-[#1D2632]">{num}</span>
+                      <span className="slide-mono bg-[#F0BC00] px-2.5 py-0.5 text-[24px] font-bold text-[#1D2632]">{num}</span>
                       <span>{tipo}</span>
                     </div>
                   </td>
-                  <td className="border-l border-[#C4BFB4] px-7 py-6 text-[25px] leading-[1.35] text-[#39424E]">{desc}</td>
+                  <td className="border-l border-[#C4BFB4] px-7 py-6 text-[30px] leading-[1.35] text-[#39424E]">{desc}</td>
                 </tr>
               ))}
             </tbody>
@@ -1064,7 +1125,7 @@ function Slide12Conclusion({ animated }: { animated: boolean }) {
   return (
     <DarkFrame badge="CONCLUSÃO" title="TECNOLOGIAS TRABALHANDO JUNTAS" folha="13/14" animated={animated}>
       <div className="mt-10 flex flex-col gap-12">
-        <p className={`m-0 max-w-[1380px] text-[34px] leading-[1.38] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
+        <p className={`m-0 max-w-[1380px] text-[38px] leading-[1.38] text-[#D7DDE5] ${animated ? "slide-stagger" : ""}`} style={delay(100, animated)}>
           Neste exemplo, a fábrica usa os dados de vibração do motor para decidir quando fazer a manutenção.
         </p>
         <div className="flex flex-col">
@@ -1076,9 +1137,9 @@ function Slide12Conclusion({ animated }: { animated: boolean }) {
                 className={`flex flex-col gap-2 border border-[#445263] bg-[#242F3D] p-5 ${animated ? "slide-stagger slide-step-pulse" : ""}`}
                 style={animated ? { animationDelay: `${220 + idx * 120}ms, ${1100 + idx * 950}ms` } : undefined}
               >
-                <span className="slide-mono inline-block self-start bg-[#F0BC00] px-2.5 py-0.5 text-[19px] font-bold text-[#1D2632]">{n}</span>
-                <div className="slide-disp mt-1 text-[30px] font-bold leading-tight text-[#F1ECE1]">{title}</div>
-                <div className="text-[22px] leading-[1.35] text-[#A8B2BE]">{sub}</div>
+                <span className="slide-mono inline-block self-start bg-[#F0BC00] px-2.5 py-0.5 text-[24px] font-bold text-[#1D2632]">{n}</span>
+                <div className="slide-disp mt-1 text-[34px] font-bold leading-tight text-[#F1ECE1]">{title}</div>
+                <div className="text-[26px] leading-[1.35] text-[#A8B2BE]">{sub}</div>
               </div>
             ))}
           </div>
@@ -1149,7 +1210,7 @@ function SourceColumn({
   return (
     <section className="flex min-w-0 flex-col">
       <h2
-        className={`slide-mono m-0 border-b-[3px] border-[#1D2632] pb-2 text-[22px] font-bold uppercase tracking-[0.06em] text-[#1D2632] ${animated ? "slide-row-in" : ""}`}
+        className={`slide-mono m-0 border-b-[3px] border-[#1D2632] pb-2 text-[26px] font-bold uppercase tracking-[0.06em] text-[#1D2632] ${animated ? "slide-row-in" : ""}`}
         style={delay(baseDelay, animated)}
       >
         {heading}
@@ -1160,21 +1221,21 @@ function SourceColumn({
           className={`flex items-start gap-4 border-b border-[#CFCAC0] py-4 ${animated ? "slide-row-in" : ""}`}
           style={delay(baseDelay + 80 + idx * 90, animated)}
         >
-          <span className="slide-mono shrink-0 bg-[#F0BC00] px-2 py-0.5 text-[17px] font-bold text-[#1D2632]">
+          <span className="slide-mono shrink-0 bg-[#F0BC00] px-2 py-0.5 text-[24px] font-bold text-[#1D2632]">
             {String(startIndex + idx).padStart(2, "0")}
           </span>
           <div className="flex min-w-0 flex-col gap-1">
-            <div className="text-[23px] leading-[1.32] text-[#1D2632]">
+            <div className="text-[26px] leading-[1.32] text-[#1D2632]">
               {r.before}
               <strong className="font-bold">{r.highlight}</strong>
               {r.after}
             </div>
             {links ? (
-              <a href={r.url} target="_blank" rel="noopener noreferrer" className="slide-mono self-start text-[19px] !text-[#364658] underline">
+              <a href={r.url} target="_blank" rel="noopener noreferrer" className="slide-mono self-start text-[24px] !text-[#364658] underline">
                 {r.label}
               </a>
             ) : (
-              <span className="slide-mono self-start text-[19px] text-[#364658] underline">{r.label}</span>
+              <span className="slide-mono self-start text-[24px] text-[#364658] underline">{r.label}</span>
             )}
           </div>
         </div>

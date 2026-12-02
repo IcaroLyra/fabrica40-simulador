@@ -524,3 +524,15 @@ export const CHECKLIST = [
   "Saber de onde vem cada informação (fonte no rodapé de cada slide e slide 14).",
   "Falar olhando para a turma, não para a tela; apontar para os diagramas.",
 ];
+
+/** Exemplos de serviços e produtos de mercado, por slide (não aparecem nos slides). */
+export const EXEMPLOS = {
+  5: ["No dia a dia: Google Drive e OneDrive.", "Em empresas: AWS, Microsoft Azure e Google Cloud."],
+  6: ["AWS IoT Core e Azure IoT Hub: serviços que recebem os dados enviados por sensores e equipamentos."],
+  7: ["Google BigQuery: consulta grandes volumes de dados.", "Microsoft Power BI: transforma dados em painéis e gráficos."],
+  8: ["Verificação em duas etapas nas contas.", "Firewall entre redes e backup em nuvem."],
+  9: ["Siemens Tecnomatix: software de simulação de fábrica e de linhas de produção."],
+  10: ["Impressoras 3D e programas fatiadores, como o UltiMaker Cura, que prepara o modelo para impressão."],
+  11: ["ERP: SAP e TOTVS.", "SCADA: Siemens WinCC."],
+  12: ["Cobots: Universal Robots.", "Drones usados em inspeção: DJI."],
+};

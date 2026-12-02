@@ -2,7 +2,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { PESSOAS, DONO, MAPA, SLIDES, BASICO, SIMULACAO, PERGUNTAS_GERAIS, GLOSSARIO, CHECKLIST } from "./conteudo.mjs";
+import { PESSOAS, DONO, MAPA, SLIDES, BASICO, SIMULACAO, EXEMPLOS, PERGUNTAS_GERAIS, GLOSSARIO, CHECKLIST } from "./conteudo.mjs";
 
 const OUT = process.argv[2];
 const TMP = process.argv[3];
@@ -78,6 +78,7 @@ function slideCompleto(n) {
       <div class="lbl">Sugestão de fala (use suas palavras)</div>
       <div class="fala">${s.fala.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
       <div class="lbl">Não pode esquecer</div><div class="pontos">${ul(s.pontos)}</div>
+      ${EXEMPLOS[n] ? `<div class="lbl">Exemplos de serviços e produtos do mercado (não estão no slide)</div>${ul(EXEMPLOS[n])}` : ""}
       <div class="lbl">Perguntas que podem fazer</div>${qa}
       <div class="dica"><b>Dica:</b> ${esc(s.dica)}</div>
       ${s.transicao ? `<div class="trans"><b>Transição:</b> ${esc(s.transicao)}</div>` : ""}
@@ -143,7 +144,7 @@ function basicoDe(n) {
   const b = BASICO[n];
   const dono = PESSOAS[DONO[n]].curto;
   return `<div class="basico"><div class="h"><span class="n">${String(n).padStart(2, "0")}</span>${esc(SLIDES[n].titulo)} <span class="quem">· ${esc(dono)}</span></div>
-    <p><b>Ideia central:</b> ${esc(b.ideia)}</p>${ul(b.chaves)}</div>`;
+    <p><b>Ideia central:</b> ${esc(b.ideia)}</p>${ul(b.chaves)}${EXEMPLOS[n] ? `<p><b>Exemplos de mercado:</b> ${esc(EXEMPLOS[n].join(" "))}</p>` : ""}</div>`;
 }
 
 function html(chave) {

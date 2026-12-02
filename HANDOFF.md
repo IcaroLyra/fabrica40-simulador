@@ -52,6 +52,8 @@ equipes da turma votam pelo celular em 5 cenários de uma fábrica virtual.
 - Roteiros gerados a partir de dados (`roteiros-apresentacao/fonte/conteudo.mjs`) e impressos em PDF
   pelo Microsoft Edge headless (`gerar.mjs`), para regenerar os três de forma consistente quando o
   conteúdo mudar. O conteúdo segue o texto dos slides e dos cenários do próprio projeto.
+- Exemplos de serviços e produtos de mercado (slides 5 a 12) ficam em `EXEMPLOS`, em `conteudo.mjs`; vêm
+  de conhecimento geral, não dos slides, e o roteiro avisa isso.
 - Cada roteiro traz a parte do integrante em detalhe, o básico das partes dos colegas e um anexo com a
   parte completa deles, para que qualquer um consiga cobrir outro integrante.
 - A pasta `roteiros-apresentacao/html/` é intermediária e não vai para o Git.
@@ -84,5 +86,5 @@ equipes da turma votam pelo celular em 5 cenários de uma fábrica virtual.
 ## Git
 
 - Branch principal: `main`.
-- PR da tarefa dos roteiros: ver a lista de PRs do repositório (IcaroLyra/fabrica40-simulador).
+- PR da última tarefa: https://github.com/IcaroLyra/fabrica40-simulador/pull/25
 - Para o estado exato, consulte `git log` e `git status`.

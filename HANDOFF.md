@@ -86,5 +86,5 @@ equipes da turma votam pelo celular em 5 cenários de uma fábrica virtual.
 ## Git
 
 - Branch principal: `main`.
-- PR da tarefa dos roteiros: ver a lista de PRs do repositório (IcaroLyra/fabrica40-simulador).
+- PR da última tarefa: https://github.com/IcaroLyra/fabrica40-simulador/pull/25
 - Para o estado exato, consulte `git log` e `git status`.

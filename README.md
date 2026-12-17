@@ -1,62 +1,84 @@
 <div align="center">
 
-<img src="public/favicon.svg" width="72" alt="" />
+<img src="public/favicon.svg" alt="" width="80">
 
-# Fábrica 4.0 | Simulador de decisões industriais
+# Fábrica 4.0
 
-**Uma linha de produção no telão. Uma decisão por equipe.**
+**Simulador de decisões industriais em tempo real**
 
-[Experimentar no modo ensaio](#experimente-uma-rodada) · [Cenários](#os-5-cenários) · [Execução local](#execução-local) · [Testes](#testes-e-ci) · [Arquitetura](#arquitetura)
+[Apresentação em PDF](public/fabrica40-slides.pdf) · [Experimentar](#como-testar) · [Cenários](#cinco-desafios) · [Guia técnico](#guia-técnico)
 
 </div>
 
-Faltam 30 minutos para concluir um lote urgente. A temperatura da CNC-01 passou de 95 °C e a vibração aumentou. **Você reduziria o ritmo, manteria a produção ou pararia a máquina para inspeção?**
+**Você pararia a produção a 30 minutos de concluir um lote?** Na primeira rodada, a temperatura de uma máquina CNC passa de 95 °C e a vibração aumenta. Cada equipe decide pelo celular o que fazer. O telão mostra quanto tempo a linha ficou parada e como a escolha afetou o custo e a segurança.
 
-Essa é a primeira de cinco situações que as equipes enfrentam no simulador. Cada grupo vota pelo celular e acompanha no telão o efeito da sua escolha sobre **produtividade, custo, qualidade e segurança**.
-
-O Grupo 2 desenvolveu o projeto para uma apresentação sobre as tecnologias habilitadoras da Indústria 4.0 no curso de Eletromecânica do SENAI (turma AIT-ELM-02).
-
-## Experimente uma rodada
-
-Com o [ambiente local](#execução-local) em execução, abra [o modo ensaio](http://localhost:5173/ensaio). Você pode testar a dinâmica sozinho, com três equipes simuladas.
-
-1. Clique em **Abrir telão** e deixe as duas janelas lado a lado.
-2. Se os slides estiverem abertos, escolha **Mostrar como jogar**. Inicie a apresentação e a simulação.
-3. Acompanhe a temperatura da CNC-01 ou clique em **Avançar ao crítico**.
-4. Abra a votação e escolha respostas diferentes para Atlas, Byte e Cobalto.
-5. Revele as decisões e compare as consequências. Use a explicação técnica para discutir por que as pontuações mudaram.
-
-> Os sensores e os limites da fábrica são fictícios e servem apenas para a atividade didática.
+Criado para uma apresentação do **Grupo 2 de Eletromecânica do SENAI**, o projeto reúne slides sobre oito tecnologias da Indústria 4.0 e cinco simulações para discutir as decisões em sala.
 
 ## Como funciona
 
-Na apresentação ao vivo, o servidor pausa a linha quando um sensor atinge o limite crítico. O apresentador conduz a discussão e abre a votação. O telão mostra quais equipes já votaram e mantém as escolhas ocultas até a revelação.
+```mermaid
+flowchart TD
+    A["O telão mostra a linha em operação"] --> B["Um sensor atinge o limite crítico"]
+    B --> C["A simulação pausa e as equipes votam"]
+    C --> D["O apresentador revela as escolhas"]
+    D --> E["A turma compara os resultados e o diagnóstico"]
+```
 
-| Tela | O que aparece |
-| --- | --- |
-| Telão | Linha de produção animada em SVG, leituras dos sensores, alertas e resultados |
-| Central do apresentador | Controle das rodadas, roteiro, diagnóstico e alternativas comentadas |
-| Celular da equipe | Opções de voto, consequências da escolha e posição no ranking |
+### Exemplo de uma rodada
 
-O frontend usa **React e TypeScript**. Na sessão ao vivo, um **Durable Object** da Cloudflare mantém o estado da sala e envia a cada tela os dados correspondentes ao seu papel via **WebSocket**. No ensaio, as abas do navegador se comunicam por `BroadcastChannel`.
+Na simulação de superaquecimento, três equipes fictícias tomaram decisões diferentes.
 
-Para preparar a aula, consulte o [roteiro de demonstração](docs/ROTEIRO-DEMONSTRACAO.md) e o [guia de apresentação presencial](docs/APRESENTACAO-PRESENCIAL.md).
+| Equipe | Decisão | Consequência | Pontos |
+| --- | --- | --- | ---: |
+| Atlas | Parar e inspecionar a CNC | A máquina voltou a operar após 40 minutos | **90** |
+| Cobalto | Reduzir o ritmo | A temperatura caiu, mas a causa persistiu | **64** |
+| Byte | Manter o ritmo até concluir o lote | A máquina quebrou e ficou dias parada | **18** |
 
-## Os 5 cenários
+Cada rodada vale até 100 pontos, distribuídos igualmente entre **produtividade, custo, qualidade e segurança**.
 
-Cada cenário oferece quatro alternativas (A–D). A equipe pode ganhar até 25 pontos em cada um dos quatro critérios, somando até 100 pontos por rodada.
+> Os dados e os limites de operação são fictícios. O simulador foi desenvolvido para fins educacionais.
 
-| # | Cenário | Equipamento | Situação simulada |
-| :-: | --- | :---: | --- |
-| **1** | **Superaquecimento de uma máquina CNC** | `CNC-01` | Temperatura e vibração do eixo-árvore sobem até ultrapassar o limite crítico de `95 °C`. |
-| **2** | **Falta de materiais no estoque** | `ARM-01` | Consumo de insumos acelera e compromete a continuidade da linha de usinagem. |
-| **3** | **Produtos fora da especificação** | `INS-01` | Desvio de qualidade detectado na estação de inspeção exige ação corretiva e rastreio. |
-| **4** | **Peça de reposição indisponível** | `CNC-02` | Falha mecânica com item em falta no almoxarifado testa alternativas de manufatura rápida. |
-| **5** | **Incidente de segurança digital** | `SRV-01` | Anomalia de rede/servidor coloca em risco a operação conectada e a integridade dos dados. |
+## Como testar
 
-> Além das 5 simulações práticas, o sistema inclui **14 telas interativas**, incluindo a entrada na sala, integradas ao telão e acessíveis diretamente em `/slides`.
+### No seu computador
 
----
+Com Git, Node.js e npm instalados, execute os comandos abaixo. O projeto foi testado com Node.js 26.
+
+```bash
+git clone https://github.com/IcaroLyra/fabrica40-simulador.git
+cd fabrica40-simulador
+npm ci
+npm run dev
+```
+
+1. Abra o [modo ensaio](http://localhost:5173/ensaio) e clique em **Abrir telão**. Deixe as duas janelas lado a lado.
+2. Se os slides estiverem abertos, selecione **Mostrar como jogar**. Inicie a apresentação e a simulação.
+3. Clique em **Avançar ao crítico** e abra a votação.
+4. Escolha uma alternativa para cada equipe ou use **Gerar votos simulados**.
+5. Revele as decisões e compare as consequências antes de exibir o placar.
+
+### Com a turma
+
+Crie uma sala em `/sala`, abra o telão no projetor e peça às equipes que leiam o QR Code. Para conectar celulares em rede local, execute `npm run dev -- --host` e abra a central pelo IP do computador na rede. O QR Code fica oculto em `localhost`.
+
+[Preparar a aula](docs/ROTEIRO-DEMONSTRACAO.md) · [Conduzir a apresentação](docs/APRESENTACAO-PRESENCIAL.md) · [Usar um hotspot](docs/SEM-WIFI-HOTSPOT.md)
+
+## Cinco desafios
+
+| Cenário | Estação | O que a turma precisa decidir |
+| --- | --- | --- |
+| Superaquecimento | `CNC-01` | Quando interromper a usinagem para investigar uma falha? |
+| Falta de materiais | `ARM-01` | Como manter a linha abastecida com o aumento do consumo? |
+| Produtos fora da especificação | `INS-01` | Como identificar a origem do defeito e rastrear as peças afetadas? |
+| Peça indisponível | `CNC-02` | Como repor um componente que falta no almoxarifado? |
+| Incidente de segurança digital | `SRV-01` | Como proteger os dados e a operação conectada? |
+
+## Guia técnico
+
+O **React** exibe a fábrica em SVG. Cada sala ao vivo tem um **Durable Object** que coordena a simulação. O servidor envia por **WebSocket** apenas os dados que cada tela pode exibir. Assim, as equipes acompanham o andamento da votação sem conhecer as escolhas das outras. No ensaio, as abas se comunicam por `BroadcastChannel`.
+
+<details>
+<summary><strong>Telas, permissões e rotas</strong></summary>
 
 ## Telas e rotas
 
@@ -73,7 +95,44 @@ Cada cenário oferece quatro alternativas (A–D). A equipe pode ganhar até 25 
 | `/entrar` e `/entrar/:codigo` | Celular das equipes | Alunos | Entrada na sala, votação confirmada pelo servidor e feedback de pontuação/posição. |
 | `/ensaio`, `/ensaio/telao`, `/ensaio/monitor` | Modo ensaio | Apresentador | Simulação 100% local no navegador com equipes fictícias e velocidade ajustável. |
 
----
+</details>
+
+<details>
+<summary><strong>Operação em sala e troca de celular</strong></summary>
+
+## Guias de uso
+
+### 1. Modo ensaio (offline / sem servidor)
+
+1. Acesse `/ensaio` (ou selecione **Modo ensaio** em `/sala`).
+2. Clique em **Abrir telão ↗** (`/ensaio/telao`) em outra janela ou monitor para simular o projetor via `BroadcastChannel`.
+3. Use os botões **A / B / C / D** das equipes simuladas (**Atlas**, **Byte** e **Cobalto**) ou **Gerar votos simulados**, controle a velocidade (`lenta`, `normal`, `rápida`, `acelerada ×3`) e use **⏩ Avançar ao crítico** para pular direto ao ponto de decisão.
+
+### 2. Uso pelo apresentador (ao vivo)
+
+1. Em `/sala`, escolha **Modo apresentação**, informe a turma (opcional) e clique em **Criar sala**.
+2. Abra o **Telão** em outra janela, mova para o projetor (`Win + P` → *Estender*) e ative tela cheia (**F11**).
+3. *(Opcional)* Leia os QR Codes da Central para abrir o **Controle remoto** (`/controle/:codigo`) no seu celular ou o modo **Acompanhar** (`/acompanhar/:codigo`) para o restante do grupo.
+   Ao terminar os slides, clique em **Mostrar como jogar**. O telão explica as regras e a pontuação enquanto as equipes entram.
+4. Quando as equipes entrarem, clique em **Iniciar apresentação** e siga o botão destacado como **PRÓXIMO**:
+   `Iniciar` → *(pausa automática)* → `Abrir votação` → *(último voto encerra a votação)* → `Revelar decisões` → `Mostrar consequências` → `Exibir explicação` → `Mostrar placar` → `Próxima simulação`.
+   Se faltar algum voto, o apresentador pode encerrar a votação manualmente.
+5. Na explicação da 5ª rodada, clique em **Finalizar e ranking** para ir direto ao pódio. **Reiniciar experiência** zera os pontos mantendo as equipes conectadas.
+
+> [!TIP]
+> **Trocar o celular de uma equipe durante a apresentação:** em *Gerenciar equipes*, clique em **Trocar celular** para gerar um código único de 6 dígitos (válido por 10 minutos). No novo aparelho, a equipe escolhe *"Minha equipe já entrou em outro celular"*, informa o nome e o código — o aparelho antigo é desconectado automaticamente.
+
+### 3. Uso pelos alunos
+
+1. Leia o QR Code exibido no telão ou acesse `/entrar` e digite o código da sala (ex.: `F4-7K29`).
+2. Informe o nome da equipe e toque em **Entrar na sala**.
+3. Quando a votação abrir, escolha uma alternativa (`A`, `B`, `C` ou `D`) e confirme *(o voto não pode ser alterado após confirmação do servidor)*.
+4. Após a revelação no telão, acompanhe no celular a consequência da decisão, os pontos da rodada, o acumulado e a posição no ranking. A sessão fica vinculada à **aba** do navegador para evitar conflito de identidade.
+
+</details>
+
+<details>
+<summary><strong>Tecnologias e estrutura do projeto</strong></summary>
 
 ## Stack tecnológica
 
@@ -123,7 +182,10 @@ fabrica40/
 └─ vite.config.ts
 ```
 
----
+</details>
+
+<details>
+<summary><strong>Ambiente local e rede Wi-Fi</strong></summary>
 
 ## Execução local
 
@@ -160,7 +222,10 @@ Em seguida, abra pelo IP da máquina na rede local (ex.: `http://192.168.0.10:51
 > [!IMPORTANT]
 > O link de entrada e o QR Code usam `PUBLIC_APP_URL` ou a origem em que a Central foi aberta. Se o painel estiver aberto em `localhost` ou endereço de loopback, a interface avisa e **omite o QR Code** automaticamente, pois celulares na rede não conseguem acessar `localhost`.
 
----
+</details>
+
+<details>
+<summary><strong>Testes automatizados e integração contínua</strong></summary>
 
 ## Testes e CI
 
@@ -200,38 +265,10 @@ E2E_BASE_URL=https://seu-ambiente-de-teste npm run test:e2e
 
 </details>
 
----
+</details>
 
-## Guias de uso
-
-### 1. Modo ensaio (offline / sem servidor)
-
-1. Acesse `/ensaio` (ou selecione **Modo ensaio** em `/sala`).
-2. Clique em **Abrir telão ↗** (`/ensaio/telao`) em outra janela ou monitor para simular o projetor via `BroadcastChannel`.
-3. Use os botões **A / B / C / D** das equipes simuladas (**Atlas**, **Byte** e **Cobalto**) ou **Gerar votos simulados**, controle a velocidade (`lenta`, `normal`, `rápida`, `acelerada ×3`) e use **⏩ Avançar ao crítico** para pular direto ao ponto de decisão.
-
-### 2. Uso pelo apresentador (ao vivo)
-
-1. Em `/sala`, escolha **Modo apresentação**, informe a turma (opcional) e clique em **Criar sala**.
-2. Abra o **Telão** em outra janela, mova para o projetor (`Win + P` → *Estender*) e ative tela cheia (**F11**).
-3. *(Opcional)* Leia os QR Codes da Central para abrir o **Controle remoto** (`/controle/:codigo`) no seu celular ou o modo **Acompanhar** (`/acompanhar/:codigo`) para o restante do grupo.
-   Ao terminar os slides, clique em **Mostrar como jogar**. O telão explica as regras e a pontuação enquanto as equipes entram.
-4. Quando as equipes entrarem, clique em **Iniciar apresentação** e siga o botão destacado como **PRÓXIMO**:
-   `Iniciar` → *(pausa automática)* → `Abrir votação` → *(último voto encerra a votação)* → `Revelar decisões` → `Mostrar consequências` → `Exibir explicação` → `Mostrar placar` → `Próxima simulação`.
-   Se faltar algum voto, o apresentador pode encerrar a votação manualmente.
-5. Na explicação da 5ª rodada, clique em **Finalizar e ranking** para ir direto ao pódio. **Reiniciar experiência** zera os pontos mantendo as equipes conectadas.
-
-> [!TIP]
-> **Trocar o celular de uma equipe durante a apresentação:** em *Gerenciar equipes*, clique em **Trocar celular** para gerar um código único de 6 dígitos (válido por 10 minutos). No novo aparelho, a equipe escolhe *"Minha equipe já entrou em outro celular"*, informa o nome e o código — o aparelho antigo é desconectado automaticamente.
-
-### 3. Uso pelos alunos
-
-1. Leia o QR Code exibido no telão ou acesse `/entrar` e digite o código da sala (ex.: `F4-7K29`).
-2. Informe o nome da equipe e toque em **Entrar na sala**.
-3. Quando a votação abrir, escolha uma alternativa (`A`, `B`, `C` ou `D`) e confirme *(o voto não pode ser alterado após confirmação do servidor)*.
-4. Após a revelação no telão, acompanhe no celular a consequência da decisão, os pontos da rodada, o acumulado e a posição no ranking. A sessão fica vinculada à **aba** do navegador para evitar conflito de identidade.
-
----
+<details>
+<summary><strong>Implantação na Cloudflare e variáveis de ambiente</strong></summary>
 
 ## Implantação na Cloudflare
 
@@ -263,7 +300,10 @@ O `wrangler.jsonc` provisiona o Worker `fabrica40-simulador` com os assets está
 > [!WARNING]
 > Nenhuma variável é obrigatória. Nunca coloque segredos em variáveis `PUBLIC_*`, pois elas são embutidas no código enviado ao navegador. Tokens de apresentador, controle remoto e equipes são gerados exclusivamente no servidor e persistidos como hash SHA-256 no Durable Object.
 
----
+</details>
+
+<details>
+<summary><strong>Arquitetura e limitações conhecidas</strong></summary>
 
 ## Arquitetura
 
@@ -319,3 +359,6 @@ flowchart TB
 - Anotações privadas do apresentador são armazenadas apenas localmente no navegador.
 
 </details>
+
+</details>
+

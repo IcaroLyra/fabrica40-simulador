@@ -12,7 +12,10 @@
 
 **Você pararia a produção a 30 minutos de concluir um lote?** Na primeira rodada, a temperatura de uma máquina CNC passa de 95 °C e a vibração aumenta. Cada equipe decide pelo celular o que fazer. O telão mostra quanto tempo a linha ficou parada e como a escolha afetou o custo e a segurança.
 
-Criado para uma apresentação do **Grupo 2 de Eletromecânica do SENAI**, o projeto reúne slides sobre oito tecnologias da Indústria 4.0 e cinco simulações para discutir as decisões em sala.
+O projeto reúne slides sobre oito tecnologias da Indústria 4.0 e cinco simulações para discutir em sala no curso de Eletromecânica do SENAI.
+
+**Desenvolvimento do simulador** · [Ícaro Lyra Rangel Tercio](https://github.com/IcaroLyra)  
+**Apresentação e explicação do conteúdo** · Ícaro Lyra Rangel Tercio, Victor Meirison Garcia e Francisco Lopes (Grupo 2)
 
 ## Como funciona
 

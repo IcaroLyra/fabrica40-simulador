@@ -1,74 +1,50 @@
 <div align="center">
 
-<img src="public/favicon.svg" width="76" height="76" alt="Fábrica 4.0 logo" />
+<img src="public/favicon.svg" width="72" alt="" />
 
-# Fábrica 4.0 — Simulador Industrial Interativo
+# Fábrica 4.0 | Simulador de decisões industriais
 
-**Simulador multiplayer em tempo real para a apresentação do Grupo 2 · Tecnologias Habilitadoras da Indústria 4.0**  
-*(SENAI · Eletromecânica · AIT-ELM-02)*
+**Uma linha de produção no telão. Uma decisão por equipe.**
 
-Uma fábrica inteligente opera ao vivo no telão, falhas evoluem progressivamente nos sensores, a simulação **pausa automaticamente** no limite crítico, o apresentador contextualiza o cenário, **as equipes votam pelo celular** e cada decisão gera consequências visíveis, diagnóstico técnico e pontuação.
-
-<p>
-  <img src="https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
-  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
-  <img src="https://img.shields.io/badge/Cloudflare_Workers-Durable_Objects-F38020?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Cloudflare Workers" />
-  <img src="https://img.shields.io/badge/Vitest-Unit_%26_E2E-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
-</p>
-
-[Como funciona](#como-funciona) •
-[Cenários](#os-5-cenários) •
-[Telas e rotas](#telas-e-rotas) •
-[Execução local](#execução-local) •
-[Testes e CI](#testes-e-ci) •
-[Arquitetura](#arquitetura) •
-[Deploy](#implantação-na-cloudflare)
+[Experimentar no modo ensaio](#experimente-uma-rodada) · [Cenários](#os-5-cenários) · [Execução local](#execução-local) · [Testes](#testes-e-ci) · [Arquitetura](#arquitetura)
 
 </div>
 
----
+Faltam 30 minutos para concluir um lote urgente. A temperatura da CNC-01 passou de 95 °C e a vibração aumentou. **Você reduziria o ritmo, manteria a produção ou pararia a máquina para inspeção?**
 
-> [!NOTE]
-> **Aviso didático:** Todos os valores industriais exibidos nas simulações (temperaturas, vibrações, pressões e métricas operacionais) são fictícios e foram elaborados exclusivamente para fins educacionais. Já a comunicação multiplayer via WebSocket, o controle por alarme no servidor, o sigilo das votações e a sincronização entre telas funcionam em tempo real.
+Essa é a primeira de cinco situações que as equipes enfrentam no simulador. Cada grupo vota pelo celular e acompanha no telão o efeito da sua escolha sobre **produtividade, custo, qualidade e segurança**.
 
-> [!TIP]
-> **Guias de apresentação disponíveis no repositório:**
-> - Conferência pré-apresentação: [`docs/ROTEIRO-DEMONSTRACAO.md`](docs/ROTEIRO-DEMONSTRACAO.md)
-> - Operação em sala (celulares, projetor, Wi-Fi e recuperação): [`docs/APRESENTACAO-PRESENCIAL.md`](docs/APRESENTACAO-PRESENCIAL.md)
+O Grupo 2 desenvolveu o projeto para uma apresentação sobre as tecnologias habilitadoras da Indústria 4.0 no curso de Eletromecânica do SENAI (turma AIT-ELM-02).
 
----
+## Experimente uma rodada
+
+Com o [ambiente local](#execução-local) em execução, abra [o modo ensaio](http://localhost:5173/ensaio). Você pode testar a dinâmica sozinho, com três equipes simuladas.
+
+1. Clique em **Abrir telão** e deixe as duas janelas lado a lado.
+2. Se os slides estiverem abertos, escolha **Mostrar como jogar**. Inicie a apresentação e a simulação.
+3. Acompanhe a temperatura da CNC-01 ou clique em **Avançar ao crítico**.
+4. Abra a votação e escolha respostas diferentes para Atlas, Byte e Cobalto.
+5. Revele as decisões e compare as consequências. Use a explicação técnica para discutir por que as pontuações mudaram.
+
+> Os sensores e os limites da fábrica são fictícios e servem apenas para a atividade didática.
 
 ## Como funciona
 
-Cada rodada segue uma máquina de estados determinística sincronizada entre o **Telão**, a **Central do Apresentador** (ou controle remoto no celular) e os **celulares das equipes**:
+Na apresentação ao vivo, o servidor pausa a linha quando um sensor atinge o limite crítico. O apresentador conduz a discussão e abre a votação. O telão mostra quais equipes já votaram e mantém as escolhas ocultas até a revelação.
 
-```mermaid
-flowchart TB
-    subgraph S1["Operação e Alerta"]
-        direction LR
-        A["1. Fábrica operando<br/>Telão ao vivo"] --> B["2. Alerta preventivo<br/>Sensores sobem"] --> C["3. Limite crítico<br/>Pausa via Alarm"]
-    end
-    subgraph S2["Decisão e Resultado"]
-        direction LR
-        D["4. Votação aberta<br/>Celulares"] --> E["5. Revelação<br/>Contagem + decisão"] --> F["6. Consequências<br/>Placar e ranking"]
-    end
-    S1 --> S2
-```
+| Tela | O que aparece |
+| --- | --- |
+| Telão | Linha de produção animada em SVG, leituras dos sensores, alertas e resultados |
+| Central do apresentador | Controle das rodadas, roteiro, diagnóstico e alternativas comentadas |
+| Celular da equipe | Opções de voto, consequências da escolha e posição no ranking |
 
-### Destaques da experiência
+O frontend usa **React e TypeScript**. Na sessão ao vivo, um **Durable Object** da Cloudflare mantém o estado da sala e envia a cada tela os dados correspondentes ao seu papel via **WebSocket**. No ensaio, as abas do navegador se comunicam por `BroadcastChannel`.
 
-- **Gêmeo digital isométrico em SVG próprio:** animação contínua via CSS e `requestAnimationFrame`, sem dependências pesadas como Three.js ou Recharts.
-- **Sigilo absoluto durante a votação:** projeções por papel (`shared/views.ts`) garantem que telão e celulares não recebam os votos antes da revelação.
-- **Controle remoto e modo acompanhar:** o apresentador pode conduzir tudo pelo celular (`/controle/:codigo`) e colegas do grupo podem acompanhar o roteiro e as respostas esperadas (`/acompanhar/:codigo`) sem interferir nos comandos.
-- **Modo ensaio offline:** roda localmente no navegador com equipes simuladas (**Atlas**, **Byte** e **Cobalto**) e espelhamento via `BroadcastChannel` — ideal para testar antes da aula.
-
----
+Para preparar a aula, consulte o [roteiro de demonstração](docs/ROTEIRO-DEMONSTRACAO.md) e o [guia de apresentação presencial](docs/APRESENTACAO-PRESENCIAL.md).
 
 ## Os 5 cenários
 
-Cada cenário apresenta **4 alternativas (A–D)** avaliadas em até 25 pontos por pilar (**Produtividade**, **Custo**, **Qualidade** e **Segurança**):
+Cada cenário oferece quatro alternativas (A–D). A equipe pode ganhar até 25 pontos em cada um dos quatro critérios, somando até 100 pontos por rodada.
 
 | # | Cenário | Equipamento | Situação simulada |
 | :-: | --- | :---: | --- |
@@ -78,7 +54,7 @@ Cada cenário apresenta **4 alternativas (A–D)** avaliadas em até 25 pontos p
 | **4** | **Peça de reposição indisponível** | `CNC-02` | Falha mecânica com item em falta no almoxarifado testa alternativas de manufatura rápida. |
 | **5** | **Incidente de segurança digital** | `SRV-01` | Anomalia de rede/servidor coloca em risco a operação conectada e a integridade dos dados. |
 
-> Além das 5 simulações práticas, o sistema inclui **14 slides teóricos interativos** integrados ao telão e acessíveis diretamente em `/slides`.
+> Além das 5 simulações práticas, o sistema inclui **14 telas interativas**, incluindo a entrada na sala, integradas ao telão e acessíveis diretamente em `/slides`.
 
 ---
 
@@ -87,7 +63,7 @@ Cada cenário apresenta **4 alternativas (A–D)** avaliadas em até 25 pontos p
 | Rota | Tela | Público | Descrição |
 | --- | --- | --- | --- |
 | `/` | Página inicial | Todos | Apresentação do projeto, tecnologias e acesso rápido. |
-| `/slides` | Slides teóricos | Apresentador / Público | Os 14 slides sobre as 8 tecnologias habilitadoras da Indústria 4.0. |
+| `/slides` | Slides teóricos | Apresentador / Público | Entrada na sala e apresentação das oito tecnologias habilitadoras da Indústria 4.0. |
 | `/sala` | Criar sala | Apresentador | Inicia uma sessão em **Modo apresentação** ou **Modo ensaio**. |
 | `/apresentador/:codigo` | Central do apresentador | Apresentador (privado) | Lobby com QR Code, gerenciamento de equipes, roteiro, abas de apoio e controle da rodada. |
 | `/telao/:codigo` | Telão `1920×1080` | Projetor (somente leitura) | Palco principal escalável com fábrica isométrica, alertas, votações e pódio final. |

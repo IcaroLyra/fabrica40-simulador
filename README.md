@@ -6,7 +6,7 @@
 
 **Simulador de decisões industriais em tempo real**
 
-[Apresentação em PDF](public/fabrica40-slides.pdf) · [Experimentar](#como-testar) · [Cenários](#cinco-desafios) · [Guia técnico](#guia-técnico)
+[**Abrir simulador**](https://fabrica40-simulador.ikro.workers.dev/) · [Ver slides](https://fabrica40-simulador.ikro.workers.dev/slides) · [Galeria](#galeria) · [Apresentação em PDF](public/fabrica40-slides.pdf) · [Experimentar](#como-testar) · [Cenários](#cinco-desafios) · [Guia técnico](#guia-técnico)
 
 </div>
 
@@ -16,6 +16,25 @@ O projeto reúne slides sobre oito tecnologias da Indústria 4.0 e cinco simula�
 
 **Desenvolvimento do simulador** · [Ícaro Lyra Rangel Tercio](https://github.com/IcaroLyra)  
 **Apresentação e explicação do conteúdo** · Ícaro Lyra Rangel Tercio, Victor Meirison Garcia e Francisco Lopes (Grupo 2)
+
+## Galeria
+
+[![Página inicial do Fábrica 4.0 com a prévia da linha de produção](docs/telas/inicio.webp)](https://fabrica40-simulador.ikro.workers.dev/)
+
+| [Slides interativos](docs/telas/slides.webp) | [Central do apresentador](docs/telas/painel.webp) |
+| --- | --- |
+| [![Slide sobre Internet das Coisas e sensores de vibração](docs/telas/slides.webp)](docs/telas/slides.webp) | [![Central com roteiro, equipes e controles da simulação](docs/telas/painel.webp)](docs/telas/painel.webp) |
+| A aula começa com 14 slides sobre oito tecnologias da Indústria 4.0. | O apresentador acompanha os sensores e escolhe quando abrir a votação. |
+
+<table>
+<tr><th width="72%">Monitor da fábrica</th><th>Celular da equipe</th></tr>
+<tr>
+<td align="center"><a href="docs/telas/monitor.webp"><img src="docs/telas/monitor.webp" alt="Linha de produção, temperatura, vibração e alertas da máquina CNC"></a></td>
+<td align="center"><a href="docs/telas/celular.webp"><img src="docs/telas/celular.webp" alt="Equipe Atlas votando no celular entre quatro alternativas" width="190"></a></td>
+</tr>
+</table>
+
+As capturas usam dados de demonstração. O código `F4-DEMO` identifica uma sala de teste local. Para experimentar sem celulares, [abra o modo ensaio](https://fabrica40-simulador.ikro.workers.dev/ensaio).
 
 ## Como funciona
 
